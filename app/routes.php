@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin;
 use App\Controllers\AuthController;
+use App\Controllers\CartController;
 use App\Controllers\CatalogController;
 use App\Controllers\DocumentController;
 use App\Controllers\FavoriteController;
@@ -86,6 +87,15 @@ $router->get('/documents/{id}', [DocumentController::class, 'show'], $customer);
 $router->post('/documents/{id}/pages', [DocumentController::class, 'pages'], $customer);
 $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], $customer);
 $router->get('/files/documents/{id}', [DocumentController::class, 'file'], $loggedIn);
+
+// Cart (Module 8)
+$router->get('/services/{id}', [CartController::class, 'configure'], $customer);
+$router->get('/cart', [CartController::class, 'index'], $customer);
+$router->post('/cart/items', [CartController::class, 'add'], $customer);
+$router->post('/cart/items/{id}', [CartController::class, 'update'], $customer);
+$router->post('/cart/items/{id}/file', [CartController::class, 'file'], $customer);
+$router->post('/cart/items/{id}/delete', [CartController::class, 'delete'], $customer);
+$router->post('/cart/clear', [CartController::class, 'clear'], $customer);
 
 // Admin (Modules 1 and 4 need an approver)
 $router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);

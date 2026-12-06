@@ -59,6 +59,14 @@ function peso(string $amount): string
     return '₱' . number_format((float) $amount, 2);
 }
 
+/** A print option for people: "A4 · Bond 70 gsm · Black & white · Double-sided". */
+function spec(array $row): string
+{
+    return $row['size_name'] . ' · ' . $row['type_name'] . ' · '
+        . ($row['color_mode'] === 'bw' ? 'Black & white' : 'Color') . ' · '
+        . ($row['sides'] === 'double' ? 'Double-sided' : 'Single-sided');
+}
+
 /** Formats a DATETIME string for people, e.g. "Dec 6, 2026 3:05 PM". */
 function when(?string $datetime): string
 {

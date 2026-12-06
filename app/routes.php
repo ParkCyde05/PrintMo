@@ -8,7 +8,9 @@ declare(strict_types=1);
 use App\Controllers\Admin;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\Merchant;
 use App\Controllers\ProfileController;
+use App\Controllers\ShopRegistrationController;
 use App\Controllers\VerificationFileController;
 use App\Middleware\RequireActiveShop;
 use App\Middleware\RequireLogin;
@@ -40,7 +42,25 @@ $router->get('/files/verification/{id}', [VerificationFileController::class, 'sh
 $router->post('/profile/school-id', [ProfileController::class, 'schoolId'], $customer);
 $router->get('/profile/history', [ProfileController::class, 'history'], $loggedIn);
 
+// Shops (Module 4)
+$router->get('/shop-register', [ShopRegistrationController::class, 'show']);
+$router->post('/shop-register', [ShopRegistrationController::class, 'store']);
+$shopAccount = [new RequireLogin(), new RequireRole('merchant', 'shop_staff')];
+$router->get('/shop/status', [Merchant\ShopController::class, 'status'], $shopAccount);
+$router->post('/shop/resubmit', [Merchant\ShopController::class, 'resubmit'], $shopAccount);
+$router->get('/shop/details', [Merchant\ShopController::class, 'details'], $merchant);
+$router->post('/shop/details', [Merchant\ShopController::class, 'updateDetails'], $merchant);
+$router->get('/shop/hours', [Merchant\ShopController::class, 'hours'], $merchant);
+$router->post('/shop/hours', [Merchant\ShopController::class, 'saveHours'], $merchant);
+$router->get('/shop/staff', [Merchant\StaffController::class, 'index'], $merchant);
+$router->post('/shop/staff', [Merchant\StaffController::class, 'store'], $merchant);
+$router->post('/shop/staff/{id}/toggle', [Merchant\StaffController::class, 'toggle'], $merchant);
+
 // Admin (Modules 1 and 4 need an approver)
+$router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);
+$router->post('/admin/shops/{id}/verify', [Admin\ShopController::class, 'verify'], $admin);
+$router->post('/admin/shops/{id}/reject', [Admin\ShopController::class, 'reject'], $admin);
+$router->post('/admin/shops/{id}/toggle', [Admin\ShopController::class, 'toggle'], $admin);
 $router->get('/admin/customers', [Admin\CustomerController::class, 'index'], $admin);
 $router->post('/admin/customers/{id}/verify', [Admin\CustomerController::class, 'verify'], $admin);
 $router->post('/admin/customers/{id}/reject', [Admin\CustomerController::class, 'reject'], $admin);

@@ -5,8 +5,11 @@ declare(strict_types=1);
 // Every route of the app (design section 4). $router comes from public/index.php.
 // Middleware lists: who may open the route. POST routes are CSRF-checked in index.php.
 
+use App\Controllers\Admin;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\ProfileController;
+use App\Controllers\VerificationFileController;
 use App\Middleware\RequireActiveShop;
 use App\Middleware\RequireLogin;
 use App\Middleware\RequireRole;
@@ -20,3 +23,27 @@ $admin    = [new RequireLogin(), new RequireRole('admin')];
 // Public
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/login', [AuthController::class, 'showLogin']);
+$router->post('/login', [AuthController::class, 'login']);
+$router->post('/logout', [AuthController::class, 'logout']);
+$router->get('/register', [AuthController::class, 'showRegister']);
+$router->post('/register', [AuthController::class, 'register']);
+$router->get('/reset-password', [AuthController::class, 'showReset']);
+$router->post('/reset-password', [AuthController::class, 'reset']);
+
+// Every logged-in role: profile, password, verification photos
+$router->get('/profile', [ProfileController::class, 'show'], $loggedIn);
+$router->post('/profile', [ProfileController::class, 'update'], $loggedIn);
+$router->post('/profile/password', [ProfileController::class, 'password'], $loggedIn);
+$router->get('/files/verification/{id}', [VerificationFileController::class, 'show'], $loggedIn);
+
+// Customer: account (Module 1)
+$router->post('/profile/school-id', [ProfileController::class, 'schoolId'], $customer);
+$router->get('/profile/history', [ProfileController::class, 'history'], $loggedIn);
+
+// Admin (Modules 1 and 4 need an approver)
+$router->get('/admin/customers', [Admin\CustomerController::class, 'index'], $admin);
+$router->post('/admin/customers/{id}/verify', [Admin\CustomerController::class, 'verify'], $admin);
+$router->post('/admin/customers/{id}/reject', [Admin\CustomerController::class, 'reject'], $admin);
+$router->get('/admin/users', [Admin\UserController::class, 'index'], $admin);
+$router->post('/admin/users/{id}/toggle', [Admin\UserController::class, 'toggle'], $admin);
+$router->post('/admin/users/{id}/reset-link', [Admin\UserController::class, 'resetLink'], $admin);

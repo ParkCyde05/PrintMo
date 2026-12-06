@@ -40,6 +40,19 @@ function field_error(string $key): string
     return (string) ((Session::flashed('errors') ?? [])[$key] ?? '');
 }
 
+/** " is-invalid" when the field had an error (Bootstrap red border). */
+function invalid(string $key): string
+{
+    return field_error($key) === '' ? '' : ' is-invalid';
+}
+
+/** The red error text under a field (empty when there is no error). */
+function feedback(string $key): string
+{
+    $error = field_error($key);
+    return $error === '' ? '' : '<div class="invalid-feedback">' . e($error) . '</div>';
+}
+
 /** Formats a DECIMAL(10,2) string from the database as pesos, e.g. ₱1,234.50. */
 function peso(string $amount): string
 {

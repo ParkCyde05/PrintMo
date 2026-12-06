@@ -27,8 +27,9 @@ abstract class Controller
     /**
      * Back to the form: keeps the typed values (never passwords) and the
      * field errors for the next page, plus an optional message.
+     * $to: the form's path; without it, the page the user came from.
      */
-    protected function back(array $errors = [], ?string $message = null, string $fallback = '/'): never
+    protected function back(array $errors = [], ?string $message = null, ?string $to = null): never
     {
         $old = $_POST;
         foreach (array_keys($old) as $key) {
@@ -43,7 +44,7 @@ abstract class Controller
         } elseif ($errors !== []) {
             Session::message('danger', 'Please fix the highlighted fields.');
         }
-        redirect(Request::backPath($fallback));
+        redirect($to ?? Request::backPath());
     }
 
     protected function json(array $data, int $status = 200): never

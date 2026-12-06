@@ -1,3 +1,6 @@
 # Shell scripts must keep LF line endings, even on Windows with core.autocrlf=true:
 # with CRLF, bash fails on every line ($'\r': command not found).
 *.sh text eol=lf
+
+# Third-party files stay byte-for-byte as downloaded (their SRI hashes must keep matching).
+public/assets/vendor/** -text

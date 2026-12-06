@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+// Small global helpers for views and controllers. Loaded by Composer ("files").
+
+use App\Core\Csrf;
+use App\Core\Request;
+use App\Core\Session;
+
+/** Escapes any value for HTML output. Every view uses it for every value. */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Builds an app URL, e.g. url('/cart') -> /eprinting/cart under Apache. */
+function url(string $path = '/'): string
+{
+    return Request::basePath() . $path;
+}
+
+/** Hidden CSRF input for every POST form. */
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(Csrf::token()) . '">';
+}
+
+/** The value the user typed before a failed form submit (flashed by Controller::back). */
+function old(string $key, string $default = ''): string
+{
+    $old = Session::flashed('old') ?? [];
+    $value = $old[$key] ?? $default;
+    return is_string($value) ? $value : $default;
+}
+
+/** The validation error of one field from the last submit, or ''. */
+function field_error(string $key): string
+{
+    return (string) ((Session::flashed('errors') ?? [])[$key] ?? '');
+}
+
+/** Formats a DECIMAL(10,2) string from the database as pesos, e.g. ₱1,234.50. */
+function peso(string $amount): string
+{
+    return '₱' . number_format((float) $amount, 2);
+}
+
+/** Formats a DATETIME string for people, e.g. "Dec 6, 2026 3:05 PM". */
+function when(?string $datetime): string
+{
+    return $datetime === null ? '' : date('M j, Y g:i A', strtotime($datetime));
+}
+
+/** Turns an ENUM value such as ready_for_pickup into "Ready for pickup". */
+function label(string $value): string
+{
+    return ucfirst(str_replace('_', ' ', $value));
+}
+
+/** Sends a redirect to an app path and stops. */
+function redirect(string $path): never
+{
+    header('Location: ' . url($path), true, 303);
+    exit;
+}

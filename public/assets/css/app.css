@@ -1,0 +1,76 @@
+/*
+ * E-Printing look, inspired by the Techora description (no Figma file was
+ * provided): light grey page, white rounded cards with a soft shadow,
+ * blue primary, green "Verified" badges, blue pill chips, round "+" buttons.
+ */
+:root {
+  --ep-blue: #1f4fe0;
+  --ep-blue-dark: #1a42bd;
+  --ep-blue-soft: #e8eeff;
+  --ep-green: #16a34a;
+  --ep-bg: #f3f5f9;
+  --ep-text: #1d2433;
+  --ep-muted: #6b7280;
+  --ep-radius: 18px;
+  --ep-shadow: 0 4px 18px rgba(16, 24, 40, 0.06);
+  --bs-primary: #1f4fe0;
+  --bs-primary-rgb: 31, 79, 224;
+  --bs-link-color: #1f4fe0;
+  --bs-link-color-rgb: 31, 79, 224;
+  --bs-link-hover-color: #1a42bd;
+  --bs-body-color: #1d2433;
+  --bs-body-bg: #f3f5f9;
+}
+
+body { background: var(--ep-bg); color: var(--ep-text); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+
+.btn-primary { --bs-btn-bg: var(--ep-blue); --bs-btn-border-color: var(--ep-blue); --bs-btn-hover-bg: var(--ep-blue-dark); --bs-btn-hover-border-color: var(--ep-blue-dark); --bs-btn-active-bg: var(--ep-blue-dark); --bs-btn-disabled-bg: var(--ep-blue); --bs-btn-disabled-border-color: var(--ep-blue); }
+.btn-outline-primary { --bs-btn-color: var(--ep-blue); --bs-btn-border-color: var(--ep-blue); --bs-btn-hover-bg: var(--ep-blue); --bs-btn-hover-border-color: var(--ep-blue); --bs-btn-active-bg: var(--ep-blue); }
+.btn { border-radius: 12px; }
+.form-control, .form-select { border-radius: 12px; }
+
+/* Header */
+.ep-header { background: #fff; box-shadow: 0 1px 0 rgba(16, 24, 40, 0.06); }
+.ep-brand { font-weight: 800; letter-spacing: -0.02em; color: var(--ep-text); text-decoration: none; font-size: 1.25rem; }
+.ep-brand span { color: var(--ep-blue); }
+.ep-header .nav-link { color: var(--ep-text); font-weight: 500; border-radius: 10px; }
+.ep-header .nav-link.active, .ep-header .nav-link:hover { color: var(--ep-blue); background: var(--ep-blue-soft); }
+.ep-count { font-size: 0.7rem; vertical-align: top; }
+
+/* Cards */
+.card { border: 0; border-radius: var(--ep-radius); box-shadow: var(--ep-shadow); }
+.card-header { background: transparent; border-bottom: 1px solid #eef0f4; font-weight: 600; }
+.card-header:first-child { border-radius: var(--ep-radius) var(--ep-radius) 0 0; }
+
+/* Badges and chips */
+.badge-verified { background: #dcfce7; color: var(--ep-green); font-weight: 600; }
+.chip { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--ep-blue-soft); color: var(--ep-blue); font-weight: 500; font-size: 0.875rem; text-decoration: none; }
+.chip.active, .chip:hover { background: var(--ep-blue); color: #fff; }
+.btn-round { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 1.4rem; line-height: 1; }
+
+.status-pending, .status-unpaid { background: #fef3c7; color: #92400e; }
+.status-confirmed, .status-printing { background: var(--ep-blue-soft); color: var(--ep-blue); }
+.status-ready_for_pickup { background: #e0f2fe; color: #075985; }
+.status-completed, .status-paid, .status-verified { background: #dcfce7; color: var(--ep-green); }
+.status-cancelled, .status-failed, .status-rejected, .status-unclaimed { background: #fee2e2; color: #b91c1c; }
+.status-refunded, .status-unverified { background: #f3f4f6; color: #374151; }
+
+.hero { background: linear-gradient(135deg, var(--ep-blue) 0%, #4f7bff 100%); color: #fff; border-radius: var(--ep-radius); }
+.text-muted-ep { color: var(--ep-muted); }
+.table > :not(caption) > * > * { padding: 0.7rem 0.75rem; }
+.timeline { list-style: none; padding-left: 0; }
+.timeline li { position: relative; padding-left: 1.5rem; padding-bottom: 0.9rem; border-left: 2px solid #dbe3ff; margin-left: 0.4rem; }
+.timeline li::before { content: ""; position: absolute; left: -0.45rem; top: 0.2rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--ep-blue); }
+.preview-frame { width: 100%; height: 70vh; border: 0; border-radius: 12px; background: #fff; }
+
+/* Footer and the phone bottom bar */
+.ep-footer { color: var(--ep-muted); font-size: 0.875rem; }
+.ep-bottom-nav { display: none; }
+@media (max-width: 767.98px) {
+  body.has-bottom-nav { padding-bottom: 4.5rem; }
+  .ep-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -2px 12px rgba(16, 24, 40, 0.08); z-index: 1030; }
+  .ep-bottom-nav a { flex: 1; text-align: center; padding: 0.6rem 0 0.7rem; font-size: 0.75rem; color: var(--ep-muted); text-decoration: none; font-weight: 500; }
+  .ep-bottom-nav a.active { color: var(--ep-blue); }
+  .ep-bottom-nav .dot { display: block; font-size: 1.1rem; line-height: 1.2; }
+}

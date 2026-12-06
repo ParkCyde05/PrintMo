@@ -8,6 +8,7 @@ declare(strict_types=1);
 use App\Controllers\Admin;
 use App\Controllers\AuthController;
 use App\Controllers\CatalogController;
+use App\Controllers\DocumentController;
 use App\Controllers\FavoriteController;
 use App\Controllers\HomeController;
 use App\Controllers\Merchant;
@@ -77,6 +78,14 @@ $router->get('/shops', [CatalogController::class, 'shops']);
 $router->get('/shops/{id}', [CatalogController::class, 'shop']);
 $router->get('/favorites', [FavoriteController::class, 'index'], $customer);
 $router->post('/favorites/{id}', [FavoriteController::class, 'toggle'], $customer);
+
+// Files (Module 7)
+$router->get('/documents', [DocumentController::class, 'index'], $customer);
+$router->post('/documents', [DocumentController::class, 'upload'], $customer);
+$router->get('/documents/{id}', [DocumentController::class, 'show'], $customer);
+$router->post('/documents/{id}/pages', [DocumentController::class, 'pages'], $customer);
+$router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], $customer);
+$router->get('/files/documents/{id}', [DocumentController::class, 'file'], $loggedIn);
 
 // Admin (Modules 1 and 4 need an approver)
 $router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);

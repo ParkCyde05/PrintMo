@@ -58,7 +58,7 @@ The demo ID and permit photos have no image file; new sign-ups upload real photo
 
 ## Tests
 
-- **Business rules (PHPUnit)**: `vendor/bin/phpunit` in `C:\xampp\eprinting`. Covers PricingService, the page-range parser, the order cancellation rules and the order number.
+- **Business rules (PHPUnit)**: `vendor/bin/phpunit` in `C:\xampp\eprinting`. Covers PricingService, the page-range parser, the ready-time estimate, the order cancellation and payment rules, and the order number.
 - **Database rules**: `bash database/tests/run_tests.sh` in Git Bash. It works only on a separate `eprinting_test` database and never touches `eprinting`.
 
 ## Folder map

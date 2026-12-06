@@ -494,4 +494,4 @@ eprinting after:  exists, checksum 63dd6d25b5d3b309
 eprinting unchanged: yes
 guard check: with a leftover eprinting_test -> "STOPPED: eprinting_test already exists", exit 2, nothing dropped
 ```
-**Still to do:** the run against XAMPP's real MariaDB (port 3306), once setup is finished.
+**Run against XAMPP's real MariaDB (port 3306), 2026-12-06, after setup:** `RESULT: 60 passed, 0 failed`; `eprinting unchanged: yes`.

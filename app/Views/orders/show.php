@@ -25,7 +25,7 @@
       <div class="card-body small">
         <div class="fw-semibold"><?= e($order['shop_name']) ?></div>
         <div><?= e($order['address_line'] . ', ' . $order['barangay'] . ', ' . $order['city']) ?></div>
-        <?php if ($order['landmark']): ?><div class="text-muted-ep">Near <?= e($order['landmark']) ?></div><?php endif; ?>
+        <?php if ($order['landmark']): ?><div class="text-muted-ep">Landmark: <?= e($order['landmark']) ?></div><?php endif; ?>
         <div><?= e($order['contact_number']) ?></div>
         <?php if ($order['maps_url']): ?><a href="<?= e($order['maps_url']) ?>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><?php endif; ?>
         <div class="mt-2"><a href="<?= e(url('/shops/' . $order['shop_id'])) ?>">Shop page and opening hours</a></div>

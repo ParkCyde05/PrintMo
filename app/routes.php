@@ -86,6 +86,11 @@ $router->get('/shop/stock', [Merchant\StockController::class, 'index'], $shop);
 $router->post('/shop/stock/adjust', [Merchant\StockController::class, 'adjust'], $merchant);
 $router->post('/shop/stock/threshold', [Merchant\StockController::class, 'threshold'], $merchant);
 
+// Merchant money (M4-11)
+$router->get('/shop/transactions', [Merchant\EarningsController::class, 'transactions'], $merchant);
+$router->get('/shop/earnings', [Merchant\EarningsController::class, 'index'], $merchant);
+$router->post('/shop/payouts', [Merchant\EarningsController::class, 'requestPayout'], $merchant);
+
 // Catalog: customer side (guests may browse too)
 $router->get('/shops', [CatalogController::class, 'shops']);
 $router->get('/shops/{id}', [CatalogController::class, 'shop']);
@@ -136,3 +141,5 @@ $router->post('/admin/customers/{id}/reject', [Admin\CustomerController::class, 
 $router->get('/admin/users', [Admin\UserController::class, 'index'], $admin);
 $router->post('/admin/users/{id}/toggle', [Admin\UserController::class, 'toggle'], $admin);
 $router->post('/admin/users/{id}/reset-link', [Admin\UserController::class, 'resetLink'], $admin);
+$router->get('/admin/payouts', [Admin\PayoutController::class, 'index'], $admin);
+$router->post('/admin/payouts/{id}/paid', [Admin\PayoutController::class, 'paid'], $admin);

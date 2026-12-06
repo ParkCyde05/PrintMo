@@ -86,6 +86,22 @@ final class Reports extends Model
         );
     }
 
+    /** Merchant transactions: every order of the shop with its money (newest first). */
+    public function shopTransactions(int $shopId): array
+    {
+        return $this->all(
+            'SELECT o.order_id, o.order_number, o.created_at, o.status, o.payment_status, o.paid_at,
+                    o.subtotal, o.discount_amount, o.total_amount, o.commission_pct,
+                    ROUND(o.total_amount * o.commission_pct / 100, 2) AS commission,
+                    u.first_name, u.last_name
+               FROM orders o JOIN users u ON u.user_id = o.customer_user_id
+              WHERE o.shop_id = ?
+              ORDER BY o.created_at DESC, o.order_id DESC
+              LIMIT 200',
+            [$shopId]
+        );
+    }
+
     /** R5 (M4-11): net earnings, paid out, requested, and what can still be requested. */
     public function balance(int $shopId): array
     {

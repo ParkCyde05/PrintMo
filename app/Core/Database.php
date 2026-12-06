@@ -25,6 +25,9 @@ final class Database
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
+                // rowCount() of an UPDATE = rows MATCHED (not only changed), so
+                // "0 rows" always means "not found or not yours".
+                PDO::MYSQL_ATTR_FOUND_ROWS   => true,
             ]);
             // Design 3.6: strict mode and Philippine time on every connection,
             // so the app never depends on XAMPP's my.ini (which has no strict mode).

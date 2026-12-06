@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 use App\Controllers\Admin;
 use App\Controllers\AuthController;
+use App\Controllers\CatalogController;
+use App\Controllers\FavoriteController;
 use App\Controllers\HomeController;
 use App\Controllers\Merchant;
 use App\Controllers\ProfileController;
@@ -55,6 +57,26 @@ $router->post('/shop/hours', [Merchant\ShopController::class, 'saveHours'], $mer
 $router->get('/shop/staff', [Merchant\StaffController::class, 'index'], $merchant);
 $router->post('/shop/staff', [Merchant\StaffController::class, 'store'], $merchant);
 $router->post('/shop/staff/{id}/toggle', [Merchant\StaffController::class, 'toggle'], $merchant);
+
+// Catalog (Module 5): merchant side
+$router->get('/shop/services', [Merchant\ServiceController::class, 'index'], $merchant);
+$router->post('/shop/services', [Merchant\ServiceController::class, 'store'], $merchant);
+$router->get('/shop/services/{id}', [Merchant\ServiceController::class, 'show'], $merchant);
+$router->post('/shop/services/{id}', [Merchant\ServiceController::class, 'update'], $merchant);
+$router->post('/shop/services/{id}/prices', [Merchant\ServiceController::class, 'addPrice'], $merchant);
+$router->post('/shop/prices/{id}', [Merchant\ServiceController::class, 'updatePrice'], $merchant);
+$router->get('/shop/finishing', [Merchant\FinishingController::class, 'index'], $merchant);
+$router->post('/shop/finishing', [Merchant\FinishingController::class, 'store'], $merchant);
+$router->post('/shop/finishing/{id}', [Merchant\FinishingController::class, 'update'], $merchant);
+$router->get('/shop/stock', [Merchant\StockController::class, 'index'], $shop);
+$router->post('/shop/stock/adjust', [Merchant\StockController::class, 'adjust'], $merchant);
+$router->post('/shop/stock/threshold', [Merchant\StockController::class, 'threshold'], $merchant);
+
+// Catalog: customer side (guests may browse too)
+$router->get('/shops', [CatalogController::class, 'shops']);
+$router->get('/shops/{id}', [CatalogController::class, 'shop']);
+$router->get('/favorites', [FavoriteController::class, 'index'], $customer);
+$router->post('/favorites/{id}', [FavoriteController::class, 'toggle'], $customer);
 
 // Admin (Modules 1 and 4 need an approver)
 $router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);

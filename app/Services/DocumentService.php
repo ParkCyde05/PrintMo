@@ -77,6 +77,35 @@ final class DocumentService
     }
 
     /**
+     * File expiry (design 1, run by scripts/scheduled_tasks.php). Files of
+     * finished orders: the file goes, the row stays (old orders show its name).
+     * Files never ordered: row and file go. Returns [after orders, unattached].
+     */
+    public function expire(int $afterOrderDays, int $unattachedDays): array
+    {
+        $afterOrders = 0;
+        foreach ($this->documents->expiredAfterOrders($afterOrderDays) as $d) {
+            $this->documents->markFileDeleted((int) $d['document_id']);   // row first: never a row pointing at a missing file
+            $this->files->delete(FileStorageService::DOCUMENTS, $d['stored_name']);
+            $afterOrders++;
+        }
+        $unattached = 0;
+        foreach ($this->documents->expiredUnattached($unattachedDays) as $d) {
+            try {
+                $this->documents->delete((int) $d['document_id']);
+            } catch (\PDOException $e) {
+                if (($e->errorInfo[1] ?? null) !== 1451) {
+                    throw $e;
+                }
+                continue;   // 1451: put in a cart or order since the query ran, so keep it
+            }
+            $this->files->delete(FileStorageService::DOCUMENTS, $d['stored_name']);
+            $unattached++;
+        }
+        return [$afterOrders, $unattached];
+    }
+
+    /**
      * Deletion rules: not while in the cart or in an active order. A file of
      * finished orders keeps its row (old orders still show its name) but the
      * file itself is removed. A file never ordered is removed completely.

@@ -1,0 +1,52 @@
+<a class="small" href="<?= e(url('/orders')) ?>">&larr; My orders</a>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Order <?= e($order['order_number']) ?></h1>
+    <div class="small text-muted-ep">Placed <?= e(when($order['created_at'])) ?> · Pickup only, pay at the shop</div>
+  </div>
+  <div>
+    <span class="badge status-<?= e($order['status']) ?> fs-6"><?= e(label($order['status'])) ?></span>
+    <span class="badge status-<?= e($order['payment_status']) ?> fs-6"><?= e(label($order['payment_status'])) ?></span>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <?php if ($order['status'] === 'ready_for_pickup'): ?>
+      <div class="alert alert-info">Ready for pickup. Please pick it up by <strong><?= e(when($order['pickup_deadline'])) ?></strong> and pay <?= e(peso($order['total_amount'])) ?> at the shop.</div>
+    <?php elseif (in_array($order['status'], ['pending', 'confirmed', 'printing'], true)): ?>
+      <div class="alert alert-light border">Ready at about <strong><?= e(when($order['estimated_ready_at'])) ?></strong> (an estimate).</div>
+    <?php endif; ?>
+    <?= App\Core\View::capture('partials/order_items', ['items' => $items, 'finishings' => $finishings, 'order' => $order]) ?>
+    <?= App\Core\View::capture('partials/order_timeline', ['history' => $history]) ?>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header">Pick up at</div>
+      <div class="card-body small">
+        <div class="fw-semibold"><?= e($order['shop_name']) ?></div>
+        <div><?= e($order['address_line'] . ', ' . $order['barangay'] . ', ' . $order['city']) ?></div>
+        <?php if ($order['landmark']): ?><div class="text-muted-ep">Near <?= e($order['landmark']) ?></div><?php endif; ?>
+        <div><?= e($order['contact_number']) ?></div>
+        <?php if ($order['maps_url']): ?><a href="<?= e($order['maps_url']) ?>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><?php endif; ?>
+        <div class="mt-2"><a href="<?= e(url('/shops/' . $order['shop_id'])) ?>">Shop page and opening hours</a></div>
+      </div>
+    </div>
+    <?php if ($canCancel): ?>
+      <div class="card mb-4">
+        <div class="card-body">
+          <form method="post" action="<?= e(url('/orders/' . $order['order_id'] . '/cancel')) ?>" data-confirm="Cancel this order?">
+            <?= csrf_field() ?>
+            <label class="form-label small" for="reason">Reason (optional)</label>
+            <input class="form-control form-control-sm mb-2" id="reason" name="reason" maxlength="200" placeholder="e.g. wrong file">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Cancel order</button>
+          </form>
+        </div>
+      </div>
+    <?php endif; ?>
+    <form method="post" action="<?= e(url('/orders/' . $order['order_id'] . '/reorder')) ?>">
+      <?= csrf_field() ?>
+      <button class="btn btn-outline-primary w-100" type="submit">Order again</button>
+      <div class="form-text">Puts these items in your cart with today's prices.</div>
+    </form>
+  </div>
+</div>

@@ -139,6 +139,15 @@ final class Services extends Model
         return $this->one('SELECT * FROM v_orderable_options WHERE service_price_id = ?', [$servicePriceId]);
     }
 
+    /** Today's orderable option with the same service and spec as an old order item (quick reorder). */
+    public function orderableMatch(int $serviceId, int $sizeId, int $typeId, string $colorMode, string $sides): ?array
+    {
+        return $this->one(
+            'SELECT * FROM v_orderable_options WHERE service_id = ? AND paper_size_id = ? AND paper_type_id = ? AND color_mode = ? AND sides = ?',
+            [$serviceId, $sizeId, $typeId, $colorMode, $sides]
+        );
+    }
+
     /** Shop ids that offer a category right now (for the category chips on the shop list). */
     public function shopIdsWithCategory(int $categoryId): array
     {

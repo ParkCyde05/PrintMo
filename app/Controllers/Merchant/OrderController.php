@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Merchant;
+
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\HttpException;
+use App\Core\Request;
+use App\Core\UserError;
+use App\Models\Orders;
+use App\Services\OrderService;
+
+/** The shop's orders (merchant and staff): list, details, status, cancel, payment, page counts (Module 10). */
+final class OrderController extends Controller
+{
+    public function index(): void
+    {
+        $shopId = Auth::shopId();
+        $status = Request::input('status', 'active');
+        $status = $status === 'active' || in_array($status, Orders::STATUSES, true) ? $status : '';
+        $orders = new Orders();
+        $this->render('shop/orders', [
+            'title'  => 'Orders',
+            'status' => $status,
+            'counts' => $orders->countsForShop($shopId),
+            'orders' => $orders->listForShop($shopId, $status),
+        ]);
+    }
+
+    public function show(int $orderId): void
+    {
+        $orders = new Orders();
+        $order = $orders->forShop($orderId, Auth::shopId()) ?? throw HttpException::notFound();
+        $this->render('shop/order', [
+            'title'       => 'Order ' . $order['order_number'],
+            'order'       => $order,
+            'items'       => $orders->items($orderId),
+            'finishings'  => $orders->finishings($orderId),
+            'history'     => $orders->history($orderId),
+            'corrections' => $orders->corrections($orderId),
+            'paper'       => $order['status'] === 'pending' ? $orders->paperNeeds($orderId) : [],
+            'next'        => OrderService::NEXT[$order['status']] ?? null,
+            'canCancel'   => OrderService::canCancel($order['status'], 'shop'),
+            'isMerchant'  => Auth::role() === 'merchant',
+        ]);
+    }
+
+    public function status(int $orderId): void
+    {
+        $note = Request::input('note');
+        if (mb_strlen($note) > 200) {
+            $this->back([], 'Keep the note under 200 characters.', '/shop/orders/' . $orderId);
+        }
+        try {
+            (new OrderService())->advance($orderId, Auth::shopId(), Auth::id(), Request::input('to'), $note);
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
+        }
+        $this->redirect('/shop/orders/' . $orderId, 'success', 'Order moved to "' . label(Request::input('to')) . '". The customer was notified.');
+    }
+
+    public function cancel(int $orderId): void
+    {
+        $reason = Request::input('reason');
+        if (mb_strlen($reason) > 200) {
+            $this->back([], 'Keep the reason under 200 characters.', '/shop/orders/' . $orderId);
+        }
+        try {
+            (new OrderService())->cancelByShop($orderId, Auth::shopId(), Auth::id(), $reason);
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
+        }
+        $this->redirect('/shop/orders/' . $orderId, 'success', 'Order cancelled. The customer was notified.');
+    }
+
+    public function payment(int $orderId): void
+    {
+        try {
+            (new OrderService())->setPayment($orderId, Auth::shopId(), Request::input('to'));
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
+        }
+        $this->redirect('/shop/orders/' . $orderId, 'success', 'Payment saved.');
+    }
+
+    public function pages(int $itemId): void
+    {
+        try {
+            $orderId = (new OrderService())->correctPages($itemId, Auth::shopId(), Auth::id(), Request::int('pages') ?? 0);
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage());   // the order page it came from
+        }
+        $this->redirect('/shop/orders/' . $orderId, 'success', 'Page count saved.');
+    }
+}

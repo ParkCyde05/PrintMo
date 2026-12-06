@@ -9,10 +9,12 @@ use App\Controllers\Admin;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
 use App\Controllers\CatalogController;
+use App\Controllers\CheckoutController;
 use App\Controllers\DocumentController;
 use App\Controllers\FavoriteController;
 use App\Controllers\HomeController;
 use App\Controllers\Merchant;
+use App\Controllers\OrderController;
 use App\Controllers\ProfileController;
 use App\Controllers\ShopRegistrationController;
 use App\Controllers\VerificationFileController;
@@ -96,6 +98,22 @@ $router->post('/cart/items/{id}', [CartController::class, 'update'], $customer);
 $router->post('/cart/items/{id}/file', [CartController::class, 'file'], $customer);
 $router->post('/cart/items/{id}/delete', [CartController::class, 'delete'], $customer);
 $router->post('/cart/clear', [CartController::class, 'clear'], $customer);
+
+// Checkout and orders (Module 10): customer side
+$router->get('/checkout', [CheckoutController::class, 'show'], $customer);
+$router->post('/checkout', [CheckoutController::class, 'place'], $customer);
+$router->get('/orders', [OrderController::class, 'index'], $customer);
+$router->get('/orders/{id}', [OrderController::class, 'show'], $customer);
+$router->post('/orders/{id}/cancel', [OrderController::class, 'cancel'], $customer);
+$router->post('/orders/{id}/reorder', [OrderController::class, 'reorder'], $customer);
+
+// Orders: shop side (merchant and staff)
+$router->get('/shop/orders', [Merchant\OrderController::class, 'index'], $shop);
+$router->get('/shop/orders/{id}', [Merchant\OrderController::class, 'show'], $shop);
+$router->post('/shop/orders/{id}/status', [Merchant\OrderController::class, 'status'], $shop);
+$router->post('/shop/orders/{id}/cancel', [Merchant\OrderController::class, 'cancel'], $shop);
+$router->post('/shop/orders/{id}/payment', [Merchant\OrderController::class, 'payment'], $shop);
+$router->post('/shop/order-items/{id}/pages', [Merchant\OrderController::class, 'pages'], $shop);
 
 // Admin (Modules 1 and 4 need an approver)
 $router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);

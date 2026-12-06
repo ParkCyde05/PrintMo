@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Every route of the app (design section 4). $router comes from public/index.php.
 // Middleware lists: who may open the route. POST routes are CSRF-checked in index.php.
 
+use App\Controllers\ActivityController;
 use App\Controllers\Admin;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
@@ -14,6 +15,7 @@ use App\Controllers\DocumentController;
 use App\Controllers\FavoriteController;
 use App\Controllers\HomeController;
 use App\Controllers\Merchant;
+use App\Controllers\NotificationController;
 use App\Controllers\OrderController;
 use App\Controllers\ProfileController;
 use App\Controllers\ShopRegistrationController;
@@ -47,6 +49,14 @@ $router->get('/files/verification/{id}', [VerificationFileController::class, 'sh
 // Customer: account (Module 1)
 $router->post('/profile/school-id', [ProfileController::class, 'schoolId'], $customer);
 $router->get('/profile/history', [ProfileController::class, 'history'], $loggedIn);
+
+// Notifications (Module 3), every role
+$router->get('/notifications', [NotificationController::class, 'index'], $loggedIn);
+$router->post('/notifications/read-all', [NotificationController::class, 'readAll'], $loggedIn);
+$router->post('/notifications/{id}/read', [NotificationController::class, 'read'], $loggedIn);
+
+// Activity and history (Module 2)
+$router->get('/activity', [ActivityController::class, 'index'], $customer);
 
 // Shops (Module 4)
 $router->get('/shop-register', [ShopRegistrationController::class, 'show']);

@@ -1,0 +1,15 @@
+# Secrets: the real config and any env-style files.
+# app/Config/config.example.php stays committed (placeholders only).
+/app/Config/config.php
+.env
+.env.*
+*.env
+
+# Composer packages: "composer install" recreates them from composer.lock.
+/vendor/
+
+# Uploaded files and logs. The empty folders are kept with .gitkeep.
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep

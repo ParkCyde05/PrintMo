@@ -7,6 +7,7 @@ $cart = $summary['cart'];
 $totals = $summary['totals'];
 ?>
 <a href="<?= e(url('/cart')) ?>">&larr; Back to cart</a>
+<div class="mt-3"><?= App\Core\View::capture('partials/order_steps', ['step' => 4]) ?></div>
 <h1 class="h4 fw-bold mt-2 mb-4">Check out</h1>
 <div class="row g-4">
   <div class="col-lg-7">

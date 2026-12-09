@@ -58,7 +58,7 @@ The demo ID and permit photos are sample images marked "SAMPLE" in `storage/uplo
 
 ## Tests
 
-- **Business rules (PHPUnit)**: `vendor/bin/phpunit` in `C:\xampp\eprinting`. Covers PricingService, the page-range parser, the ready-time estimate, the order cancellation and payment rules, and the order number.
+- **Business rules (PHPUnit)**: `vendor/bin/phpunit` in `C:\xampp\eprinting`. Covers PricingService, the page-range parser, the ready-time estimate, the order cancellation and payment rules, the order number, which "As …" sign-in button fits which account role, and when a login expires (24 idle minutes, or 30 days with "Remember me").
 - **Database rules**: `bash database/tests/run_tests.sh` in Git Bash. It works only on a separate `eprinting_test` database and never touches `eprinting`.
 
 ## Folder map

@@ -22,6 +22,9 @@ final class AuthService
     public const MAX_FAILED_LOGINS = 5;
     public const LOCK_MINUTES = 15;
 
+    /** The sign-in page's "As …" buttons and the account roles each one accepts. */
+    public const BUTTON_ROLES = ['customer' => ['customer'], 'merchant' => ['merchant', 'shop_staff'], 'admin' => ['admin']];
+
     private const WRONG_LOGIN = 'Wrong email or password.';
 
     private Users $users;
@@ -34,7 +37,8 @@ final class AuthService
     }
 
     /** Logs the user in or throws UserError. Same message for a wrong email and a wrong password. */
-    public function login(string $email, #[\SensitiveParameter] string $password): array
+    /** $as: the "As …" button pressed (a BUTTON_ROLES key), or null to accept any role. */
+    public function login(string $email, #[\SensitiveParameter] string $password, ?string $as = null): array
     {
         $user = $this->users->findByEmail($email);
         if ($user === null) {
@@ -57,6 +61,11 @@ final class AuthService
         if ((int) $user['is_active'] !== 1) {
             throw new UserError('This account is deactivated. Please contact the admin.');
         }
+        // Checked only after the password, so a wrong guess never reveals the account's role.
+        if ($as !== null && !self::fitsButton($as, $user['role'])) {
+            $right = array_key_first(array_filter(self::BUTTON_ROLES, static fn (array $roles): bool => in_array($user['role'], $roles, true)));
+            throw new UserError("This account can't sign in as {$as}. It's a {$right} account.");
+        }
         $this->users->clearFailedLogins($userId);
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             $this->users->updatePassword($userId, password_hash($password, PASSWORD_DEFAULT));
@@ -64,6 +73,11 @@ final class AuthService
         Auth::login($user);
         $this->log($userId, 'login', null);
         return $user;
+    }
+
+    public static function fitsButton(string $as, string $role): bool
+    {
+        return in_array($role, self::BUTTON_ROLES[$as] ?? [], true);
     }
 
     public function logout(): void

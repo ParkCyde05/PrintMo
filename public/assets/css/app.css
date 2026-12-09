@@ -283,9 +283,9 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .role-admin a.card:hover { box-shadow: 0 0 0 2px var(--adm-tint), 0 1px 3px rgba(40, 24, 100, 0.06); }
 :is(.role-admin, .role-merchant, .role-shop_staff) :is(.form-control, .form-select) { border-radius: 10px; }
 :is(.role-admin, .role-merchant, .role-shop_staff) .btn { --bs-btn-border-radius: 10px; }
-:is(.role-admin, .ep-portal) .btn-primary { --bs-btn-bg: #5b34c3; --bs-btn-border-color: #5b34c3; --bs-btn-hover-bg: #4a2aa3; --bs-btn-hover-border-color: #4a2aa3; --bs-btn-active-bg: #3d2289; --bs-btn-active-border-color: #3d2289; --bs-btn-disabled-bg: #5b34c3; --bs-btn-disabled-border-color: #5b34c3; --bs-btn-focus-shadow-rgb: 91, 52, 195; }
+.role-admin .btn-primary { --bs-btn-bg: #5b34c3; --bs-btn-border-color: #5b34c3; --bs-btn-hover-bg: #4a2aa3; --bs-btn-hover-border-color: #4a2aa3; --bs-btn-active-bg: #3d2289; --bs-btn-active-border-color: #3d2289; --bs-btn-disabled-bg: #5b34c3; --bs-btn-disabled-border-color: #5b34c3; --bs-btn-focus-shadow-rgb: 91, 52, 195; }
 .role-admin .btn-outline-primary { --bs-btn-color: #5b34c3; --bs-btn-hover-color: #4a2aa3; --bs-btn-hover-bg: var(--adm-tint); --bs-btn-active-color: #4a2aa3; }
-:is(.role-admin, .ep-portal) .form-control:focus, :is(.role-admin, .ep-portal) .form-select:focus { border-color: #b3a3ec; box-shadow: 0 0 0 0.2rem rgba(91, 52, 195, 0.2); }
+.role-admin :is(.form-control, .form-select):focus { border-color: #b3a3ec; box-shadow: 0 0 0 0.2rem rgba(91, 52, 195, 0.2); }
 .btn-approve { --bs-btn-color: #15803d; --bs-btn-bg: transparent; --bs-btn-border-color: transparent; --bs-btn-hover-color: #166534; --bs-btn-hover-bg: #dcfce7; --bs-btn-hover-border-color: #dcfce7; --bs-btn-active-color: #166534; --bs-btn-active-bg: #bbf7d0; --bs-btn-active-border-color: #bbf7d0; }
 .role-admin .btn-danger { --bs-btn-bg: #d92d4a; --bs-btn-border-color: #d92d4a; --bs-btn-hover-bg: #b9223d; --bs-btn-hover-border-color: #b9223d; --bs-btn-active-bg: #9d1c33; --bs-btn-active-border-color: #9d1c33; }
 /* "Review" opens the applicant's details in place */
@@ -331,8 +331,14 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .ep-bar { display: block; width: 100%; max-width: 22px; min-height: 2px; border-radius: 4px 4px 0 0; background: #a7d3cd; }
 .ep-bars li:last-child .ep-bar { background: #0f766e; }
 
-/* Admin Portal sign-in (/admin/login, Figma "Admin Log-in"): grey page, no guest bar, brand block above the card */
-.ep-portal { background: #e5e5e5; }
+/* Admin Portal sign-in (/admin/login, Figma "Admin Log-in"), opened by /login's "As Admin" button:
+   grey page, no guest bar, brand block above the card; --portal is the accent (purple; cyan on /login) */
+.ep-portal { --portal: #5b34c3; --portal-dark: #4a2aa3; --portal-darker: #3d2289; --portal-rgb: 91, 52, 195; background: #e5e5e5; }
+.ep-portal .btn-primary { --bs-btn-bg: var(--portal); --bs-btn-border-color: var(--portal); --bs-btn-hover-bg: var(--portal-dark); --bs-btn-hover-border-color: var(--portal-dark); --bs-btn-active-bg: var(--portal-darker); --bs-btn-active-border-color: var(--portal-darker); --bs-btn-disabled-bg: var(--portal); --bs-btn-disabled-border-color: var(--portal); --bs-btn-focus-shadow-rgb: var(--portal-rgb); }
+.ep-portal :is(.form-control, .form-select):focus { border-color: rgba(var(--portal-rgb), 0.5); box-shadow: 0 0 0 0.2rem rgba(var(--portal-rgb), 0.2); }
+.ep-portal .form-check-input:checked { background-color: var(--portal); border-color: var(--portal); }
+.ep-portal-link { color: var(--portal); font-weight: 600; text-decoration: none; }
+.ep-portal-link:hover { color: var(--portal-dark); text-decoration: underline; }
 .ep-portal .ep-topbar, .ep-portal .ep-footer { display: none; }
 .ep-portal .ep-main { padding-top: 56px; }
 .ep-portal .card { --bs-card-border-color: transparent; --bs-card-border-radius: 6px; }
@@ -369,3 +375,23 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .role-customer .table { --bs-table-bg: transparent; }
 .role-customer .btn-primary { --bs-btn-bg: #2453d6; --bs-btn-border-color: #2453d6; --bs-btn-hover-bg: #1c42ad; --bs-btn-hover-border-color: #1c42ad; --bs-btn-active-bg: #17378f; --bs-btn-active-border-color: #17378f; --bs-btn-disabled-bg: #2453d6; --bs-btn-disabled-border-color: #2453d6; --bs-btn-focus-shadow-rgb: 36, 83, 214; }
 .role-customer :is(.form-control, .form-select):focus { border-color: #92a9ea; }
+
+/* Sign-in (/login, Figma "Login"): cream page, logo on top, grey card, cyan "As …" buttons, rust links.
+   Body class "ep-portal ep-signin": the portal rules hide the guest bar and footer. */
+.ep-signin { --portal: #00a3e0; --portal-dark: #0094cc; --portal-rgb: 0, 163, 224; background: #fbf8f3; } /* cyan focus ring and checkbox */
+.ep-signin .card { --bs-card-bg: #e5e5e5; }
+.ep-signin-head { display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; margin: 0 auto 20px; color: var(--ep-ink); font-weight: 700; text-decoration: none; }
+.ep-signin-head img { border-radius: 12px; }
+.btn-role { --bs-btn-color: #000; --bs-btn-bg: #00a3e0; --bs-btn-border-color: #00a3e0; --bs-btn-hover-color: #000; --bs-btn-hover-bg: #0094cc; --bs-btn-hover-border-color: #0094cc; --bs-btn-active-color: #000; --bs-btn-active-bg: #0088bb; --bs-btn-active-border-color: #0088bb; --bs-btn-focus-shadow-rgb: 0, 163, 224; --bs-btn-padding-x: 0.5rem; font-size: 14px; font-weight: 600; }
+.ep-signin-link { color: #b4380a; font-weight: 600; text-decoration: none; }
+.ep-signin-link:hover { color: #8f2c07; text-decoration: underline; }
+
+/* Ordering progress (partials/order_steps): shop -> print setup -> cart -> checkout. A line joins each dot to the one before it. */
+.ep-steps { display: flex; margin: 0 0 20px; padding: 0; list-style: none; }
+.ep-steps li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px; color: var(--ep-muted); font-size: 13px; text-align: center; }
+.ep-steps li + li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--ep-field); }
+.ep-steps li.done::before, .ep-steps li.current::before { background: var(--ep-indigo); }
+.ep-step-dot { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 2px solid var(--ep-field); border-radius: 50%; background: #fff; font-weight: 700; }
+.ep-steps .done .ep-step-dot { border-color: var(--ep-indigo); background: var(--ep-indigo); color: #fff; }
+.ep-steps .current { color: var(--ep-ink); font-weight: 600; }
+.ep-steps .current .ep-step-dot { border-color: var(--ep-indigo); color: var(--ep-indigo); }

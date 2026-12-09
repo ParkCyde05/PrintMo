@@ -32,12 +32,12 @@ $admin    = [new RequireLogin(), new RequireRole('admin')];
 
 // Public
 $router->get('/', [HomeController::class, 'index']);
-$router->get('/login', [AuthController::class, 'showLogin']);
-$router->post('/login', [AuthController::class, 'login']);
+$router->get('/login', [AuthController::class, 'showLogin']);$router->post('/login', [AuthController::class, 'login']);
 $router->get('/admin/login', [AuthController::class, 'showAdminLogin']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
+$router->get('/forgot-password', [AuthController::class, 'showForgot']);
 $router->get('/reset-password', [AuthController::class, 'showReset']);
 $router->post('/reset-password', [AuthController::class, 'reset']);
 

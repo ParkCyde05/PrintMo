@@ -9,6 +9,7 @@ use App\Services\DocumentService;
 
 $money = fn (int $cents): string => peso(Money::toDecimal($cents));
 ?>
+<?php if ($summary !== null): ?><?= App\Core\View::capture('partials/order_steps', ['step' => 3]) ?><?php endif; ?>
 <h1 class="h4 fw-bold mb-4">Cart</h1>
 <?php if ($summary === null): ?>
   <div class="card"><div class="card-body">

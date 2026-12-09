@@ -11,6 +11,10 @@ namespace App\Core;
  */
 final class Session
 {
+    /** Idle limit of a normal login (PHP's default); "Remember me" stretches it to REMEMBER_DAYS. */
+    public const IDLE_SECONDS = 1440;
+    public const REMEMBER_DAYS = 30;
+
     /** Flash data that arrived with this request (set by the request before). */
     private static array $flashed = [];
 
@@ -18,6 +22,8 @@ final class Session
     {
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
+        // Session files must outlive a remembered login; isExpired() still ends normal ones after IDLE_SECONDS.
+        ini_set('session.gc_maxlifetime', (string) (self::REMEMBER_DAYS * 86400));
         session_name('EPSESSID');
         session_set_cookie_params([
             'lifetime' => 0,
@@ -27,6 +33,11 @@ final class Session
             'secure'   => Request::isHttps(),
         ]);
         session_start();
+        if (self::isExpired($_SESSION, time())) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+        $_SESSION['_seen'] = time();
         self::$flashed = $_SESSION['_flash'] ?? [];
         unset($_SESSION['_flash']);
     }
@@ -64,24 +75,46 @@ final class Session
         return self::$flashed[$key] ?? null;
     }
 
+    /** True when the session sat idle past its limit: IDLE_SECONDS, or REMEMBER_DAYS after "Remember me". */
+    public static function isExpired(array $session, int $now): bool
+    {
+        $limit = empty($session['_remember']) ? self::IDLE_SECONDS : self::REMEMBER_DAYS * 86400;
+        return isset($session['_seen']) && $now - (int) $session['_seen'] > $limit;
+    }
+
+    /** "Remember me": the session cookie outlives the browser, for REMEMBER_DAYS. */
+    public static function remember(): void
+    {
+        $_SESSION['_remember'] = true;
+        self::cookie(session_id(), time() + self::REMEMBER_DAYS * 86400);
+    }
+
     /** New session id at login, so a session id planted before login is useless. */
     public static function regenerate(): void
     {
         session_regenerate_id(true);
+        if (!empty($_SESSION['_remember'])) {
+            self::cookie(session_id(), time() + self::REMEMBER_DAYS * 86400);   // the new id stays remembered
+        }
     }
 
     /** Full logout: empties the data, expires the cookie, destroys the session file. */
     public static function destroy(): void
     {
         $_SESSION = [];
+        self::cookie('', time() - 3600);
+        session_destroy();
+    }
+
+    private static function cookie(string $value, int $expires): void
+    {
         $params = session_get_cookie_params();
-        setcookie(session_name(), '', [
-            'expires'  => time() - 3600,
+        setcookie(session_name(), $value, [
+            'expires'  => $expires,
             'path'     => $params['path'],
             'httponly' => true,
             'samesite' => 'Lax',
             'secure'   => $params['secure'],
         ]);
-        session_destroy();
     }
 }

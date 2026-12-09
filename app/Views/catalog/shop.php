@@ -11,6 +11,7 @@ use App\Core\Auth;
 $isCustomer = Auth::role() === 'customer';
 ?>
 <a href="<?= e(url('/shops')) ?>">&larr; All shops</a>
+<?php if ($isCustomer): ?><div class="mt-3"><?= App\Core\View::capture('partials/order_steps', ['step' => 1]) ?></div><?php endif; ?>
 <div class="row g-4 mt-1">
   <div class="col-lg-4 order-lg-2">
     <div class="card mb-4">

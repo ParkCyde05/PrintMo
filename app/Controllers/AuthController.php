@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Request;
+use App\Core\Session;
 use App\Core\UserError;
 use App\Core\Validator;
 use App\Services\AccountService;
@@ -22,10 +23,10 @@ final class AuthController extends Controller
         if (Auth::check()) {
             $this->redirect('/');
         }
-        $this->render('auth/login', ['title' => 'Log in']);
+        $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin']);
     }
 
-    /** The admin's own sign-in page. It posts to the same login handler. */
+    /** The Admin Portal sign-in page behind /login's "As Admin" button. It posts to login() with as=admin. */
     public function showAdminLogin(): void
     {
         if (Auth::check()) {
@@ -41,12 +42,22 @@ final class AuthController extends Controller
         if ($email === '' || !is_string($password) || $password === '') {
             $this->back([], 'Enter your email and password.', Request::backPath('/login'));
         }
+        $as = Request::input('as');
         try {
-            $user = (new AuthService())->login($email, $password);
+            $user = (new AuthService())->login($email, $password, isset(AuthService::BUTTON_ROLES[$as]) ? $as : null);
         } catch (UserError $e) {
             $this->back([], $e->getMessage(), Request::backPath('/login'));
         }
+        if (Request::input('remember') === '1') {
+            Session::remember();
+        }
         $this->redirect('/', 'success', 'Welcome back, ' . $user['first_name'] . '!');
+    }
+
+    /** "Forgot password?": the app sends no email, so this explains the admin-made reset link. */
+    public function showForgot(): void
+    {
+        $this->render('auth/forgot', ['title' => 'Forgot password', 'bodyClass' => 'ep-portal ep-signin']);
     }
 
     public function logout(): void

@@ -13,16 +13,25 @@
         <p class="small text-center text-muted-ep mb-4">Enter your credentials to access the admin dashboard.</p>
         <form method="post" action="<?= e(url('/login')) ?>" novalidate>
           <?= csrf_field() ?>
+          <input type="hidden" name="as" value="admin">
           <div class="mb-3">
             <label class="form-label" for="email">Email address</label>
             <input class="form-control" type="email" id="email" name="email" value="<?= e(old('email')) ?>" autocomplete="username" required maxlength="255">
           </div>
-          <div class="mb-4">
+          <div class="mb-3">
             <label class="form-label" for="password">Password</label>
             <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required>
           </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-4">
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+              <label class="form-check-label small" for="remember">Remember me</label>
+            </div>
+            <a class="ep-portal-link small" href="<?= e(url('/forgot-password')) ?>">Forgot password?</a>
+          </div>
           <button class="btn btn-primary w-100" type="submit">Sign in</button>
         </form>
+        <p class="small text-center mt-3 mb-0"><a class="ep-portal-link" href="<?= e(url('/login')) ?>">&larr; Other sign-in options</a></p>
       </div>
     </div>
   </div>

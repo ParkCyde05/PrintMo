@@ -1,4 +1,4 @@
-# E-Printing Services Application System
+# PrintMo: Printing Services Application System
 
 ITP212 final project. Students, faculty and staff order printing from campus shops online and pick the prints up at the shop.
 
@@ -17,7 +17,7 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
    - Keep `upload_max_filesize` at 20M or more and `max_file_uploads` at 5 or more.
 3. **httpd.conf** (`C:\xampp\apache\conf\httpd.conf`): add these lines at the end.
    ```apache
-   Alias /eprinting "C:/xampp/eprinting/public"
+   Alias /printmo "C:/xampp/eprinting/public"
    <Directory "C:/xampp/eprinting/public">
        AllowOverride All
        Require all granted
@@ -35,7 +35,7 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
    2. `database/seed.sql`: demo shops, services, prices and accounts.
    3. `database/app_user.sql`: open it in a text editor, copy it into the **SQL** tab, replace `CHANGE_ME` with a strong password **there** (not in the file), and run it. It creates the `eprinting_app` account and removes the old `printmo_app` account.
 8. **Configuration**: copy `app/Config/config.example.php` to `app/Config/config.php` and put the same password in `'password'`. `config.php` is git-ignored.
-9. Open **http://localhost/eprinting/**.
+9. Open **http://localhost/printmo/**.
 10. **Scheduled tasks** (pickup reminders, unclaimed orders, file expiry). In Windows Task Scheduler, create a task that runs every 15 minutes:
     - Program: `C:\xampp\php\php.exe`
     - Arguments: `C:\xampp\eprinting\scripts\scheduled_tasks.php`
@@ -47,14 +47,14 @@ Password for every demo account: `Demo1234!`
 
 | Email | Role |
 |---|---|
-| admin@eprinting.test | Admin |
-| juan.student@eprinting.test | Customer, student, verified (can check out) |
-| maria.faculty@eprinting.test | Customer, faculty, waiting for ID verification |
-| liza.merchant@eprinting.test | Merchant of Kopya Hub (verified) |
-| ramon.merchant@eprinting.test | Merchant of PrintPoint (waiting for the admin) |
-| ana.staff@eprinting.test | Shop staff of Kopya Hub |
+| admin@printmo.test | Admin |
+| juan.student@printmo.test | Customer, student, verified (can check out) |
+| maria.faculty@printmo.test | Customer, faculty, waiting for ID verification |
+| liza.merchant@printmo.test | Merchant of Kopya Hub (verified) |
+| ramon.merchant@printmo.test | Merchant of PrintPoint (waiting for the admin) |
+| ana.staff@printmo.test | Shop staff of Kopya Hub |
 
-The demo ID and permit photos have no image file; new sign-ups upload real photos. Deactivate or change the demo accounts before any real use.
+The demo ID and permit photos are sample images marked "SAMPLE" in `storage/uploads/verification/`; new sign-ups upload real photos. Deactivate or change the demo accounts before any real use.
 
 ## Tests
 

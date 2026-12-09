@@ -1,4 +1,10 @@
-<a class="small" href="<?= e(url('/shop/services')) ?>">&larr; All services</a>
+<?php
+/** @var array $service */
+/** @var array $prices */
+/** @var array $sizes */
+/** @var array $types */
+?>
+<a href="<?= e(url('/shop/services')) ?>">&larr; All services</a>
 <h1 class="h4 fw-bold mt-2 mb-4"><?= e($service['service_name']) ?> <span class="chip ms-1"><?= e($service['category_name']) ?></span></h1>
 <div class="row g-4">
   <div class="col-lg-4">

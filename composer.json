@@ -1,6 +1,6 @@
 {
     "name": "eprinting/eprinting",
-    "description": "E-Printing Services Application System (ITP212 final project)",
+    "description": "PrintMo printing services application system (ITP212 final project)",
     "type": "project",
     "license": "proprietary",
     "require": {

@@ -1,4 +1,8 @@
 <?php
+/** @var bool|null $forShop */
+/** @var array $order */
+/** @var array $items */
+/** @var array $finishings */
 // The items of one order. $items, $finishings from Orders; $order; $forShop: file links + page-count forms.
 $forShop ??= false;
 $canCorrect = $forShop && $order['status'] === 'pending';

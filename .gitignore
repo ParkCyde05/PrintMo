@@ -11,6 +11,10 @@
 # Uploaded files and logs. The empty folders are kept with .gitkeep.
 /storage/uploads/*
 !/storage/uploads/.gitkeep
+# Except the sample ID and permit images that seed.sql points to (demo data only).
+!/storage/uploads/verification/
+/storage/uploads/verification/*
+!/storage/uploads/verification/demo*.jpg
 /storage/logs/*
 !/storage/logs/.gitkeep
 .phpunit.result.cache

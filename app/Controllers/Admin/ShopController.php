@@ -22,7 +22,7 @@ final class ShopController extends Controller
         $status = Request::input('status', 'pending');
         $status = in_array($status, self::STATUSES, true) ? $status : '';
         $this->render('admin/shops', [
-            'title'    => 'Shop verification',
+            'title'    => 'Shops',
             'status'   => $status,
             'statuses' => self::STATUSES,
             'shops'    => (new Shops())->adminList($status),

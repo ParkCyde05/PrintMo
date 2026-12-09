@@ -1,3 +1,7 @@
+<?php
+/** @var array $weekdays */
+/** @var array $hours */
+?>
 <h1 class="h4 fw-bold mb-1">Opening hours</h1>
 <p class="text-muted-ep mb-4">Days without a tick are closed. The estimated completion time counts only open hours.</p>
 <form method="post" action="<?= e(url('/shop/hours')) ?>" novalidate>

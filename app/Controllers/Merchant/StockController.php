@@ -22,7 +22,7 @@ final class StockController extends Controller
         $stock = new Stock();
         $catalog = new Catalog();
         $this->render('shop/stock', [
-            'title'    => 'Paper stock',
+            'title'    => 'Inventory',
             'rows'     => $stock->forShop($shopId),
             'ledger'   => $stock->ledger($shopId),
             'sizes'    => $catalog->sizes(),

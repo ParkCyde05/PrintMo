@@ -12,7 +12,7 @@ final class Request
         return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
     }
 
-    /** The app folder in the URL: "/eprinting" under Apache, "" on PHP's built-in server. */
+    /** The app folder in the URL: "/printmo" under Apache, "" on PHP's built-in server. */
     public static function basePath(): string
     {
         $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));

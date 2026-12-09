@@ -21,7 +21,7 @@ final class CustomerController extends Controller
         $status = Request::input('status', 'unverified');
         $status = in_array($status, self::STATUSES, true) ? $status : '';
         $this->render('admin/customers', [
-            'title'     => 'Customer verification',
+            'title'     => 'Verifications',
             'status'    => $status,
             'statuses'  => self::STATUSES,
             'customers' => (new CustomerProfiles())->adminList($status),

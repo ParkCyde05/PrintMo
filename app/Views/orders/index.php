@@ -1,12 +1,16 @@
-<?php $filters = ['active' => 'In progress', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'unclaimed' => 'Unclaimed', 'all' => 'All']; ?>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<?php
+/** @var string $status */
+/** @var array $orders */
+$filters = ['active' => 'In progress', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'unclaimed' => 'Unclaimed', 'all' => 'All']; ?>
+<div class="ep-page-head mb-3">
   <h1 class="h4 fw-bold mb-0">My orders</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <?php foreach ($filters as $key => $text): ?>
-      <a class="chip<?= $status === $key || ($key === 'all' && $status === '') ? ' active' : '' ?>" href="<?= e(url('/orders?status=' . $key)) ?>"><?= e($text) ?></a>
-    <?php endforeach; ?>
-  </div>
+  <a class="btn btn-primary" href="<?= e(url('/documents')) ?>"><span class="ep-ico i-upload" aria-hidden="true"></span>New print job</a>
 </div>
+<nav class="ep-tabs mb-4" aria-label="Filter by status">
+  <?php foreach ($filters as $key => $text): $on = $status === $key || ($key === 'all' && $status === ''); ?>
+    <a class="<?= $on ? 'active' : '' ?>" href="<?= e(url('/orders?status=' . $key)) ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($text) ?></a>
+  <?php endforeach; ?>
+</nav>
 <?php if ($orders === []): ?>
   <div class="card"><div class="card-body">
     <p class="mb-2 text-muted-ep">No orders here.</p>

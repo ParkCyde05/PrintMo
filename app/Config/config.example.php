@@ -5,7 +5,7 @@
 
 return [
     'app' => [
-        'name'  => 'E-Printing',
+        'name'  => 'PrintMo',
         'debug' => false,   // true shows error details on screen; keep false for demos
     ],
     'db' => [

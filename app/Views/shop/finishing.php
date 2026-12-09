@@ -1,3 +1,8 @@
+<?php
+/** @var array $options */
+/** @var array $kinds */
+/** @var array $units */
+?>
 <h1 class="h4 fw-bold mb-1">Finishing options</h1>
 <p class="text-muted-ep mb-4">Per copy: charged once per copy (e.g. staple, binding). Per sheet: charged for every sheet of paper (e.g. lamination).</p>
 <div class="card mb-4">

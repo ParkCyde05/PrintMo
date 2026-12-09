@@ -1,6 +1,6 @@
 # Sends every URL that is not a real file (CSS, JS, images) to index.php.
 Options -Indexes
 RewriteEngine On
-RewriteBase /eprinting/
+RewriteBase /printmo/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [QSA,L]

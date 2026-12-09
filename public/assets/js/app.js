@@ -9,10 +9,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Skeleton while the next page loads. The 150 ms delay keeps fast pages from flashing.
+  const main = document.querySelector('.ep-main');
+  const status = document.getElementById('ep-loading');
+  let timer = 0;
+  const showSkeleton = () => {
+    if (!main || !status) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      main.setAttribute('aria-busy', 'true');
+      main.setAttribute('aria-hidden', 'true');
+      main.inert = true;
+      // VoiceOver skips a repeat of the same message, so make a repeat differ.
+      status.textContent = status.textContent === 'Loading…' ? 'Loading… ' : 'Loading…';
+    }, 150);
+  };
+  // The Back button can restore this page from memory, skeleton and all.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !main || !status) return;
+    clearTimeout(timer);
+    main.removeAttribute('aria-busy');
+    main.removeAttribute('aria-hidden');
+    main.inert = false;
+    status.textContent = '';
+  });
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-bs-toggle')) return;
+    const to = new URL(link.href, location.href);
+    if (to.origin !== location.origin) return;
+    if (to.pathname.includes('/files/')) return; // file views and downloads do not leave the page
+    if (to.hash && to.pathname === location.pathname && to.search === location.search) return;
+    showSkeleton();
+  });
+
   // Stop double submits (e.g. clicking "Place order" twice).
   document.querySelectorAll('form').forEach((form) => {
     form.addEventListener('submit', (event) => {
       if (event.defaultPrevented) return;
+      if (form.target !== '_blank') showSkeleton();
       // Disable after the browser has read the form, so the clicked button's value is still sent.
       setTimeout(() => {
         form.querySelectorAll('button[type="submit"]').forEach((button) => {

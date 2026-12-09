@@ -1,15 +1,15 @@
 -- =====================================================================
--- E-Printing - demo data
+-- PrintMo - demo data
 -- File: database/seed.sql        Run after schema.sql, before app_user.sql.
 -- How:  phpMyAdmin > server home > Import (the file selects the database).
 --
 -- Demo accounts (password for all of them: Demo1234!)
---   admin@eprinting.test           admin
---   juan.student@eprinting.test    customer, student, VERIFIED (can check out)
---   maria.faculty@eprinting.test   customer, faculty, unverified (waits for the admin)
---   liza.merchant@eprinting.test   merchant of "Kopya Hub" (verified, open Mon-Sat)
---   ramon.merchant@eprinting.test  merchant of "PrintPoint" (pending: the admin must review it)
---   ana.staff@eprinting.test       shop staff of Kopya Hub
+--   admin@printmo.test             admin
+--   juan.student@printmo.test      customer, student, VERIFIED (can check out)
+--   maria.faculty@printmo.test     customer, faculty, unverified (waits for the admin)
+--   liza.merchant@printmo.test     merchant of "Kopya Hub" (verified, open Mon-Sat)
+--   ramon.merchant@printmo.test    merchant of "PrintPoint" (pending: the admin must review it)
+--   ana.staff@printmo.test         shop staff of Kopya Hub
 --
 -- For a real deployment, deactivate or change these accounts.
 -- The demo ID and permit photos have no image file on disk; the admin
@@ -38,12 +38,12 @@ INSERT INTO paper_types (paper_type_id, type_name) VALUES
 -- Accounts ----------------------------------------------------------------
 -- password_hash('Demo1234!', PASSWORD_DEFAULT)
 INSERT INTO users (user_id, email, password_hash, role, first_name, last_name, phone) VALUES
-  (1, 'admin@eprinting.test',          '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'admin',      'Admin', 'Office',    NULL),
-  (2, 'juan.student@eprinting.test',   '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer',   'Juan',  'Dela Cruz', '+639171234567'),
-  (3, 'maria.faculty@eprinting.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer',   'Maria', 'Santos',    '+639181234567'),
-  (4, 'liza.merchant@eprinting.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant',   'Liza',  'Reyes',     '+639191234567'),
-  (5, 'ramon.merchant@eprinting.test', '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant',   'Ramon', 'Garcia',    '+639201234567'),
-  (6, 'ana.staff@eprinting.test',      '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'shop_staff', 'Ana',   'Lopez',     NULL);
+  (1, 'admin@printmo.test',            '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'admin',      'Admin', 'Office',    NULL),
+  (2, 'juan.student@printmo.test',     '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer',   'Juan',  'Dela Cruz', '+639171234567'),
+  (3, 'maria.faculty@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer',   'Maria', 'Santos',    '+639181234567'),
+  (4, 'liza.merchant@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant',   'Liza',  'Reyes',     '+639191234567'),
+  (5, 'ramon.merchant@printmo.test',   '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant',   'Ramon', 'Garcia',    '+639201234567'),
+  (6, 'ana.staff@printmo.test',        '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'shop_staff', 'Ana',   'Lopez',     NULL);
 
 INSERT INTO verification_files (file_id, owner_user_id, purpose, original_name, stored_name, file_type, size_bytes) VALUES
   (1, 2, 'school_id',       'juan-id.jpg',     'demo00000000000000000000000000001.jpg', 'jpg', 1000),
@@ -65,7 +65,7 @@ INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_numbe
                    address_line, barangay, city, landmark, maps_url,
                    student_discount_pct, faculty_staff_discount_pct, verification_status, reviewed_by_user_id, reviewed_at) VALUES
   (1, 4, 'Kopya Hub', 'Fast document and photo printing across the main gate. Binding and lamination while you wait.',
-   '+639191234567', 'BP-2026-0101', 3, '12 University Avenue', 'Barangay 1', 'Davao City', 'Across the main gate', NULL,
+   '+639191234567', 'BP-2026-0101', 3, 'Gordon College', 'East Tapinac', 'Olongapo City', 'Across the main gate', NULL,
    10.00, 5.00, 'verified', 1, NOW()),
   (2, 5, 'PrintPoint', 'Large-format and photo prints.',
    '+639201234567', 'BP-2026-0202', 4, '88 Rizal Street', 'Barangay 5', 'Davao City', NULL, NULL,

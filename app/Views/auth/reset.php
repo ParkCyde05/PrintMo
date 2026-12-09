@@ -1,3 +1,7 @@
+<?php
+/** @var array|null $user */
+/** @var string $token */
+?>
 <div class="row justify-content-center">
   <div class="col-md-7 col-lg-5">
     <div class="card">

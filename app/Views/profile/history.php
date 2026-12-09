@@ -1,3 +1,6 @@
+<?php
+/** @var array $logs */
+?>
 <h1 class="h4 fw-bold mb-4">Account history</h1>
 <div class="card">
   <div class="table-responsive">

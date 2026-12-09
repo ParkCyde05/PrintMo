@@ -1,3 +1,6 @@
+<?php
+/** @var array $favorites */
+?>
 <h1 class="h4 fw-bold mb-4">Favorite services</h1>
 <?php if ($favorites === []): ?>
   <div class="card"><div class="card-body text-muted-ep">No favorites yet. Tap "♡ Favorite" on a shop's service to save it here.</div></div>

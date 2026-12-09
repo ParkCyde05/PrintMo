@@ -1,4 +1,8 @@
-<?php use App\Services\DocumentService; ?>
+<?php
+/** @var int $maxFiles */
+/** @var int $maxMb */
+/** @var array $documents */
+use App\Services\DocumentService; ?>
 <h1 class="h4 fw-bold mb-4">My files</h1>
 <div class="card mb-4">
   <div class="card-body">

@@ -14,7 +14,7 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Builds an app URL, e.g. url('/cart') -> /eprinting/cart under Apache. */
+/** Builds an app URL, e.g. url('/cart') -> /printmo/cart under Apache. */
 function url(string $path = '/'): string
 {
     return Request::basePath() . $path;

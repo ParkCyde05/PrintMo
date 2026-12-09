@@ -1,4 +1,11 @@
-<a class="small" href="<?= e(url('/orders')) ?>">&larr; My orders</a>
+<?php
+/** @var array $order */
+/** @var array $items */
+/** @var array $finishings */
+/** @var array $history */
+/** @var bool $canCancel */
+?>
+<a href="<?= e(url('/orders')) ?>">&larr; My orders</a>
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
   <div>
     <h1 class="h4 fw-bold mb-1">Order <?= e($order['order_number']) ?></h1>

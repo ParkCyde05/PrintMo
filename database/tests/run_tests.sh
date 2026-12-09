@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# E-Printing database tests: constraints, stock rules, report queries,
+# PrintMo database tests: constraints, stock rules, report queries,
 # app account rights. Rerun after every change to schema.sql.
 #
 # Run from Git Bash (installed with Git for Windows), in the project folder:
@@ -169,6 +169,9 @@ grep -q "^1	Document printing	Kopya Hub	Document Printing	3	4	2026-12-02 10:00:0
 grep -q "^2026-11	2	87.97	43.99	35.32$" <<<"$R" && ok "R3 monthly: Nov 2 orders 87.97, avg 35.32" || bad "R3 monthly"
 grep -q "^2026-12	1	18.00	0.90	17.10$" <<<"$R" && ok "R4 earnings: Dec net 17.10 after 5% commission" || bad "R4 earnings Dec"
 grep -q "^1	Kopya Hub	105.07	50.00	20.00	35.07$" <<<"$R" && ok "R5 balance: 105.07 - 50 - 20 = 35.07" || bad "R5 balance"
+grep -q "^2026-12	1	1	18.00	0.90	17.10$" <<<"$R" && ok "R6 platform: Dec 1 order, commission 0.90" || bad "R6 platform Dec"
+grep -q "^2026-11	2	1	87.97	0.00	87.97$" <<<"$R" && ok "R6 platform: Nov 2 orders, no commission" || bad "R6 platform Nov"
+grep -q "^1	1	1	20.00	6	1$" <<<"$R" && ok "R7 overview: 1 customer, 1 shop, 1 payout of 20.00, 6 accounts, 1 open order" || bad "R7 overview"
 grep -q "ERROR" <<<"$R" && bad "report queries ran without errors" || ok "report queries ran without errors"
 
 echo "== app account (rights copied from app_user.sql)"

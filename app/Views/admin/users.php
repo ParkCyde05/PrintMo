@@ -1,3 +1,9 @@
+<?php
+/** @var string $query */
+/** @var array $roles */
+/** @var string $role */
+/** @var array $users */
+?>
 <h1 class="h4 fw-bold mb-4">Users</h1>
 <form class="row g-2 mb-3" method="get" action="<?= e(url('/admin/users')) ?>">
   <div class="col-md-5">

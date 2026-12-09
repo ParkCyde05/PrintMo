@@ -1,3 +1,9 @@
+<?php
+/** @var array $frequent */
+/** @var array $recentFiles */
+/** @var array $transactions */
+/** @var array $months */
+?>
 <h1 class="h4 fw-bold mb-4">Activity</h1>
 <div class="row g-4 mb-4">
   <div class="col-lg-7">

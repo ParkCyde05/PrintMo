@@ -1,14 +1,18 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<?php
+/** @var bool $unreadOnly */
+/** @var array $notifications */
+?>
+<div class="ep-page-head mb-3">
   <h1 class="h4 fw-bold mb-0">Notifications</h1>
-  <div class="d-flex flex-wrap align-items-center gap-2">
-    <a class="chip<?= $unreadOnly ? '' : ' active' ?>" href="<?= e(url('/notifications')) ?>">All</a>
-    <a class="chip<?= $unreadOnly ? ' active' : '' ?>" href="<?= e(url('/notifications?show=unread')) ?>">Unread</a>
-    <form method="post" action="<?= e(url('/notifications/read-all')) ?>">
-      <?= csrf_field() ?>
-      <button class="btn btn-sm btn-outline-primary" type="submit">Mark all read</button>
-    </form>
-  </div>
+  <form method="post" action="<?= e(url('/notifications/read-all')) ?>">
+    <?= csrf_field() ?>
+    <button class="btn btn-outline-primary" type="submit">Mark all read</button>
+  </form>
 </div>
+<nav class="ep-tabs mb-4" aria-label="Filter">
+  <a class="<?= $unreadOnly ? '' : 'active' ?>" href="<?= e(url('/notifications')) ?>"<?= $unreadOnly ? '' : ' aria-current="page"' ?>>All</a>
+  <a class="<?= $unreadOnly ? 'active' : '' ?>" href="<?= e(url('/notifications?show=unread')) ?>"<?= $unreadOnly ? ' aria-current="page"' : '' ?>>Unread</a>
+</nav>
 <?php if ($notifications === []): ?>
   <div class="card"><div class="card-body text-muted-ep"><?= $unreadOnly ? 'No unread notifications.' : 'No notifications yet.' ?></div></div>
 <?php else: ?>

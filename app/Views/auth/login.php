@@ -1,5 +1,5 @@
-<div class="row justify-content-center">
-  <div class="col-md-7 col-lg-5">
+<div class="row justify-content-center pt-md-4">
+  <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
     <div class="card">
       <div class="card-body p-4">
         <h1 class="h4 fw-bold mb-1">Log in</h1>

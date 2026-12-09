@@ -23,7 +23,7 @@ final class ServiceController extends Controller
     public function index(): void
     {
         $this->render('shop/services', [
-            'title'      => 'Services',
+            'title'      => 'Services & pricing',
             'services'   => (new Services())->forShop(Auth::shopId()),
             'categories' => (new Catalog())->categories(),
         ]);

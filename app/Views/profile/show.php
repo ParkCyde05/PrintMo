@@ -1,3 +1,8 @@
+<?php
+/** @var array $user */
+/** @var array|null $profile */
+/** @var array $types */
+?>
 <h1 class="h4 fw-bold mb-4">Profile</h1>
 <div class="row g-4">
   <div class="col-lg-6">

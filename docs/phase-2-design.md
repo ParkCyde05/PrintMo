@@ -1,4 +1,4 @@
-# E-Printing Services Application System: Phase 2 Design
+# PrintMo: Phase 2 Design
 
 Status: delivered 2026-12-06, waiting for approval.
 Files: `database/schema.sql`, `database/app_user.sql`, `database/report_queries.sql`, and this document.
@@ -25,7 +25,7 @@ Stack: PHP 8.2 (OOP, no framework), MariaDB 10.4, Bootstrap 5, vanilla JS, XAMPP
 
 ```
 C:\xampp\eprinting\
-├── public/                  only web-reachable folder (Apache Alias /eprinting)
+├── public/                  only web-reachable folder (Apache Alias /printmo)
 │   ├── index.php            front controller: every request starts here
 │   ├── .htaccess            sends every non-file URL to index.php
 │   └── assets/              css/, js/, img/, vendor/bootstrap (local copy)
@@ -221,7 +221,7 @@ SET SESSION sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_ALL_TABLES,ERROR_FOR_DIVISION_
 
 ## 4. Routes (front controller)
 
-Every URL starts with `/eprinting`. `{id}` must be a whole number. Every POST checks the upload size first, then the CSRF token (§8).
+Every URL starts with `/printmo`. `{id}` must be a whole number. Every POST checks the upload size first, then the CSRF token (§8).
 
 | Area | Routes |
 |---|---|
@@ -232,7 +232,7 @@ Every URL starts with `/eprinting`. `{id}` must be a whole number. Every POST ch
 | Customer: orders and activity | `GET /orders` · `GET /orders/{id}` · `POST /orders/{id}/cancel` · `POST /orders/{id}/reorder` · `GET /activity` (printing history, frequent services, transactions R1–R3) |
 | Customer: account | `GET,POST /profile` · `POST /profile/password` · `POST /profile/school-id` · `GET /profile/history` |
 | Everyone logged in | `GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` |
-| Shop (merchant + staff) | `GET /shop/orders` · `GET /shop/orders/{id}` · `POST /shop/orders/{id}/status` · `POST /shop/orders/{id}/cancel` · `POST /shop/orders/{id}/payment` · `POST /shop/order-items/{id}/pages` · `GET /files/documents/{id}` |
+| Shop (merchant + staff) | `GET /shop/dashboard` · `GET /shop/orders` · `GET /shop/orders/{id}` · `POST /shop/orders/{id}/status` · `POST /shop/orders/{id}/cancel` · `POST /shop/orders/{id}/payment` · `POST /shop/order-items/{id}/pages` · `GET /files/documents/{id}` |
 | Merchant only | `GET,POST /shop/profile` · `GET,POST /shop/details` (info, address, discounts, time settings) · `GET,POST /shop/hours` · `GET,POST /shop/services` and `/shop/services/{id}` (prices) · `GET,POST /shop/finishing` · `GET /shop/stock` · `POST /shop/stock/adjust` · `GET,POST /shop/staff` · `POST /shop/staff/{id}/toggle` · `GET /shop/transactions` · `GET /shop/earnings` · `POST /shop/payouts` |
 | Admin | `GET /admin/customers` · `POST /admin/customers/{id}/verify`, `/reject` · `GET /admin/shops` · `POST /admin/shops/{id}/verify`, `/reject`, `/toggle` · `GET /admin/users` · `POST /admin/users/{id}/toggle`, `/reset-link` · `GET /admin/payouts` · `POST /admin/payouts/{id}/paid` · `GET /files/verification/{id}` |
 
@@ -408,7 +408,7 @@ If any step fails, everything is rolled back.
 ## 10. App database account
 
 `database/app_user.sql`, run as root in phpMyAdmin after `schema.sql`:
-- `DROP USER IF EXISTS 'printmo_app'@'localhost';` removes the leftover PrintMo account.
+- `DROP USER IF EXISTS 'printmo_app'@'localhost';` removes the leftover account of the earlier, separate PrintMo project (`htdocs/printmo`); this app uses `eprinting_app`.
 - It creates `eprinting_app@localhost` with `SELECT, INSERT, UPDATE, DELETE ON eprinting.*`, and nothing else.
 - **Before you run it:** replace `CHANGE_ME`, and use the same password in `app/Config/config.php`.
 - Tested:
@@ -427,12 +427,16 @@ These are real screens from your modules, and they are used by the app:
 | R3 Totals per month | Customer → Activity (M2-07) | **Derived table** per month + **scalar subquery** (all-time average) |
 | R4 Earnings per month | Merchant → Earnings (M4-11) | **Derived table** per order (commission), GROUP BY month, **HAVING** |
 | R5 Balance | Merchant → Earnings + payout check (M4-11) | **LEFT JOIN** to a derived table (a shop with no sales gets 0), 3 **scalar subqueries**, COALESCE |
+| R6 Platform totals per month | Admin → Reports | **Derived table** per order (commission, same rule as R4), GROUP BY month, COUNT(DISTINCT) |
+| R7 Overview | Admin → Overview | One row of 6 **scalar subqueries**, COALESCE |
 
 On test data, these gave the expected numbers:
 - R1: 3 orders, 4 copies, marked favorite.
 - R3: November 87.97, average 35.32.
 - R4: December net 17.10 after the 5% commission.
 - R5: 105.07 − 50.00 − 20.00 = **35.07**.
+- R6: December 1 order, commission 0.90; November 2 orders, no commission.
+- R7: 1 customer and 1 shop waiting, 1 payout of 20.00, 6 active accounts, 1 open order.
 
 ## 12. Setup steps for README (Phase 3)
 
@@ -442,7 +446,7 @@ On test data, these gave the expected numbers:
    - Keep `upload_max_filesize` at 20M or more, and `max_file_uploads` at 5 or more.
 2. **httpd.conf** (`C:\xampp\apache\conf\httpd.conf`), add at the end:
    ```
-   Alias /eprinting "C:/xampp/eprinting/public"
+   Alias /printmo "C:/xampp/eprinting/public"
    <Directory "C:/xampp/eprinting/public">
        AllowOverride All
        Require all granted
@@ -452,7 +456,7 @@ On test data, these gave the expected numbers:
 4. Install Composer, then in `C:\xampp\eprinting` run `composer install`.
 5. In phpMyAdmin, import `schema.sql` and then `seed.sql`. Edit the password in `app_user.sql`, then run it.
 6. Copy `app/Config/config.example.php` to `config.php` and fill in the database password.
-7. Open http://localhost/eprinting/.
+7. Open http://localhost/printmo/.
 8. Windows Task Scheduler: run `C:\xampp\php\php.exe C:\xampp\eprinting\scripts\scheduled_tasks.php` every 15 minutes.
 
 ## 13. Verification performed (2026-12-06)

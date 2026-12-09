@@ -7,7 +7,7 @@ namespace App\Models;
 use App\Core\Model;
 
 /**
- * The report queries R1-R5 of database/report_queries.sql, with ? placeholders.
+ * The report queries R1-R7 of database/report_queries.sql, with ? placeholders.
  * Keep the two copies the same when one changes.
  */
 final class Reports extends Model
@@ -119,6 +119,35 @@ final class Reports extends Model
                            GROUP BY o.shop_id) e ON e.shop_id = sh.shop_id
               WHERE sh.shop_id = ?",
             [$shopId]
+        ) ?? [];
+    }
+
+    /** R6 (admin reports): R4's money rule for all shops, per month. */
+    public function platformByMonth(): array
+    {
+        return $this->all(
+            "SELECT e.month, COUNT(*) AS completed_orders, COUNT(DISTINCT e.shop_id) AS shops, SUM(e.total) AS gross_sales,
+                    SUM(e.commission) AS commission, SUM(e.total - e.commission) AS shop_earnings
+               FROM (SELECT DATE_FORMAT(o.paid_at, '%Y-%m') AS month, o.shop_id, o.total_amount AS total,
+                            ROUND(o.total_amount * o.commission_pct / 100, 2) AS commission
+                       FROM orders o
+                      WHERE o.status = 'completed' AND o.payment_status = 'paid') e
+              GROUP BY e.month
+              ORDER BY e.month DESC"
+        );
+    }
+
+    /** R7 (admin overview): what waits for the admin right now. */
+    public function adminOverview(): array
+    {
+        return $this->one(
+            "SELECT (SELECT COUNT(*) FROM customer_profiles WHERE verification_status = 'unverified') AS customers_waiting,
+                    (SELECT COUNT(*) FROM shops WHERE verification_status = 'pending')                 AS shops_waiting,
+                    (SELECT COUNT(*) FROM merchant_payouts WHERE status = 'requested')                 AS payouts_requested,
+                    (SELECT COALESCE(SUM(amount), 0) FROM merchant_payouts WHERE status = 'requested') AS payouts_requested_amount,
+                    (SELECT COUNT(*) FROM users WHERE is_active = 1)                                   AS active_accounts,
+                    (SELECT COUNT(*) FROM orders
+                      WHERE status IN ('pending','confirmed','printing','ready_for_pickup'))           AS open_orders"
         ) ?? [];
     }
 }

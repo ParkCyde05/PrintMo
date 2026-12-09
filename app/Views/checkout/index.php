@@ -1,11 +1,12 @@
 <?php
+/** @var array $summary */
 use App\Core\Money;
 
 $money = fn (int $cents): string => peso(Money::toDecimal($cents));
 $cart = $summary['cart'];
 $totals = $summary['totals'];
 ?>
-<a class="small" href="<?= e(url('/cart')) ?>">&larr; Back to cart</a>
+<a href="<?= e(url('/cart')) ?>">&larr; Back to cart</a>
 <h1 class="h4 fw-bold mt-2 mb-4">Check out</h1>
 <div class="row g-4">
   <div class="col-lg-7">

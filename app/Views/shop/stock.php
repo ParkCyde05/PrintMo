@@ -1,4 +1,11 @@
-<h1 class="h4 fw-bold mb-1">Paper stock</h1>
+<?php
+/** @var array $rows */
+/** @var bool $canEdit */
+/** @var array $sizes */
+/** @var array $types */
+/** @var array $ledger */
+?>
+<h1 class="h4 fw-bold mb-1">Inventory</h1>
 <p class="text-muted-ep mb-4">Paper is taken from stock when an order is confirmed, and put back only if a confirmed order is cancelled before printing.</p>
 <div class="row g-4">
   <div class="col-lg-7">

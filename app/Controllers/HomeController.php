@@ -15,8 +15,8 @@ final class HomeController extends Controller
     {
         // Shop people and the admin have their own start page.
         match (Auth::role()) {
-            'merchant', 'shop_staff' => $this->redirect('/shop/orders'),
-            'admin'                  => $this->redirect('/admin/customers'),
+            'merchant', 'shop_staff' => $this->redirect('/shop/dashboard'),
+            'admin'                  => $this->redirect('/admin/overview'),
             default                  => null,
         };
         $this->render('home/index', [

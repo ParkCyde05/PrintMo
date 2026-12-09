@@ -213,6 +213,32 @@ final class Orders extends Model
         return $counts;
     }
 
+    /** Shop dashboard tiles: placed today, printing, open but unpaid, ready for pickup. */
+    public function dashboardCounts(int $shopId): array
+    {
+        return $this->one(
+            "SELECT COALESCE(SUM(created_at >= CURDATE()), 0) AS today,
+                    COALESCE(SUM(status = 'printing'), 0) AS printing,
+                    COALESCE(SUM(payment_status = 'unpaid' AND status IN ('pending','confirmed','printing','ready_for_pickup')), 0) AS unpaid,
+                    COALESCE(SUM(status = 'ready_for_pickup'), 0) AS ready
+               FROM orders WHERE shop_id = ?",
+            [$shopId]
+        );
+    }
+
+    /** Orders placed on each of the last 7 days, oldest first; a day with none counts 0. */
+    public function lastWeekForShop(int $shopId): array
+    {
+        // seq_0_to_6 is MariaDB's built-in sequence table (one row per day back).
+        return $this->all(
+            'SELECT d.day, COUNT(o.order_id) AS n
+               FROM (SELECT CURDATE() - INTERVAL seq DAY AS day FROM seq_0_to_6) d
+               LEFT JOIN orders o ON o.shop_id = ? AND o.created_at >= d.day AND o.created_at < d.day + INTERVAL 1 DAY
+              GROUP BY d.day ORDER BY d.day',
+            [$shopId]
+        );
+    }
+
     private function statusFilter(string $status): array
     {
         if ($status === 'active') {

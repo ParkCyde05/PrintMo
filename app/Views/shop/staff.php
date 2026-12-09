@@ -1,3 +1,6 @@
+<?php
+/** @var array $staff */
+?>
 <h1 class="h4 fw-bold mb-4">Staff</h1>
 <div class="row g-4">
   <div class="col-lg-7">

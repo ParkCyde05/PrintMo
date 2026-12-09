@@ -1,3 +1,7 @@
+<?php
+/** @var array $shop */
+/** @var bool $isOwner */
+?>
 <div class="card mx-auto" style="max-width: 720px">
   <div class="card-body p-4">
     <?php if ($shop === null): ?>

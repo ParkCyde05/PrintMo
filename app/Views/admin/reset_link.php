@@ -1,3 +1,7 @@
+<?php
+/** @var array $user */
+/** @var string $link */
+?>
 <div class="card mx-auto" style="max-width: 720px">
   <div class="card-body p-4">
     <h1 class="h5 fw-bold">Password reset link for <?= e($user['email']) ?></h1>

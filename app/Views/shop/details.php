@@ -1,4 +1,7 @@
-<h1 class="h4 fw-bold mb-4">Shop details</h1>
+<?php
+/** @var array $shop */
+?>
+<h1 class="h4 fw-bold mb-4">Shop settings</h1>
 <form method="post" action="<?= e(url('/shop/details')) ?>" novalidate>
   <?= csrf_field() ?>
   <div class="card mb-4">

@@ -1,4 +1,6 @@
-<?php // The status history of one order (M2-08). $history from Orders::history(). ?>
+<?php
+/** @var array $history */
+// The status history of one order (M2-08). $history from Orders::history(). ?>
 <div class="card mb-4">
   <div class="card-header">Timeline</div>
   <ul class="list-group list-group-flush small">

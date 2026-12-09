@@ -1,4 +1,13 @@
 <?php
+/** @var array $order */
+/** @var array $items */
+/** @var array $paper */
+/** @var bool $isMerchant */
+/** @var array $finishings */
+/** @var array $history */
+/** @var array $corrections */
+/** @var string|null $next */
+/** @var bool $canCancel */
 use App\Services\PaymentService;
 
 $id = (int) $order['order_id'];
@@ -6,7 +15,7 @@ $buttons = ['confirmed' => 'Confirm order', 'printing' => 'Start printing', 'rea
 $unverified = array_filter($items, fn (array $i): bool => (int) $i['pages_verified'] !== 1);
 $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) $p['on_hand']);
 ?>
-<a class="small" href="<?= e(url('/shop/orders')) ?>">&larr; Orders</a>
+<a href="<?= e(url('/shop/orders')) ?>">&larr; Order queue</a>
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
   <div>
     <h1 class="h4 fw-bold mb-1">Order <?= e($order['order_number']) ?></h1>

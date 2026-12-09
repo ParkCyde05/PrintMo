@@ -1,5 +1,7 @@
-<?php $fileUrl = url('/files/documents/' . $document['document_id']); ?>
-<a class="small" href="<?= e(url('/documents')) ?>">&larr; My files</a>
+<?php
+/** @var array $document */
+$fileUrl = url('/files/documents/' . $document['document_id']); ?>
+<a href="<?= e(url('/documents')) ?>">&larr; My files</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
   <h1 class="h5 fw-bold mb-0 text-break"><?= e($document['original_name']) ?></h1>
   <?php if ($document['file_deleted_at'] === null): ?>

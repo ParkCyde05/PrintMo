@@ -1,3 +1,8 @@
+<?php
+/** @var int $status */
+/** @var string $message */
+/** @var string|null $details */
+?>
 <div class="card mx-auto" style="max-width: 560px">
   <div class="card-body p-4 text-center">
     <p class="display-6 fw-bold text-primary mb-1"><?= e($status) ?></p>

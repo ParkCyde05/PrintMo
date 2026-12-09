@@ -1,14 +1,17 @@
 <?php
+/** @var array $counts */
+/** @var string $status */
+/** @var array $orders */
 $filters = ['active' => 'Open', 'pending' => 'Pending', 'confirmed' => 'Confirmed', 'printing' => 'Printing', 'ready_for_pickup' => 'Ready for pickup',
             'completed' => 'Completed', 'cancelled' => 'Cancelled', 'unclaimed' => 'Unclaimed', 'all' => 'All'];
 $open = array_sum(array_intersect_key($counts, array_flip(App\Models\Orders::ACTIVE)));
 ?>
-<h1 class="h4 fw-bold mb-3">Orders</h1>
-<div class="d-flex flex-wrap gap-2 mb-4">
-  <?php foreach ($filters as $key => $text): $n = $key === 'active' ? $open : ($counts[$key] ?? null); ?>
-    <a class="chip<?= $status === $key || ($key === 'all' && $status === '') ? ' active' : '' ?>" href="<?= e(url('/shop/orders?status=' . $key)) ?>"><?= e($text) ?><?= $n ? ' (' . e($n) . ')' : '' ?></a>
+<h1 class="h4 fw-bold mb-3">Order queue</h1>
+<nav class="ep-tabs mb-4" aria-label="Filter by status">
+  <?php foreach ($filters as $key => $text): $n = $key === 'active' ? $open : ($counts[$key] ?? null); $on = $status === $key || ($key === 'all' && $status === ''); ?>
+    <a class="<?= $on ? 'active' : '' ?>" href="<?= e(url('/shop/orders?status=' . $key)) ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($text) ?><?= $n ? ' · ' . e($n) : '' ?></a>
   <?php endforeach; ?>
-</div>
+</nav>
 <?php if ($orders === []): ?>
   <div class="card"><div class="card-body text-muted-ep">No orders here.</div></div>
 <?php else: ?>

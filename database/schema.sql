@@ -1,5 +1,5 @@
 -- =====================================================================
--- E-Printing Services Application System - database schema
+-- PrintMo - database schema
 -- File: database/schema.sql            Target: MariaDB 10.4 (XAMPP)
 --
 -- Creates the eprinting database: 28 tables and 1 view.

@@ -1,4 +1,5 @@
 <?php
+/** @var array $shop */
 // Shop info and address fields, shared by the sign-up form and the shop details form.
 // $shop: the current values (empty array on sign-up).
 $val = static fn (string $field): string => old($field, (string) ($shop[$field] ?? ''));

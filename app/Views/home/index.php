@@ -1,4 +1,7 @@
-<?php use App\Core\Auth; ?>
+<?php
+/** @var array $categories */
+/** @var array $shops */
+use App\Core\Auth; ?>
 <section class="hero p-4 p-md-5 mb-4">
   <div class="row align-items-center">
     <div class="col-lg-8">

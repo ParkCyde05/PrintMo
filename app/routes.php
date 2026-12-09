@@ -34,6 +34,7 @@ $admin    = [new RequireLogin(), new RequireRole('admin')];
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
+$router->get('/admin/login', [AuthController::class, 'showAdminLogin']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
@@ -123,6 +124,7 @@ $router->post('/orders/{id}/cancel', [OrderController::class, 'cancel'], $custom
 $router->post('/orders/{id}/reorder', [OrderController::class, 'reorder'], $customer);
 
 // Orders: shop side (merchant and staff)
+$router->get('/shop/dashboard', [Merchant\OrderController::class, 'dashboard'], $shop);
 $router->get('/shop/orders', [Merchant\OrderController::class, 'index'], $shop);
 $router->get('/shop/orders/{id}', [Merchant\OrderController::class, 'show'], $shop);
 $router->post('/shop/orders/{id}/status', [Merchant\OrderController::class, 'status'], $shop);
@@ -131,6 +133,8 @@ $router->post('/shop/orders/{id}/payment', [Merchant\OrderController::class, 'pa
 $router->post('/shop/order-items/{id}/pages', [Merchant\OrderController::class, 'pages'], $shop);
 
 // Admin (Modules 1 and 4 need an approver)
+$router->get('/admin/overview', [Admin\ReportController::class, 'overview'], $admin);
+$router->get('/admin/reports', [Admin\ReportController::class, 'index'], $admin);
 $router->get('/admin/shops', [Admin\ShopController::class, 'index'], $admin);
 $router->post('/admin/shops/{id}/verify', [Admin\ShopController::class, 'verify'], $admin);
 $router->post('/admin/shops/{id}/reject', [Admin\ShopController::class, 'reject'], $admin);

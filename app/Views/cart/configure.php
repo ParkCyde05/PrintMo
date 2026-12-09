@@ -1,11 +1,17 @@
 <?php
+/** @var array $service */
+/** @var string|null $otherShop */
+/** @var array $options */
+/** @var array $documents */
+/** @var int $maxMb */
+/** @var array $finishing */
 use App\Services\CartService;
 use App\Services\DocumentService;
 
 $mode = $service['input_mode'];
 $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old') ?? [])['finishing'] ?? []));
 ?>
-<a class="small" href="<?= e(url('/shops/' . $service['shop_id'])) ?>">&larr; <?= e($service['shop_name']) ?></a>
+<a href="<?= e(url('/shops/' . $service['shop_id'])) ?>">&larr; <?= e($service['shop_name']) ?></a>
 <h1 class="h4 fw-bold mt-2 mb-1"><?= e($service['service_name']) ?></h1>
 <p class="small text-muted-ep mb-4"><?= e($service['category_name']) ?> · <?= e($service['shop_name']) ?> · Pickup only, pay at the shop</p>
 

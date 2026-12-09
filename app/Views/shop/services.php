@@ -1,4 +1,8 @@
-<h1 class="h4 fw-bold mb-4">Services</h1>
+<?php
+/** @var array $services */
+/** @var array $categories */
+?>
+<h1 class="h4 fw-bold mb-4">Services &amp; pricing</h1>
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="card">

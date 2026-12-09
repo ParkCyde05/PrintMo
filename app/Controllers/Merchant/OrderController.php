@@ -10,11 +10,26 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\UserError;
 use App\Models\Orders;
+use App\Models\Stock;
 use App\Services\OrderService;
 
 /** The shop's orders (merchant and staff): list, details, status, cancel, payment, page counts (Module 10). */
 final class OrderController extends Controller
 {
+    /** Shop home (Figma "Merchant Dashboard"): today's numbers, newest orders, last 7 days, low paper. */
+    public function dashboard(): void
+    {
+        $shopId = Auth::shopId();
+        $orders = new Orders();
+        $this->render('shop/dashboard', [
+            'title'  => 'Dashboard',
+            'counts' => $orders->dashboardCounts($shopId),
+            'recent' => array_slice($orders->listForShop($shopId, ''), 0, 6),
+            'week'   => $orders->lastWeekForShop($shopId),
+            'low'    => array_filter((new Stock())->forShop($shopId), static fn (array $r): bool => (int) $r['sheets_on_hand'] <= (int) $r['low_stock_threshold']),
+        ]);
+    }
+
     public function index(): void
     {
         $shopId = Auth::shopId();
@@ -22,7 +37,7 @@ final class OrderController extends Controller
         $status = $status === 'active' || in_array($status, Orders::STATUSES, true) ? $status : '';
         $orders = new Orders();
         $this->render('shop/orders', [
-            'title'  => 'Orders',
+            'title'  => 'Order queue',
             'status' => $status,
             'counts' => $orders->countsForShop($shopId),
             'orders' => $orders->listForShop($shopId, $status),

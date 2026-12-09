@@ -1,3 +1,6 @@
+<?php
+/** @var array $shop */
+?>
 <a class="card h-100 text-decoration-none text-reset" href="<?= e(url('/shops/' . $shop['shop_id'])) ?>">
   <div class="card-body">
     <div class="d-flex justify-content-between align-items-start mb-2 gap-2">

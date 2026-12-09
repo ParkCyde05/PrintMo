@@ -1,3 +1,6 @@
+<?php
+/** @var array $transactions */
+?>
 <h1 class="h4 fw-bold mb-4">Transactions</h1>
 <div class="card">
   <div class="table-responsive">

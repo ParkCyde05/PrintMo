@@ -1,12 +1,15 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h1 class="h4 fw-bold mb-0">Shop verification</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <?php foreach ($statuses as $s): ?>
-      <a class="chip<?= $status === $s ? ' active' : '' ?>" href="<?= e(url('/admin/shops?status=' . $s)) ?>"><?= e(label($s)) ?></a>
-    <?php endforeach; ?>
-    <a class="chip<?= $status === '' ? ' active' : '' ?>" href="<?= e(url('/admin/shops?status=all')) ?>">All</a>
-  </div>
-</div>
+<?php
+/** @var array $statuses */
+/** @var string $status */
+/** @var array $shops */
+?>
+<h1 class="h4 fw-bold mb-3">Shops</h1>
+<nav class="ep-tabs mb-4" aria-label="Filter by status">
+  <?php foreach ($statuses as $s): ?>
+    <a class="<?= $status === $s ? 'active' : '' ?>" href="<?= e(url('/admin/shops?status=' . $s)) ?>"<?= $status === $s ? ' aria-current="page"' : '' ?>><?= e(label($s)) ?></a>
+  <?php endforeach; ?>
+  <a class="<?= $status === '' ? 'active' : '' ?>" href="<?= e(url('/admin/shops?status=all')) ?>"<?= $status === '' ? ' aria-current="page"' : '' ?>>All</a>
+</nav>
 <?php if ($shops === []): ?>
   <div class="card"><div class="card-body text-muted-ep">No shops here.</div></div>
 <?php endif; ?>

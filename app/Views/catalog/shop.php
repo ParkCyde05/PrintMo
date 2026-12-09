@@ -1,11 +1,16 @@
 <?php
+/** @var array $shop */
+/** @var array $hours */
+/** @var array $finishing */
+/** @var array $services */
+/** @var array $favorites */
 
 use App\Controllers\Merchant\ShopController;
 use App\Core\Auth;
 
 $isCustomer = Auth::role() === 'customer';
 ?>
-<a class="small" href="<?= e(url('/shops')) ?>">&larr; All shops</a>
+<a href="<?= e(url('/shops')) ?>">&larr; All shops</a>
 <div class="row g-4 mt-1">
   <div class="col-lg-4 order-lg-2">
     <div class="card mb-4">

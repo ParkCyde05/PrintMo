@@ -1,4 +1,8 @@
 <?php
+/** @var array|null $summary */
+/** @var array $options */
+/** @var array $finishing */
+/** @var array $documents */
 use App\Core\Money;
 use App\Services\CartService;
 use App\Services\DocumentService;

@@ -48,7 +48,7 @@ final class ShopController extends Controller
 
     public function details(): void
     {
-        $this->render('shop/details', ['title' => 'Shop details', 'shop' => Auth::shop()]);
+        $this->render('shop/details', ['title' => 'Shop settings', 'shop' => Auth::shop()]);
     }
 
     public function updateDetails(): void

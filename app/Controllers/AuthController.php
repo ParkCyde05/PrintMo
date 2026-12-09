@@ -25,17 +25,26 @@ final class AuthController extends Controller
         $this->render('auth/login', ['title' => 'Log in']);
     }
 
+    /** The admin's own sign-in page. It posts to the same login handler. */
+    public function showAdminLogin(): void
+    {
+        if (Auth::check()) {
+            $this->redirect('/');
+        }
+        $this->render('auth/admin_login', ['title' => 'Admin sign in', 'bodyClass' => 'ep-portal']);
+    }
+
     public function login(): void
     {
         $email = Request::input('email');
         $password = $_POST['password'] ?? '';
         if ($email === '' || !is_string($password) || $password === '') {
-            $this->back([], 'Enter your email and password.', '/login');
+            $this->back([], 'Enter your email and password.', Request::backPath('/login'));
         }
         try {
             $user = (new AuthService())->login($email, $password);
         } catch (UserError $e) {
-            $this->back([], $e->getMessage(), '/login');
+            $this->back([], $e->getMessage(), Request::backPath('/login'));
         }
         $this->redirect('/', 'success', 'Welcome back, ' . $user['first_name'] . '!');
     }

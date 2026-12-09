@@ -1,5 +1,5 @@
 -- =====================================================================
--- E-Printing - database account for the PHP app
+-- PrintMo - database account for the PHP app
 -- File: database/app_user.sql      Run AFTER schema.sql, as root.
 -- How:  phpMyAdmin > server home (no database selected) > SQL tab.
 --
@@ -7,8 +7,9 @@
 -- and put the same password in app/Config/config.php (not committed).
 -- =====================================================================
 
--- 1) Remove the leftover account of the old PrintMo project. Its database
---    was already dropped, so nothing uses it.
+-- 1) Remove the leftover printmo_app account of the earlier, separate
+--    PrintMo project (htdocs/printmo). Its database was already dropped,
+--    so nothing uses it. This app uses eprinting_app (below).
 DROP USER IF EXISTS 'printmo_app'@'localhost';
 
 -- 2) The app's own account: data access on the eprinting database only.

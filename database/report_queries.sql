@@ -1,8 +1,8 @@
 -- =====================================================================
--- E-Printing - report queries (Modules 2 and 4)
+-- PrintMo - report queries (Modules 2 and 4, and the admin screens)
 -- File: database/report_queries.sql
 --
--- These are the real queries behind four app screens. The app runs them
+-- These are the real queries behind six app screens. The app runs them
 -- through PDO with ? placeholders; here they use @variables so you can run
 -- them in phpMyAdmin against the seed data.
 --
@@ -152,3 +152,40 @@ LEFT JOIN (SELECT o.shop_id,
               AND o.payment_status = 'paid'
             GROUP BY o.shop_id) e ON e.shop_id = sh.shop_id
 WHERE sh.shop_id = @shop_id;
+
+
+-- ---------------------------------------------------------------------
+-- R6 - Admin reports: platform totals per month (admin screen)
+-- The same money rule as R4 (completed and paid orders, commission saved
+-- on each order), for all shops. Derived table "e" works per order.
+-- ---------------------------------------------------------------------
+SELECT
+  e.month,
+  COUNT(*)                  AS completed_orders,
+  COUNT(DISTINCT e.shop_id) AS shops,
+  SUM(e.total)              AS gross_sales,
+  SUM(e.commission)         AS commission,
+  SUM(e.total - e.commission) AS shop_earnings
+FROM (SELECT DATE_FORMAT(o.paid_at, '%Y-%m') AS month,
+             o.shop_id,
+             o.total_amount AS total,
+             ROUND(o.total_amount * o.commission_pct / 100, 2) AS commission
+        FROM orders o
+       WHERE o.status = 'completed'
+         AND o.payment_status = 'paid') e
+GROUP BY e.month
+ORDER BY e.month DESC;
+
+
+-- ---------------------------------------------------------------------
+-- R7 - Admin overview: what waits for the admin right now (admin screen)
+-- One row of scalar subqueries, so each count reads its own table.
+-- ---------------------------------------------------------------------
+SELECT
+  (SELECT COUNT(*) FROM customer_profiles WHERE verification_status = 'unverified') AS customers_waiting,
+  (SELECT COUNT(*) FROM shops WHERE verification_status = 'pending')                 AS shops_waiting,
+  (SELECT COUNT(*) FROM merchant_payouts WHERE status = 'requested')                 AS payouts_requested,
+  (SELECT COALESCE(SUM(amount), 0) FROM merchant_payouts WHERE status = 'requested') AS payouts_requested_amount,
+  (SELECT COUNT(*) FROM users WHERE is_active = 1)                                   AS active_accounts,
+  (SELECT COUNT(*) FROM orders
+    WHERE status IN ('pending','confirmed','printing','ready_for_pickup'))           AS open_orders;

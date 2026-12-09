@@ -1,4 +1,8 @@
-<?php $available = $balance['available_balance'] ?? '0.00'; ?>
+<?php
+/** @var array $balance */
+/** @var array $months */
+/** @var array $payouts */
+$available = $balance['available_balance'] ?? '0.00'; ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <h1 class="h4 fw-bold mb-0">Earnings</h1>
   <a class="small" href="<?= e(url('/shop/transactions')) ?>">All transactions</a>

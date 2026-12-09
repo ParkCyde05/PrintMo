@@ -1,3 +1,6 @@
+<?php
+/** @var array $payouts */
+?>
 <h1 class="h4 fw-bold mb-1">Payouts</h1>
 <p class="text-muted-ep mb-4">Send the money outside the app (e.g. bank transfer or GCash), then mark the request paid.</p>
 <div class="card">

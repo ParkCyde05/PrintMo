@@ -120,6 +120,9 @@ rej "closing before opening refused"     "INSERT INTO shop_operating_hours VALUE
 rej "weekday 8 refused"                  "INSERT INTO shop_operating_hours VALUES (1,8,'07:00','19:00')" 4025
 rej "duplicate price option refused"     "INSERT INTO service_prices (service_id,paper_size_id,paper_type_id,color_mode,sides,price_per_page) VALUES (1,1,1,'bw','single',3)" 1062
 rej "price 0 refused"                    "UPDATE service_prices SET price_per_page=0 WHERE service_price_id=1" 4025
+rej "rating 6 stars refused"             "INSERT INTO shop_ratings (customer_user_id,shop_id,stars) VALUES (2,1,6)" 4025
+RATE="INSERT INTO shop_ratings (customer_user_id,shop_id,stars) VALUES (2,1,@s) ON DUPLICATE KEY UPDATE stars = VALUES(stars)"
+eq  "rating again replaces it: 1 row, 4 stars" "SET @s=2; $RATE; SET @s=4; $RATE; SELECT CONCAT(COUNT(*), ' ', MAX(stars)) FROM shop_ratings WHERE shop_id=1" "1 4"
 rej "stock below 0: last line of defense" "UPDATE shop_paper_stock SET sheets_on_hand = sheets_on_hand - 1000 WHERE shop_id=1 AND paper_size_id=1" 1690
 STOCK="SELECT sheets_on_hand FROM shop_paper_stock WHERE shop_id=1 AND paper_size_id=1 AND paper_type_id=1"
 DEDUCT="UPDATE shop_paper_stock SET sheets_on_hand = sheets_on_hand - @n WHERE shop_id=1 AND paper_size_id=1 AND paper_type_id=1 AND sheets_on_hand >= @n"

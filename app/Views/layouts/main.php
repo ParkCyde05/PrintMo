@@ -39,6 +39,9 @@ $roleName = match ($role) {
 // First breadcrumb: the shop name on shop pages, otherwise the app or "Admin".
 $crumbRoot = in_array($role, ['merchant', 'shop_staff'], true) ? (Auth::shop()['shop_name'] ?? 'Shop') : ($role === 'admin' ? 'Admin' : 'PrintMo');
 $initials = $user === null ? '' : mb_strtoupper(mb_substr($user['first_name'], 0, 1) . mb_substr($user['last_name'], 0, 1));
+// Dark mode switch; app.js shows it and keeps aria-pressed in step (hidden without JavaScript, where it could do nothing).
+$themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pressed="false" title="Dark mode" hidden>'
+    . '<span class="ep-ico i-moon" aria-hidden="true"></span><span class="visually-hidden">Dark mode</span></button>';
 ?>
 <!doctype html>
 <html lang="en">
@@ -49,6 +52,10 @@ $initials = $user === null ? '' : mb_strtoupper(mb_substr($user['first_name'], 0
   <link rel="icon" type="image/png" href="<?= e(url('/assets/icons/logo.png')) ?>">
   <link rel="stylesheet" href="<?= e(url('/assets/vendor/bootstrap/bootstrap.min.css')) ?>">
   <link rel="stylesheet" href="<?= e(url('/assets/css/app.css')) ?>">
+  <script>
+    // Light or dark before the first paint, so a dark page never flashes white: the saved choice, else the device setting.
+    try { document.documentElement.dataset.bsTheme = localStorage.getItem('ep-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+  </script>
 </head>
 <body class="role-<?= e($role ?? 'guest') ?><?= $role === 'customer' ? ' has-bottom-nav' : '' ?> <?= e($bodyClass ?? '') ?>">
 <?php if ($user === null || $role === 'customer'): ?>
@@ -62,6 +69,7 @@ $initials = $user === null ? '' : mb_strtoupper(mb_substr($user['first_name'], 0
       </form>
     <?php endif; ?>
     <nav class="ms-auto d-flex align-items-center gap-1" aria-label="Main">
+      <?= $themeButton ?>
       <?php if ($user === null): ?>
         <a class="ep-toplink<?= $active('/shops') ?>" href="<?= e(url('/shops')) ?>"<?= $current('/shops') ?>>Shops</a>
         <a class="ep-toplink<?= $active('/login') ?>" href="<?= e(url('/login')) ?>"<?= $current('/login') ?>>Log in</a>
@@ -115,7 +123,10 @@ $initials = $user === null ? '' : mb_strtoupper(mb_substr($user['first_name'], 0
     <div class="ep-side">
       <div class="d-flex align-items-center justify-content-between">
         <a class="ep-brand" href="<?= e(url('/')) ?>"><img class="ep-logo" src="<?= e(url('/assets/icons/logo.png')) ?>" alt="" width="30" height="30"><span>Print<span class="ep-brand-mo">Mo</span></span></a>
-        <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#epSidebar" aria-label="Close menu"></button>
+        <div class="d-flex align-items-center gap-2">
+          <?= $themeButton ?>
+          <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#epSidebar" aria-label="Close menu"></button>
+        </div>
       </div>
       <div class="ep-side-label"><?= e($section) ?></div>
       <nav class="ep-side-nav" aria-label="Main">

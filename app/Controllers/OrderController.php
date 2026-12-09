@@ -10,6 +10,7 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\UserError;
 use App\Models\Orders;
+use App\Models\ShopRatings;
 use App\Services\OrderService;
 
 /** The customer's orders: list, details with timeline, cancel, quick reorder (Modules 2 and 10). */
@@ -37,7 +38,23 @@ final class OrderController extends Controller
             'finishings' => $orders->finishings($orderId),
             'history'    => $orders->history($orderId),
             'canCancel'  => OrderService::canCancel($order['status'], 'customer'),
+            'myStars'    => $order['status'] === 'completed' ? (new ShopRatings())->starsBy(Auth::id(), (int) $order['shop_id']) : null,
         ]);
+    }
+
+    /** Rate the shop 1-5 stars, only from a completed order; rating again replaces the old stars. */
+    public function rate(int $orderId): void
+    {
+        $order = (new Orders())->forCustomer($orderId, Auth::id()) ?? throw HttpException::notFound();
+        $stars = Request::int('stars');
+        if ($order['status'] !== 'completed') {
+            $this->back([], 'You can rate the shop after you pick up this order.', '/orders/' . $orderId);
+        }
+        if ($stars === null || $stars < 1 || $stars > 5) {
+            $this->back([], 'Choose 1 to 5 stars.', '/orders/' . $orderId);
+        }
+        (new ShopRatings())->rate(Auth::id(), (int) $order['shop_id'], $stars);
+        $this->redirect('/orders/' . $orderId, 'success', 'Thanks for rating ' . $order['shop_name'] . '.');
     }
 
     public function cancel(int $orderId): void

@@ -63,6 +63,7 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 .i-layers { --ico: url(../icons/layers.svg); }
 .i-package { --ico: url(../icons/package.svg); }
 .i-settings { --ico: url(../icons/settings.svg); }
+.i-moon { --ico: url(../icons/moon.svg); }
 
 /* App shell: sidebar */
 .ep-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ep-ink); text-decoration: none; }
@@ -215,8 +216,8 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 
 /* Skeleton while the next page loads: app.js sets aria-busy on <main> after a link click or form submit */
 .ep-main[aria-busy="true"] {
-  --sk-tone: color-mix(in oklab, var(--ep-ink) 10%, #fff);
-  --sk-shine: color-mix(in oklab, var(--ep-ink) 3%, #fff);
+  --sk-tone: color-mix(in oklab, var(--ep-ink) 10%, var(--bs-body-bg));
+  --sk-shine: color-mix(in oklab, var(--ep-ink) 3%, var(--bs-body-bg));
   user-select: none;
   & *, & ::placeholder { color: transparent !important; text-decoration: none !important; }
   & img { object-position: -9999px 0; }
@@ -395,3 +396,123 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .ep-steps .done .ep-step-dot { border-color: var(--ep-indigo); background: var(--ep-indigo); color: #fff; }
 .ep-steps .current { color: var(--ep-ink); font-weight: 600; }
 .ep-steps .current .ep-step-dot { border-color: var(--ep-indigo); color: var(--ep-indigo); }
+
+/* Shop rating star (partials/rating, order page). Decorative: the number next to it carries the meaning. */
+.ep-star { color: #f59e0b; }
+.btn-check:checked + .btn .ep-star { color: inherit; }
+.role-customer .btn-check:checked + .btn-outline-primary { border-color: var(--ep-indigo); background: var(--ep-indigo); color: #fff; }
+
+/* Dark mode switch (layouts/main.php, app.js): a round moon button in the top bar or the sidebar */
+.ep-theme-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 1px solid var(--ep-field); border-radius: 50%; background: none; color: var(--ep-muted); }
+.ep-theme-btn:hover { background: var(--ep-line-soft); color: var(--ep-ink); }
+.ep-theme-btn[aria-pressed="true"] { color: var(--ep-indigo); }
+.ep-side .ep-theme-btn { border-color: rgba(255, 255, 255, 0.25); color: var(--ep-side-text); }
+.ep-side .ep-theme-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.role-admin .ep-side .ep-theme-btn { border-color: var(--ep-line); color: var(--adm-nav); }
+.role-admin .ep-side .ep-theme-btn:hover { background: var(--adm-bg); color: var(--ep-ink); }
+
+/* Dark mode: <html data-bs-theme="dark">. Bootstrap 5.3 darkens its own parts; these rules restate the app's colors.
+   Accent tokens (--ep-indigo, links) turn light for text on dark; filled accents (chips, steps, checkboxes, hero)
+   use --ep-fill, the saturated light-mode accent, so their white text keeps 6:1. All text pairs here are 6:1 or more. */
+[data-bs-theme="dark"] {
+  --ep-ink: #e7e9ee;
+  --ep-cloud: #111318;
+  --ep-line: #2d323c;
+  --ep-line-soft: #252a33;
+  --ep-field: #3c4250;
+  --ep-muted: #a3aab6;
+  --ep-indigo: #a5b4fc;
+  --ep-indigo-dark: #c7d2fe;
+  --ep-indigo-tint: #262a4d;
+  --ep-indigo-ink: #c7d2fe;
+  --ep-fill: #4f46e5;
+  --ep-focus: 0 0 0 0.2rem rgba(165, 180, 252, 0.35);
+  --bs-body-color: #e7e9ee;
+  --bs-body-bg: #1a1d24; /* surfaces: cards, fields, menus, bars */
+  --bs-border-color: #2d323c;
+  --bs-secondary-color: #a3aab6;
+  --bs-link-color: #a5b4fc;
+  --bs-link-color-rgb: 165, 180, 252;
+  --bs-link-hover-color: #c7d2fe;
+  --bs-link-hover-color-rgb: 199, 210, 254;
+}
+[data-bs-theme="dark"] :is(.ep-topbar, .ep-bottom-nav, .ep-menu-btn, .ep-step-dot) { background: var(--bs-body-bg); }
+[data-bs-theme="dark"] .ep-brand-mo, [data-bs-theme="dark"] .role-admin .ep-side .ep-brand-mo { color: #8fb0ff; }
+[data-bs-theme="dark"] .hero { background: var(--ep-fill); }
+[data-bs-theme="dark"] :is(a.chip:hover, .chip.active) { background: var(--ep-fill); }
+[data-bs-theme="dark"] .ep-steps .done .ep-step-dot { border-color: var(--ep-fill); background: var(--ep-fill); }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: var(--ep-fill); border-color: var(--ep-fill); }
+[data-bs-theme="dark"] .dropdown-menu { --bs-dropdown-link-active-bg: var(--ep-fill); }
+[data-bs-theme="dark"] a.card:hover { border-color: #3d4380; }
+[data-bs-theme="dark"] :is(.btn-outline-primary, .btn-outline-secondary, .btn-light) { --bs-btn-color: var(--ep-ink); --bs-btn-bg: var(--bs-body-bg); --bs-btn-border-color: var(--ep-field); --bs-btn-hover-color: var(--ep-ink); --bs-btn-hover-bg: var(--ep-line-soft); --bs-btn-hover-border-color: #4b5262; --bs-btn-active-color: var(--ep-ink); --bs-btn-active-bg: var(--ep-line); --bs-btn-active-border-color: #4b5262; --bs-btn-disabled-color: #6b7280; --bs-btn-disabled-bg: var(--bs-body-bg); --bs-btn-disabled-border-color: var(--ep-field); }
+[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: #f87171; --bs-btn-bg: var(--bs-body-bg); --bs-btn-border-color: var(--ep-field); --bs-btn-hover-color: #fecaca; --bs-btn-hover-bg: #3a1a1d; --bs-btn-hover-border-color: #7f2a2a; --bs-btn-active-color: #fecaca; --bs-btn-active-bg: #3a1a1d; --bs-btn-active-border-color: #7f2a2a; }
+[data-bs-theme="dark"] .btn-approve { --bs-btn-color: #4ade80; --bs-btn-hover-color: #bbf7d0; --bs-btn-hover-bg: #14321f; --bs-btn-hover-border-color: #14321f; --bs-btn-active-color: #bbf7d0; --bs-btn-active-bg: #1a4229; --bs-btn-active-border-color: #1a4229; }
+[data-bs-theme="dark"] .alert-info { --bs-alert-color: #c7cbf8; --bs-alert-bg: #1f2240; --bs-alert-border-color: #353a6e; --bs-alert-link-color: #e0e3ff; }
+[data-bs-theme="dark"] .alert-success { --bs-alert-color: #a7f3c0; --bs-alert-bg: #12301f; --bs-alert-border-color: #1d4d32; --bs-alert-link-color: #d1fae0; }
+[data-bs-theme="dark"] .alert-warning { --bs-alert-color: #fcd98a; --bs-alert-bg: #33270f; --bs-alert-border-color: #5a4516; --bs-alert-link-color: #fde9b8; }
+[data-bs-theme="dark"] .alert-danger { --bs-alert-color: #fca5a5; --bs-alert-bg: #3a1719; --bs-alert-border-color: #5c2427; --bs-alert-link-color: #fecaca; }
+
+/* Dark: customer */
+[data-bs-theme="dark"] .role-customer {
+  --ep-indigo: #9db5ff;
+  --ep-indigo-dark: #c3d2ff;
+  --ep-indigo-tint: #1f2a4d;
+  --ep-indigo-ink: #c3d2ff;
+  --ep-fill: #2453d6;
+  --ep-focus: 0 0 0 0.2rem rgba(157, 181, 255, 0.35);
+  --bs-link-color: #9db5ff;
+  --bs-link-color-rgb: 157, 181, 255;
+  --bs-link-hover-color: #c3d2ff;
+  --bs-link-hover-color-rgb: 195, 210, 255;
+  background: var(--ep-cloud);
+}
+[data-bs-theme="dark"] .role-customer .card { --bs-card-bg: var(--bs-body-bg); --bs-card-border-color: var(--ep-line); }
+[data-bs-theme="dark"] .ep-topbar .ep-search .form-control { background: var(--ep-cloud); }
+[data-bs-theme="dark"] .role-customer .ep-toplink:hover { background: var(--ep-line-soft); }
+[data-bs-theme="dark"] .role-customer .ep-toplink.active { background: var(--ep-indigo-tint); color: var(--ep-indigo); }
+[data-bs-theme="dark"] .role-customer .ep-avatar { border-color: #34406a; background: var(--ep-indigo-tint); color: var(--ep-indigo); }
+[data-bs-theme="dark"] .role-customer .btn-check:checked + .btn-outline-primary { border-color: var(--ep-fill); background: var(--ep-fill); }
+[data-bs-theme="dark"] .ep-cart { --bs-btn-color: #111318; --bs-btn-bg: #e7e9ee; --bs-btn-border-color: #e7e9ee; --bs-btn-hover-color: #111318; --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-active-color: #111318; --bs-btn-active-bg: #fff; --bs-btn-active-border-color: #fff; }
+
+/* Dark: admin */
+[data-bs-theme="dark"] .role-admin {
+  --adm-bg: #15131d;
+  --adm-purple: #b9a5f5;
+  --adm-tint: #2c2547;
+  --adm-nav: #cbc6de;
+  --adm-dim: #a19db5;
+  --bs-link-color: #b9a5f5;
+  --bs-link-color-rgb: 185, 165, 245;
+  --bs-link-hover-color: #d6caff;
+  --bs-link-hover-color-rgb: 214, 202, 255;
+}
+[data-bs-theme="dark"] .role-admin .ep-sidebar { --bs-offcanvas-bg: var(--bs-body-bg); }
+[data-bs-theme="dark"] .role-admin .ep-side { background: var(--bs-body-bg); }
+[data-bs-theme="dark"] .role-admin .ep-side .btn-close-white { filter: var(--bs-btn-close-white-filter); }
+[data-bs-theme="dark"] .role-admin .btn-outline-primary { --bs-btn-color: #b9a5f5; --bs-btn-hover-color: #d6caff; --bs-btn-hover-bg: var(--adm-tint); --bs-btn-active-color: #d6caff; --bs-btn-active-bg: var(--adm-tint); }
+
+/* Dark: merchant and shop staff (the teal sidebar is already dark) */
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) {
+  --bs-link-color: #5fd4c4;
+  --bs-link-color-rgb: 95, 212, 196;
+  --bs-link-hover-color: #99e6db;
+  --bs-link-hover-color-rgb: 153, 230, 219;
+  background: var(--ep-cloud);
+}
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .ep-side-user { background: rgba(255, 255, 255, 0.08); }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .ep-side-user small { color: var(--ep-side-dim); }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .ep-avatar { background: #1c4a45; color: #99e6db; }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .ep-tabs a.active { color: #5fd4c4; border-bottom-color: #5fd4c4; }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) a.card:hover { box-shadow: 0 0 0 2px #1c4a45; }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .btn-outline-primary { --bs-btn-color: #5fd4c4; --bs-btn-border-color: #2f7d74; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #0f766e; --bs-btn-hover-border-color: #0f766e; --bs-btn-active-color: #fff; --bs-btn-active-bg: #115e59; --bs-btn-active-border-color: #115e59; }
+[data-bs-theme="dark"] .ep-bar { background: #2f6f68; }
+[data-bs-theme="dark"] .ep-bars li:last-child .ep-bar { background: #5fd4c4; }
+
+/* Dark: sign-in pages (no switch there: they follow the saved choice or the device) */
+[data-bs-theme="dark"] .ep-portal { --ep-fill: var(--portal); background: var(--ep-cloud); }
+[data-bs-theme="dark"] .ep-signin .card { --bs-card-bg: var(--bs-body-bg); }
+[data-bs-theme="dark"] .ep-portal-link { color: #b9a5f5; }
+[data-bs-theme="dark"] .ep-portal-link:hover { color: #d6caff; }
+[data-bs-theme="dark"] .ep-portal-sub { color: var(--ep-muted); }
+[data-bs-theme="dark"] .ep-signin-link { color: #fb923c; }
+[data-bs-theme="dark"] .ep-signin-link:hover { color: #fdba74; }

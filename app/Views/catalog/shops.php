@@ -60,6 +60,7 @@ $discount = static fn (string $pct): string => rtrim(rtrim($pct, '0'), '.');
                       <div>
                         <a class="fw-bold text-reset text-decoration-none" href="<?= e($href) ?>"><?= e($shop['shop_name']) ?></a>
                         <div class="small text-muted-ep"><?= e($shop['address_line'] . ', ' . $shop['barangay'] . ', ' . $shop['city']) ?></div>
+                        <?= App\Core\View::capture('partials/rating', ['rating' => $shop['rating'], 'count' => $shop['rating_count']]) ?>
                       </div>
                     </div>
                   </td>

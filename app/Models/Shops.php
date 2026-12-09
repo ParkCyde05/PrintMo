@@ -9,6 +9,11 @@ use App\Core\Model;
 /** shops, shop_operating_hours and shop_staff (Module 4). */
 final class Shops extends Model
 {
+    /** Adds r.rating (average stars, 1 decimal) and r.rating_count; both NULL for a shop nobody rated. */
+    private const RATING_JOIN = '
+        LEFT JOIN (SELECT shop_id, ROUND(AVG(stars), 1) AS rating, COUNT(*) AS rating_count FROM shop_ratings GROUP BY shop_id) r
+               ON r.shop_id = sh.shop_id';
+
     public function find(int $shopId): ?array
     {
         return $this->one('SELECT * FROM shops WHERE shop_id = ?', [$shopId]);
@@ -50,9 +55,9 @@ final class Shops extends Model
     public function listForCustomers(string $search = ''): array
     {
         $sql = 'SELECT sh.shop_id, sh.shop_name, sh.description, sh.address_line, sh.barangay, sh.city,
-                       sh.is_temporarily_closed, sh.student_discount_pct, sh.faculty_staff_discount_pct
+                       sh.is_temporarily_closed, sh.student_discount_pct, sh.faculty_staff_discount_pct, r.rating, r.rating_count
                   FROM shops sh
-                  JOIN users u ON u.user_id = sh.owner_user_id
+                  JOIN users u ON u.user_id = sh.owner_user_id' . self::RATING_JOIN . '
                  WHERE sh.verification_status = \'verified\' AND sh.is_active = 1 AND u.is_active = 1';
         $params = [];
         if ($search !== '') {
@@ -67,7 +72,7 @@ final class Shops extends Model
     public function findVisible(int $shopId): ?array
     {
         return $this->one(
-            'SELECT sh.* FROM shops sh JOIN users u ON u.user_id = sh.owner_user_id
+            'SELECT sh.*, r.rating, r.rating_count FROM shops sh JOIN users u ON u.user_id = sh.owner_user_id' . self::RATING_JOIN . '
               WHERE sh.shop_id = ? AND sh.verification_status = \'verified\' AND sh.is_active = 1 AND u.is_active = 1',
             [$shopId]
         );

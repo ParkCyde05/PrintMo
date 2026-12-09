@@ -1,5 +1,19 @@
 // Small progressive enhancements. Every form still works without JavaScript.
 document.addEventListener('DOMContentLoaded', () => {
+  // Dark mode switch (the layout's head script sets the theme before the first paint). The choice is kept in this browser.
+  const root = document.documentElement;
+  const themeButtons = document.querySelectorAll('[data-ep-theme]');
+  const syncTheme = () => themeButtons.forEach((button) => button.setAttribute('aria-pressed', String(root.dataset.bsTheme === 'dark')));
+  themeButtons.forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      root.dataset.bsTheme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('ep-theme', root.dataset.bsTheme); } catch (e) { /* private mode: the switch still works for this page */ }
+      syncTheme();
+    });
+  });
+  syncTheme();
+
   // Ask before destructive actions: <form data-confirm="Cancel this order?">
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {

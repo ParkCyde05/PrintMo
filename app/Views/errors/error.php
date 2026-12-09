@@ -9,7 +9,7 @@
     <p class="lead"><?= e($message) ?></p>
     <a class="btn btn-primary" href="<?= e(url('/')) ?>">Go to the home page</a>
     <?php if ($details !== null): ?>
-      <pre class="text-start small mt-4 p-3 bg-light rounded"><?= e($details) ?></pre>
+      <pre class="text-start small mt-4 p-3 bg-body-tertiary rounded"><?= e($details) ?></pre>
     <?php endif; ?>
   </div>
 </div>

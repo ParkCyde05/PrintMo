@@ -20,6 +20,7 @@ $isCustomer = Auth::role() === 'customer';
           <h1 class="h5 fw-bold mb-0"><?= e($shop['shop_name']) ?></h1>
           <span class="badge badge-verified">Verified</span>
         </div>
+        <p class="mb-2"><?= App\Core\View::capture('partials/rating', ['rating' => $shop['rating'], 'count' => $shop['rating_count']]) ?></p>
         <?php if ($shop['description']): ?><p class="small"><?= e($shop['description']) ?></p><?php endif; ?>
         <p class="small mb-1"><?= e($shop['address_line'] . ', ' . $shop['barangay'] . ', ' . $shop['city']) ?></p>
         <?php if ($shop['landmark']): ?><p class="small text-muted-ep mb-1">Landmark: <?= e($shop['landmark']) ?></p><?php endif; ?>

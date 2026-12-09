@@ -2,7 +2,7 @@
 -- PrintMo - database schema
 -- File: database/schema.sql            Target: MariaDB 10.4 (XAMPP)
 --
--- Creates the eprinting database: 28 tables and 1 view.
+-- Creates the eprinting database: 29 tables and 1 view.
 -- Run order: schema.sql -> seed.sql (Phase 3) -> app_user.sql
 -- How:       phpMyAdmin > server home (no database selected) > Import.
 -- Design:    docs/phase-2-design.md
@@ -386,6 +386,21 @@ CREATE TABLE favorites (
   PRIMARY KEY (customer_user_id, service_id),
   CONSTRAINT fk_favorites_customer FOREIGN KEY (customer_user_id) REFERENCES users (user_id)       ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_favorites_service  FOREIGN KEY (service_id)       REFERENCES services (service_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- shop_ratings: a customer's 1-5 star rating of a shop. One per customer
+-- and shop; rating again replaces it. PHP allows it only from a completed
+-- order at that shop.
+CREATE TABLE shop_ratings (
+  customer_user_id INT UNSIGNED     NOT NULL,
+  shop_id          INT UNSIGNED     NOT NULL,
+  stars            TINYINT UNSIGNED NOT NULL,
+  created_at       DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (customer_user_id, shop_id),
+  CONSTRAINT fk_shop_ratings_customer FOREIGN KEY (customer_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT fk_shop_ratings_shop     FOREIGN KEY (shop_id)          REFERENCES shops (shop_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT chk_shop_ratings_stars   CHECK (stars BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

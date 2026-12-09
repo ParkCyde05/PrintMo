@@ -75,7 +75,7 @@ PHPUnit tests: PricingService, PageRange, the OrderService cancellation rules an
 
 ## 3. Database
 
-### 3.1 Tables (28) and view (1)
+### 3.1 Tables (29) and view (1)
 
 | Module | Tables |
 |---|---|
@@ -83,7 +83,7 @@ PHPUnit tests: PricingService, PageRange, the OrderService cancellation rules an
 | 4 Shops | `shops`, `shop_operating_hours`, `shop_staff`, `merchant_payouts` |
 | 5 Catalog | `service_categories`, `paper_sizes`, `paper_types`, `services`, `service_prices`, `finishing_options`, `shop_paper_stock`, `stock_adjustments` |
 | 7 Files | `documents` (print documents). Verification images are in `verification_files`. |
-| 8 Cart | `carts`, `cart_items`, `cart_item_finishings`, `favorites` (Module 2) |
+| 8 Cart | `carts`, `cart_items`, `cart_item_finishings`, `favorites` and `shop_ratings` (Module 2) |
 | 10 Orders | `orders`, `order_items`, `order_item_finishings`, `page_count_corrections`, `order_status_history` |
 | 3 Notifications | `notifications` |
 | View | `v_orderable_options`: the "can be ordered now" rule, written once |
@@ -129,6 +129,8 @@ erDiagram
   orders ||--o{ notifications : about
   users ||--o{ favorites : likes
   services ||--o{ favorites : ""
+  users ||--o{ shop_ratings : rates
+  shops ||--o{ shop_ratings : ""
   users ||--o{ account_activity_logs : "history of"
   users ||--o{ password_reset_tokens : "reset by"
 ```
@@ -229,7 +231,7 @@ Every URL starts with `/printmo`. `{id}` must be a whole number. Every POST chec
 | Customer: browse | `GET /shops` · `GET /shops/{id}` · `GET /services/{id}` (configure an item) · `POST /favorites/{serviceId}` (toggle) · `GET /favorites` |
 | Customer: files | `GET /documents` · `POST /documents` (1–5 files) · `POST /documents/{id}/delete` · `GET /files/documents/{id}` (preview or download) |
 | Customer: cart and checkout | `GET /cart` · `POST /cart/items` · `POST /cart/items/{id}` (edit) · `POST /cart/items/{id}/file` (replace) · `POST /cart/items/{id}/delete` · `GET /checkout` · `POST /checkout` |
-| Customer: orders and activity | `GET /orders` · `GET /orders/{id}` · `POST /orders/{id}/cancel` · `POST /orders/{id}/reorder` · `GET /activity` (printing history, frequent services, transactions R1–R3) |
+| Customer: orders and activity | `GET /orders` · `GET /orders/{id}` · `POST /orders/{id}/cancel` · `POST /orders/{id}/reorder` · `POST /orders/{id}/rating` (1–5 stars for the shop, completed orders only) · `GET /activity` (printing history, frequent services, transactions R1–R3) |
 | Customer: account | `GET,POST /profile` · `POST /profile/password` · `POST /profile/school-id` · `GET /profile/history` |
 | Everyone logged in | `GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` |
 | Shop (merchant + staff) | `GET /shop/dashboard` · `GET /shop/orders` · `GET /shop/orders/{id}` · `POST /shop/orders/{id}/status` · `POST /shop/orders/{id}/cancel` · `POST /shop/orders/{id}/payment` · `POST /shop/order-items/{id}/pages` · `GET /files/documents/{id}` |

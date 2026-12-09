@@ -4,6 +4,7 @@
 /** @var array $finishings */
 /** @var array $history */
 /** @var bool $canCancel */
+/** @var int|null $myStars the customer's current rating of this shop (completed orders only) */
 ?>
 <a href="<?= e(url('/orders')) ?>">&larr; My orders</a>
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
@@ -38,6 +39,26 @@
         <div class="mt-2"><a href="<?= e(url('/shops/' . $order['shop_id'])) ?>">Shop page and opening hours</a></div>
       </div>
     </div>
+    <?php if ($order['status'] === 'completed'): ?>
+      <div class="card mb-4">
+        <div class="card-body">
+          <form method="post" action="<?= e(url('/orders/' . $order['order_id'] . '/rating')) ?>">
+            <?= csrf_field() ?>
+            <fieldset>
+              <legend class="h6 fw-bold mb-1">Rate <?= e($order['shop_name']) ?></legend>
+              <p class="small text-muted-ep mb-2"><?= $myStars === null ? 'How was your order? 5 is best.' : 'You gave ' . e($myStars) . ' of 5 stars. You can change it.' ?></p>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <?php for ($n = 1; $n <= 5; $n++): ?>
+                  <input class="btn-check" type="radio" name="stars" id="stars-<?= $n ?>" value="<?= $n ?>" required<?= $myStars === $n ? ' checked' : '' ?>>
+                  <label class="btn btn-outline-primary btn-sm" for="stars-<?= $n ?>"><?= $n ?> <span class="ep-star" aria-hidden="true">&#9733;</span><span class="visually-hidden"> <?= $n === 1 ? 'star' : 'stars' ?></span></label>
+                <?php endfor; ?>
+              </div>
+            </fieldset>
+            <button class="btn btn-primary btn-sm" type="submit"><?= $myStars === null ? 'Send rating' : 'Update rating' ?></button>
+          </form>
+        </div>
+      </div>
+    <?php endif; ?>
     <?php if ($canCancel): ?>
       <div class="card mb-4">
         <div class="card-body">

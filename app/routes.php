@@ -122,6 +122,7 @@ $router->get('/orders', [OrderController::class, 'index'], $customer);
 $router->get('/orders/{id}', [OrderController::class, 'show'], $customer);
 $router->post('/orders/{id}/cancel', [OrderController::class, 'cancel'], $customer);
 $router->post('/orders/{id}/reorder', [OrderController::class, 'reorder'], $customer);
+$router->post('/orders/{id}/rating', [OrderController::class, 'rate'], $customer);
 
 // Orders: shop side (merchant and staff)
 $router->get('/shop/dashboard', [Merchant\OrderController::class, 'dashboard'], $shop);

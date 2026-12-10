@@ -26,7 +26,7 @@ final class AuthController extends Controller
         $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin']);
     }
 
-    /** The Admin Portal sign-in page behind /login's "As Admin" button. It posts to login() with as=admin. */
+    /** The Admin Portal sign-in page at /admin/login (no link to it on /login). It posts to login() with as=admin. */
     public function showAdminLogin(): void
     {
         if (Auth::check()) {

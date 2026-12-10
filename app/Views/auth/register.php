@@ -61,7 +61,11 @@
               <?= feedback('password_confirm') ?>
             </div>
           </div>
-          <p class="small text-muted-ep mt-4 mb-0">By creating an account you agree to our <a href="<?= e(url('/terms')) ?>">Terms and Conditions</a> and <a href="<?= e(url('/privacy')) ?>">Privacy Policy</a>.</p>
+          <div class="form-check mt-4">
+            <input class="form-check-input<?= invalid('accept_terms') ?>" type="checkbox" id="accept_terms" name="accept_terms" value="1" required<?= old('accept_terms') === '1' ? ' checked' : '' ?>>
+            <label class="form-check-label small" for="accept_terms">I accept all the <a href="<?= e(url('/terms')) ?>" target="_blank" rel="noopener">Terms and Conditions</a> and the <a href="<?= e(url('/privacy')) ?>" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+            <?= feedback('accept_terms') ?>
+          </div>
           <button class="btn btn-primary mt-3 px-4" type="submit">Create account</button>
         </form>
       </div>

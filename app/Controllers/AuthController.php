@@ -116,6 +116,9 @@ final class AuthController extends Controller
         if (count($photos) !== 1) {
             $v->add('id_photo', 'Upload one photo of your school ID (JPG or PNG).');
         }
+        if (Request::input('accept_terms') !== '1') {
+            $v->add('accept_terms', 'Accept the Terms and Conditions and the Privacy Policy to create an account.');
+        }
         if ($v->fails()) {
             $this->back($v->errors(), null, '/register');
         }

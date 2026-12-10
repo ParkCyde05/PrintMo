@@ -52,6 +52,85 @@ document.addEventListener('DOMContentLoaded', () => {
     box.append(eye);
   });
 
+  // Demo account suggestions on /login. Chrome draws a long <datalist> beside the page, so show our own list under the box.
+  const emailBox = document.querySelector('input[list="demo-accounts"]');
+  if (emailBox) {
+    const accounts = [...emailBox.list.options].map((option) => ({ email: option.value, who: option.label }));
+    const list = document.createElement('ul');
+    list.id = 'demo-accounts-list';
+    list.className = 'ep-suggest';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Demo accounts');
+    list.hidden = true;
+    emailBox.removeAttribute('list');
+    emailBox.setAttribute('role', 'combobox');
+    emailBox.setAttribute('aria-autocomplete', 'list');
+    emailBox.setAttribute('aria-controls', list.id);
+    emailBox.setAttribute('aria-expanded', 'false');
+    emailBox.parentElement.classList.add('ep-suggest-box');
+    emailBox.after(list);
+    let shown = [];
+    let active = -1;
+    const close = () => {
+      list.hidden = true;
+      active = -1;
+      emailBox.setAttribute('aria-expanded', 'false');
+      emailBox.removeAttribute('aria-activedescendant');
+    };
+    const render = () => {
+      const typed = emailBox.value.trim().toLowerCase();
+      shown = accounts.filter((a) => `${a.email} ${a.who}`.toLowerCase().includes(typed) && a.email !== emailBox.value);
+      list.replaceChildren(...shown.map((a, i) => {
+        const item = document.createElement('li');
+        item.id = `demo-account-${i}`;
+        item.dataset.i = String(i);
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(i === active));
+        const who = document.createElement('small');
+        who.textContent = a.who;
+        item.append(a.email, who);
+        return item;
+      }));
+      if (shown.length === 0) { close(); return; }
+      list.hidden = false;
+      emailBox.setAttribute('aria-expanded', 'true');
+      if (active >= 0) {
+        emailBox.setAttribute('aria-activedescendant', `demo-account-${active}`);
+        document.getElementById(`demo-account-${active}`).scrollIntoView({ block: 'nearest' });
+      } else {
+        emailBox.removeAttribute('aria-activedescendant');
+      }
+    };
+    const pick = (account) => {
+      emailBox.value = account.email;
+      close();
+      document.getElementById('password')?.focus();
+    };
+    emailBox.addEventListener('focus', () => { active = -1; render(); });
+    emailBox.addEventListener('input', () => { active = -1; render(); });
+    emailBox.addEventListener('blur', close);
+    list.addEventListener('mousedown', (event) => event.preventDefault()); // keep focus in the box while clicking
+    list.addEventListener('click', (event) => {
+      const item = event.target.closest('li');
+      if (item) pick(shown[Number(item.dataset.i)]);
+    });
+    emailBox.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (list.hidden) { render(); if (list.hidden) return; }
+        const n = shown.length;
+        active = event.key === 'ArrowDown' ? (active + 1) % n : (active <= 0 ? n - 1 : active - 1);
+        render();
+      } else if (event.key === 'Enter' && !list.hidden && active >= 0) {
+        event.preventDefault();
+        pick(shown[active]);
+      } else if (event.key === 'Escape' && !list.hidden) {
+        event.preventDefault();
+        close();
+      }
+    });
+  }
+
   // Magnetic cursor on the sign-in screens (/login, the portals): a ring follows the pointer and snaps around the hovered button, and the button
   // leans toward the pointer. Mouse only; skipped for reduced motion. The real cursor stays visible.
   const magnets = document.querySelectorAll('body.ep-portal .btn');

@@ -427,6 +427,12 @@ body.ep-glass.ep-portal {
     radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.22), transparent 70%),
     #0e1014;
 }
+/* Demo account suggestions under /login's email box (app.js; replaces the <datalist> Chrome draws beside the page) */
+.ep-suggest-box { position: relative; }
+.ep-suggest { position: absolute; z-index: 1050; top: calc(100% + 4px); left: 0; right: 0; max-height: 264px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(16, 24, 40, 0.4); }
+.ep-suggest li { padding: 6px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.ep-suggest small { display: block; color: var(--ep-muted); font-size: 12px; font-weight: 400; }
+.ep-suggest li:hover, .ep-suggest li[aria-selected="true"] { background: rgba(var(--portal-rgb), 0.14); }
 /* Magnetic cursor on the sign-in screens (app.js, mouse only, not for reduced motion): a ring in the page accent follows the pointer
    and snaps around buttons, which lean toward it */
 .ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(var(--portal-rgb), 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }

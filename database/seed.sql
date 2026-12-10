@@ -10,6 +10,16 @@
 --   liza.merchant@printmo.test     merchant of "Kopya Hub" (verified, open Mon-Sat)
 --   ramon.merchant@printmo.test    merchant of "PrintPoint" (pending: the admin must review it)
 --   ana.staff@printmo.test         shop staff of Kopya Hub
+--   carlo, bea, miguel .student, jasmine.faculty, roberto.staff @printmo.test
+--                                  customers, VERIFIED
+--   paolo, kristine .student, angelica.staff @printmo.test
+--                                  customers, unverified (wait for the admin)
+--   mark.student@printmo.test      customer, ID REJECTED (blurry photo)
+--   jerome, grace, ramil, liezl, noel, joy, dennis .merchant @printmo.test
+--                                  merchants of 7 more verified shops in Olongapo City
+--                                  (PrintHaus, Inkwell Copy Center, Gordon Heights Xerox,
+--                                  Barretto Print & Bind, Sta. Rita PhotoPrint,
+--                                  Kalaklan Copy & Print, New Cabalan Print Shop)
 --
 -- For a real deployment, deactivate or change these accounts.
 -- The demo ID and permit photos have no image file on disk; the admin
@@ -60,6 +70,51 @@ INSERT INTO account_activity_logs (user_id, action, detail) VALUES
   (2, 'id_verified', 'Demo account'),
   (3, 'registered',  'Demo account');
 
+-- 9 more demo customers (same password): 5 verified, 3 waiting, 1 rejected.
+INSERT INTO users (user_id, email, password_hash, role, first_name, last_name, phone) VALUES
+  (7,  'carlo.student@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Carlo',    'Mendoza',    '+639171112201'),
+  (8,  'bea.student@printmo.test',      '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Bea',      'Villanueva', '+639171112202'),
+  (9,  'paolo.student@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Paolo',    'Ramos',      NULL),
+  (10, 'kristine.student@printmo.test', '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Kristine', 'Aquino',     '+639171112204'),
+  (11, 'mark.student@printmo.test',     '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Mark',     'Bautista',   '+639171112205'),
+  (12, 'jasmine.faculty@printmo.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Jasmine',  'Torres',     '+639171112206'),
+  (13, 'roberto.staff@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Roberto',  'Cruz',       NULL),
+  (14, 'angelica.staff@printmo.test',   '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Angelica', 'Flores',     '+639171112208'),
+  (15, 'miguel.student@printmo.test',   '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'customer', 'Miguel',   'Navarro',    '+639171112209');
+
+INSERT INTO verification_files (file_id, owner_user_id, purpose, original_name, stored_name, file_type, size_bytes) VALUES
+  (5,  7,  'school_id', 'carlo-id.jpg',    'demo00000000000000000000000000005.jpg', 'jpg', 1000),
+  (6,  8,  'school_id', 'bea-id.jpg',      'demo00000000000000000000000000006.jpg', 'jpg', 1000),
+  (7,  9,  'school_id', 'paolo-id.jpg',    'demo00000000000000000000000000007.jpg', 'jpg', 1000),
+  (8,  10, 'school_id', 'kristine-id.jpg', 'demo00000000000000000000000000008.jpg', 'jpg', 1000),
+  (9,  11, 'school_id', 'mark-id.jpg',     'demo00000000000000000000000000009.jpg', 'jpg', 1000),
+  (10, 12, 'school_id', 'jasmine-id.jpg',  'demo00000000000000000000000000010.jpg', 'jpg', 1000),
+  (11, 13, 'school_id', 'roberto-id.jpg',  'demo00000000000000000000000000011.jpg', 'jpg', 1000),
+  (12, 14, 'school_id', 'angelica-id.jpg', 'demo00000000000000000000000000012.jpg', 'jpg', 1000),
+  (13, 15, 'school_id', 'miguel-id.jpg',   'demo00000000000000000000000000013.jpg', 'jpg', 1000);
+
+INSERT INTO customer_profiles (user_id, customer_type, school_id_number, id_photo_file_id, verification_status, reviewed_by_user_id, reviewed_at, rejection_reason) VALUES
+  (7,  'student', '2023-00145', 5,  'verified',   1,    NOW(), NULL),
+  (8,  'student', '2024-00211', 6,  'verified',   1,    NOW(), NULL),
+  (9,  'student', '2024-00387', 7,  'unverified', NULL, NULL,  NULL),
+  (10, 'student', '2025-00012', 8,  'unverified', NULL, NULL,  NULL),
+  (11, 'student', '2022-00876', 9,  'rejected',   1,    NOW(), 'The ID photo is blurry. Please upload a clearer photo.'),
+  (12, 'faculty', 'FAC-0512',   10, 'verified',   1,    NOW(), NULL),
+  (13, 'staff',   'EMP-0231',   11, 'verified',   1,    NOW(), NULL),
+  (14, 'staff',   'EMP-0347',   12, 'unverified', NULL, NULL,  NULL),
+  (15, 'student', '2023-00562', 13, 'verified',   1,    NOW(), NULL);
+
+INSERT INTO account_activity_logs (user_id, action, detail) VALUES
+  (7,  'registered', 'Demo account'), (7,  'id_verified', 'Demo account'),
+  (8,  'registered', 'Demo account'), (8,  'id_verified', 'Demo account'),
+  (9,  'registered', 'Demo account'),
+  (10, 'registered', 'Demo account'),
+  (11, 'registered', 'Demo account'), (11, 'id_rejected', 'Demo account'),
+  (12, 'registered', 'Demo account'), (12, 'id_verified', 'Demo account'),
+  (13, 'registered', 'Demo account'), (13, 'id_verified', 'Demo account'),
+  (14, 'registered', 'Demo account'),
+  (15, 'registered', 'Demo account'), (15, 'id_verified', 'Demo account');
+
 -- Shops ---------------------------------------------------------------------
 INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_number, permit_number, permit_file_id,
                    address_line, barangay, city, landmark, maps_url,
@@ -108,6 +163,144 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
   (1, 5, 1, 250, 50),
   (1, 6, 3, 80,  20),
   (1, 1, 3, 50,  10);
+
+-- 7 more verified shops in Olongapo City, each with its own merchant (same password).
+-- IDs follow the rows above, so this block also runs on a database that already has more rows.
+SET @u = (SELECT MAX(user_id) FROM users), @f = (SELECT MAX(file_id) FROM verification_files),
+    @s = (SELECT MAX(shop_id) FROM shops),  @v = (SELECT MAX(service_id) FROM services);
+
+INSERT INTO users (user_id, email, password_hash, role, first_name, last_name, phone) VALUES
+  (@u+1, 'jerome.merchant@printmo.test', '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Jerome', 'Castillo', '+639271112301'),
+  (@u+2, 'grace.merchant@printmo.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Grace',  'Domingo',  '+639271112302'),
+  (@u+3, 'ramil.merchant@printmo.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Ramil',  'Soriano',  '+639271112303'),
+  (@u+4, 'liezl.merchant@printmo.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Liezl',  'Manalo',   '+639271112304'),
+  (@u+5, 'noel.merchant@printmo.test',   '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Noel',   'Pascual',  '+639271112305'),
+  (@u+6, 'joy.merchant@printmo.test',    '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Joy',    'Santiago', '+639271112306'),
+  (@u+7, 'dennis.merchant@printmo.test', '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Dennis', 'Velasco',  '+639271112307');
+
+INSERT INTO verification_files (file_id, owner_user_id, purpose, original_name, stored_name, file_type, size_bytes) VALUES
+  (@f+1, @u+1, 'business_permit', 'printhaus-permit.jpg',   CONCAT('demo', LPAD(@f+1, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+2, @u+2, 'business_permit', 'inkwell-permit.jpg',     CONCAT('demo', LPAD(@f+2, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+3, @u+3, 'business_permit', 'gordon-xerox-permit.jpg', CONCAT('demo', LPAD(@f+3, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+4, @u+4, 'business_permit', 'barretto-permit.jpg',    CONCAT('demo', LPAD(@f+4, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+5, @u+5, 'business_permit', 'starita-permit.jpg',     CONCAT('demo', LPAD(@f+5, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+6, @u+6, 'business_permit', 'kalaklan-permit.jpg',    CONCAT('demo', LPAD(@f+6, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+7, @u+7, 'business_permit', 'cabalan-permit.jpg',     CONCAT('demo', LPAD(@f+7, 29, '0'), '.jpg'), 'jpg', 1000);
+
+INSERT INTO account_activity_logs (user_id, action, detail) VALUES
+  (@u+1, 'registered', 'Demo account'), (@u+2, 'registered', 'Demo account'), (@u+3, 'registered', 'Demo account'),
+  (@u+4, 'registered', 'Demo account'), (@u+5, 'registered', 'Demo account'), (@u+6, 'registered', 'Demo account'),
+  (@u+7, 'registered', 'Demo account');
+
+INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_number, permit_number, permit_file_id,
+                   address_line, barangay, city, landmark, maps_url,
+                   student_discount_pct, faculty_staff_discount_pct, verification_status, reviewed_by_user_id, reviewed_at) VALUES
+  (@s+1, @u+1, 'PrintHaus', 'Color documents up to A3 and 4R/5R photo prints. Same-day pickup.',
+   '+639271112301', 'BP-2026-0303', @f+1, '12 Rizal Avenue', 'East Bajac-Bajac', 'Olongapo City', 'Near the city market', NULL,
+   5.00, 5.00, 'verified', 1, NOW()),
+  (@s+2, @u+2, 'Inkwell Copy Center', 'Low-cost black and white printing and photocopying for reports and handouts.',
+   '+639271112302', 'BP-2026-0404', @f+2, '45 Magsaysay Drive', 'West Bajac-Bajac', 'Olongapo City', NULL, NULL,
+   10.00, 5.00, 'verified', 1, NOW()),
+  (@s+3, @u+3, 'Gordon Heights Xerox', 'Neighborhood printing and xerox. Opens early on weekdays.',
+   '+639271112303', 'BP-2026-0505', @f+3, 'Block 7 Lot 3, Purok 2', 'Gordon Heights', 'Olongapo City', 'Beside the barangay hall', NULL,
+   0.00, 0.00, 'verified', 1, NOW()),
+  (@s+4, @u+4, 'Barretto Print & Bind', 'Thesis printing on 80 gsm bond with ring, soft and hard binding. Open every day.',
+   '+639271112304', 'BP-2026-0606', @f+4, 'National Highway', 'Barretto', 'Olongapo City', 'Across the public market', NULL,
+   5.00, 10.00, 'verified', 1, NOW()),
+  (@s+5, @u+5, 'Sta. Rita PhotoPrint', 'Photo prints on glossy or matte paper, plus color documents on A4.',
+   '+639271112305', 'BP-2026-0707', @f+5, '23 Mabini Street', 'Santa Rita', 'Olongapo City', NULL, NULL,
+   0.00, 0.00, 'verified', 1, NOW()),
+  (@s+6, @u+6, 'Kalaklan Copy & Print', 'Documents, photos and photocopies near the school.',
+   '+639271112306', 'BP-2026-0808', @f+6, '102 Kalaklan Road', 'Kalaklan', 'Olongapo City', 'Near Kalaklan Elementary School', NULL,
+   10.00, 10.00, 'verified', 1, NOW()),
+  (@s+7, @u+7, 'New Cabalan Print Shop', 'Black and white printing on A4, Letter and Long. Open Sundays.',
+   '+639271112307', 'BP-2026-0909', @f+7, 'Purok 5, Cabalan Road', 'New Cabalan', 'Olongapo City', NULL, NULL,
+   5.00, 0.00, 'verified', 1, NOW());
+
+INSERT INTO shop_operating_hours (shop_id, weekday, opens_at, closes_at) VALUES
+  -- PrintHaus: Mon-Sat 8 AM-7 PM
+  (@s+1, 1, '08:00', '19:00'), (@s+1, 2, '08:00', '19:00'), (@s+1, 3, '08:00', '19:00'),
+  (@s+1, 4, '08:00', '19:00'), (@s+1, 5, '08:00', '19:00'), (@s+1, 6, '08:00', '19:00'),
+  -- Inkwell: Mon-Fri 7:30 AM-6 PM, Sat 8 AM-12 noon
+  (@s+2, 1, '07:30', '18:00'), (@s+2, 2, '07:30', '18:00'), (@s+2, 3, '07:30', '18:00'),
+  (@s+2, 4, '07:30', '18:00'), (@s+2, 5, '07:30', '18:00'), (@s+2, 6, '08:00', '12:00'),
+  -- Gordon Heights Xerox: Mon-Sat 6:30 AM-5 PM
+  (@s+3, 1, '06:30', '17:00'), (@s+3, 2, '06:30', '17:00'), (@s+3, 3, '06:30', '17:00'),
+  (@s+3, 4, '06:30', '17:00'), (@s+3, 5, '06:30', '17:00'), (@s+3, 6, '06:30', '17:00'),
+  -- Barretto Print & Bind: every day 9 AM-8 PM
+  (@s+4, 1, '09:00', '20:00'), (@s+4, 2, '09:00', '20:00'), (@s+4, 3, '09:00', '20:00'), (@s+4, 4, '09:00', '20:00'),
+  (@s+4, 5, '09:00', '20:00'), (@s+4, 6, '09:00', '20:00'), (@s+4, 7, '09:00', '20:00'),
+  -- Sta. Rita PhotoPrint: Tue-Sun 10 AM-7 PM, closed Monday
+  (@s+5, 2, '10:00', '19:00'), (@s+5, 3, '10:00', '19:00'), (@s+5, 4, '10:00', '19:00'),
+  (@s+5, 5, '10:00', '19:00'), (@s+5, 6, '10:00', '19:00'), (@s+5, 7, '10:00', '19:00'),
+  -- Kalaklan Copy & Print: Mon-Sat 8 AM-6 PM
+  (@s+6, 1, '08:00', '18:00'), (@s+6, 2, '08:00', '18:00'), (@s+6, 3, '08:00', '18:00'),
+  (@s+6, 4, '08:00', '18:00'), (@s+6, 5, '08:00', '18:00'), (@s+6, 6, '08:00', '18:00'),
+  -- New Cabalan Print Shop: every day 8 AM-5 PM
+  (@s+7, 1, '08:00', '17:00'), (@s+7, 2, '08:00', '17:00'), (@s+7, 3, '08:00', '17:00'), (@s+7, 4, '08:00', '17:00'),
+  (@s+7, 5, '08:00', '17:00'), (@s+7, 6, '08:00', '17:00'), (@s+7, 7, '08:00', '17:00');
+
+INSERT INTO services (service_id, shop_id, category_id, service_name, description) VALUES
+  (@v+1,  @s+1, 1, 'Document printing', 'PDF and Word files in black and white or color, A4 to A3.'),
+  (@v+2,  @s+1, 2, 'Photo printing',    '4R and 5R glossy prints.'),
+  (@v+3,  @s+1, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
+  (@v+4,  @s+2, 1, 'Document printing', 'Black and white reports and handouts at low prices.'),
+  (@v+5,  @s+2, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
+  (@v+6,  @s+3, 1, 'Document printing', 'Black and white or color on A4 and Long.'),
+  (@v+7,  @s+3, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
+  (@v+8,  @s+4, 1, 'Document printing', 'Thesis and report printing on 80 gsm bond.'),
+  (@v+9,  @s+4, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
+  (@v+10, @s+5, 2, 'Photo printing',    '4R, 5R and A4 photos on glossy or matte paper.'),
+  (@v+11, @s+5, 1, 'Document printing', 'Color documents on A4 bond or cardstock.'),
+  (@v+12, @s+6, 1, 'Document printing', 'PDF and Word files. Black and white or color.'),
+  (@v+13, @s+6, 2, 'Photo printing',    '4R glossy prints.'),
+  (@v+14, @s+6, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
+  (@v+15, @s+7, 1, 'Document printing', 'Black and white on A4, Letter and Long.'),
+  (@v+16, @s+7, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.');
+
+-- paper_size_id: 1 A4, 2 A3, 3 Letter, 5 Long, 6 4R, 7 5R; paper_type_id: 1 Bond 70, 2 Bond 80, 3 glossy, 4 matte, 5 cardstock
+INSERT INTO service_prices (service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page) VALUES
+  (@v+1, 1, 1, 'bw', 'single', 2.50), (@v+1, 1, 1, 'bw', 'double', 2.25), (@v+1, 1, 1, 'color', 'single', 9.00),
+  (@v+1, 5, 1, 'bw', 'single', 3.00), (@v+1, 2, 1, 'color', 'single', 25.00),
+  (@v+2, 6, 3, 'color', 'single', 15.00), (@v+2, 7, 3, 'color', 'single', 22.00),
+  (@v+3, 1, 1, 'bw', 'single', 1.50), (@v+3, 5, 1, 'bw', 'single', 2.00),
+  (@v+4, 1, 1, 'bw', 'single', 1.50), (@v+4, 1, 1, 'bw', 'double', 1.25), (@v+4, 5, 1, 'bw', 'single', 2.00),
+  (@v+4, 1, 1, 'color', 'single', 7.00),
+  (@v+5, 1, 1, 'bw', 'single', 1.00), (@v+5, 5, 1, 'bw', 'single', 1.50),
+  (@v+6, 1, 1, 'bw', 'single', 2.00), (@v+6, 1, 1, 'color', 'single', 8.00), (@v+6, 5, 1, 'bw', 'single', 2.50),
+  (@v+7, 1, 1, 'bw', 'single', 1.25), (@v+7, 5, 1, 'bw', 'single', 1.75),
+  (@v+8, 1, 2, 'bw', 'single', 3.00), (@v+8, 1, 2, 'bw', 'double', 2.75), (@v+8, 1, 2, 'color', 'single', 10.00),
+  (@v+8, 5, 2, 'bw', 'single', 3.50),
+  (@v+9, 1, 1, 'bw', 'single', 1.50), (@v+9, 5, 1, 'bw', 'single', 2.00),
+  (@v+10, 6, 3, 'color', 'single', 12.00), (@v+10, 6, 4, 'color', 'single', 14.00), (@v+10, 7, 3, 'color', 'single', 20.00),
+  (@v+10, 1, 3, 'color', 'single', 35.00),
+  (@v+11, 1, 1, 'color', 'single', 8.00), (@v+11, 1, 5, 'color', 'single', 20.00),
+  (@v+12, 1, 1, 'bw', 'single', 2.00), (@v+12, 1, 1, 'bw', 'double', 1.75), (@v+12, 1, 1, 'color', 'single', 8.00),
+  (@v+12, 5, 1, 'bw', 'single', 2.50),
+  (@v+13, 6, 3, 'color', 'single', 15.00),
+  (@v+14, 1, 1, 'bw', 'single', 1.25), (@v+14, 5, 1, 'bw', 'single', 1.75),
+  (@v+15, 1, 1, 'bw', 'single', 2.00), (@v+15, 3, 1, 'bw', 'single', 2.00), (@v+15, 5, 1, 'bw', 'single', 2.50),
+  (@v+16, 1, 1, 'bw', 'single', 1.50), (@v+16, 5, 1, 'bw', 'single', 2.00);
+
+INSERT INTO finishing_options (shop_id, option_name, kind, price_unit, unit_price, extra_minutes) VALUES
+  (@s+1, 'Staple',       'other',      'per_copy',  2.00,   0), (@s+1, 'Lamination',   'lamination', 'per_sheet', 15.00,  5),
+  (@s+2, 'Staple',       'other',      'per_copy',  1.00,   0), (@s+2, 'Ring binding', 'binding',    'per_copy',  30.00, 15),
+  (@s+3, 'Staple',       'other',      'per_copy',  2.00,   0),
+  (@s+4, 'Staple',       'other',      'per_copy',  2.00,   0), (@s+4, 'Ring binding', 'binding',    'per_copy',  35.00, 15),
+  (@s+4, 'Soft binding', 'binding',    'per_copy',  60.00, 30), (@s+4, 'Hard binding', 'binding',    'per_copy', 180.00, 120),
+  (@s+5, 'Lamination',   'lamination', 'per_sheet', 20.00,  5),
+  (@s+6, 'Staple',       'other',      'per_copy',  2.00,   0), (@s+6, 'Ring binding', 'binding',    'per_copy',  35.00, 15),
+  (@s+6, 'Lamination',   'lamination', 'per_sheet', 15.00,  5),
+  (@s+7, 'Staple',       'other',      'per_copy',  1.50,   0), (@s+7, 'Lamination',   'lamination', 'per_sheet', 12.00,  5);
+
+INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_hand, low_stock_threshold) VALUES
+  (@s+1, 1, 1, 800, 100), (@s+1, 5, 1, 300, 50), (@s+1, 2, 1, 120, 30), (@s+1, 6, 3, 150, 30), (@s+1, 7, 3, 90, 20),
+  (@s+2, 1, 1, 1500, 200), (@s+2, 5, 1, 600, 100),
+  (@s+3, 1, 1, 400, 100), (@s+3, 5, 1, 40, 50),
+  (@s+4, 1, 2, 1000, 150), (@s+4, 5, 2, 400, 80), (@s+4, 1, 1, 500, 100), (@s+4, 5, 1, 300, 50),
+  (@s+5, 6, 3, 300, 50), (@s+5, 6, 4, 200, 40), (@s+5, 7, 3, 150, 30), (@s+5, 1, 3, 60, 15), (@s+5, 1, 1, 200, 50), (@s+5, 1, 5, 80, 20),
+  (@s+6, 1, 1, 700, 100), (@s+6, 5, 1, 250, 50), (@s+6, 6, 3, 100, 20),
+  (@s+7, 1, 1, 600, 100), (@s+7, 3, 1, 200, 50), (@s+7, 5, 1, 350, 50);
 
 COMMIT;
 

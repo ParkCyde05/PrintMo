@@ -53,6 +53,10 @@ Password for every demo account: `Demo1234!`
 | liza.merchant@printmo.test | Merchant of Kopya Hub (verified) |
 | ramon.merchant@printmo.test | Merchant of PrintPoint (waiting for the admin) |
 | ana.staff@printmo.test | Shop staff of Kopya Hub |
+| carlo.student, bea.student, miguel.student, jasmine.faculty, roberto.staff (@printmo.test) | Customers, verified |
+| paolo.student, kristine.student, angelica.staff (@printmo.test) | Customers, waiting for ID verification |
+| mark.student@printmo.test | Customer, ID rejected (asked for a clearer photo) |
+| jerome, grace, ramil, liezl, noel, joy, dennis .merchant (@printmo.test) | Merchants of 7 more verified shops in Olongapo City: PrintHaus, Inkwell Copy Center, Gordon Heights Xerox, Barretto Print & Bind, Sta. Rita PhotoPrint, Kalaklan Copy & Print, New Cabalan Print Shop |
 
 The demo ID and permit photos are sample images marked "SAMPLE" in `storage/uploads/verification/`; new sign-ups upload real photos. Deactivate or change the demo accounts before any real use.
 

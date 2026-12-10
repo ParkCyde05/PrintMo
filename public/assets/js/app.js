@@ -131,9 +131,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Magnetic cursor on the sign-in screens (/login, the portals): a ring follows the pointer and snaps around the hovered button, and the button
+  // Spotlight search bar: the glow follows the mouse across it (CSS draws it from --mx/--my).
+  document.querySelectorAll('.ep-search').forEach((bar) => bar.addEventListener('pointermove', (event) => {
+    const box = bar.getBoundingClientRect();
+    bar.style.setProperty('--mx', `${event.clientX - box.left}px`);
+    bar.style.setProperty('--my', `${event.clientY - box.top}px`);
+  }));
+
+  // Magnetic cursor on every page: a ring follows the pointer and snaps around the hovered button, and the button
   // leans toward the pointer. Mouse only; skipped for reduced motion. The real cursor stays visible.
-  const magnets = document.querySelectorAll('body.ep-portal .btn');
+  const magnets = document.querySelectorAll('.btn');
   if (magnets.length && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     const ring = document.createElement('div');
     ring.className = 'ep-cursor';
@@ -184,8 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       button.addEventListener('pointermove', (event) => {
         const c = centre(button);
-        const cap = (v, max) => Math.max(-max, Math.min(max, v)); // wide buttons would lean too far otherwise
-        const lean = [cap((event.clientX - c.cx) * 0.2, 10), cap((event.clientY - c.cy) * 0.3, 6)];
+        // Capped, and less for small buttons, so a button in a table row never runs into its neighbour.
+        const cap = (v, max) => Math.max(-max, Math.min(max, v));
+        const lean = [cap((event.clientX - c.cx) * 0.2, Math.min(10, c.w * 0.06)), cap((event.clientY - c.cy) * 0.3, Math.min(6, c.h * 0.15))];
         button.style.translate = `${lean[0]}px ${lean[1]}px`;
       });
     });

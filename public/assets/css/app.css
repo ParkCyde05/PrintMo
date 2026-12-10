@@ -387,7 +387,24 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 }
 .role-customer .ep-topbar { height: 64px; }
 .ep-topbar .ep-search { flex: 0 1 520px; margin-left: 12px; }
-.ep-topbar .ep-search .form-control { border-radius: 8px; background: #f7f7f5; }
+.ep-topbar .ep-search .form-control { border-radius: 8px; background-color: #f7f7f5; }
+/* Spotlight search: the border lights up where the mouse is, with a faint tint inside, in the role accent; focus adds a soft halo.
+   app.js sets --mx/--my. --spot fades the light in and out (instantly where @property is missing). */
+@property --spot { syntax: '<number>'; inherits: true; initial-value: 0; }
+.ep-topbar .ep-search { --spot: 0; border-radius: 8px; transition: --spot 0.25s, box-shadow 0.25s; }
+.ep-topbar .ep-search:is(:hover, :focus-within) { --spot: 1; }
+.ep-topbar .ep-search::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: 8px; pointer-events: none;
+  background: radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--magnet-rgb, 79, 70, 229), calc(0.95 * var(--spot))), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.ep-topbar .ep-search .form-control { background-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--magnet-rgb, 79, 70, 229), calc(0.1 * var(--spot))), transparent 70%); }
+.ep-topbar .ep-search .form-control:focus { box-shadow: none; }
+.ep-topbar .ep-search:focus-within { box-shadow: 0 0 0 4px rgba(var(--magnet-rgb, 79, 70, 229), 0.14), 0 10px 28px -10px rgba(var(--magnet-rgb, 79, 70, 229), 0.55); }
+.ep-topbar .ep-search:focus-within .ep-ico { color: rgb(var(--magnet-rgb, 79, 70, 229)); }
 .role-customer .ep-toplink { border-radius: 8px; color: var(--ep-ink); font-weight: 500; }
 .role-customer .ep-toplink:hover { background: #f2f2f0; }
 .role-customer .ep-toplink.active { background: #e9eefc; color: #2453d6; }
@@ -433,14 +450,15 @@ body.ep-glass.ep-portal {
 .ep-suggest li { padding: 6px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; }
 .ep-suggest small { display: block; color: var(--ep-muted); font-size: 12px; font-weight: 400; }
 .ep-suggest li:hover, .ep-suggest li[aria-selected="true"] { background: rgba(var(--portal-rgb), 0.14); }
-/* Magnetic cursor on the sign-in screens (app.js, mouse only, not for reduced motion): a ring in the page accent follows the pointer
-   and snaps around buttons, which lean toward it */
-.ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(var(--portal-rgb), 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }
+/* Magnetic cursor on every page (app.js, mouse only, not for reduced motion): a ring in the role or page accent follows the pointer
+   and snaps around buttons, which lean toward it. The lean's transition is on .btn in the polish block. */
+.role-customer { --magnet-rgb: 36, 83, 214; }
+:is(.role-merchant, .role-shop_staff) { --magnet-rgb: 15, 118, 110; }
+.role-admin { --magnet-rgb: 91, 52, 195; }
+.ep-portal { --magnet-rgb: var(--portal-rgb); }
+.ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(var(--magnet-rgb, 79, 70, 229), 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }
 .ep-cursor.on { opacity: 1; }
-.ep-cursor.snap { border-radius: 12px; border-color: rgba(var(--portal-rgb), 0.9); background-color: rgba(var(--portal-rgb), 0.12); }
-@media (prefers-reduced-motion: no-preference) {
-  body.ep-portal .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s, translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
-}
+.ep-cursor.snap { border-radius: 12px; border-color: rgba(var(--magnet-rgb, 79, 70, 229), 0.9); background-color: rgba(var(--magnet-rgb, 79, 70, 229), 0.12); }
 
 /* Ordering progress (partials/order_steps): shop -> print setup -> cart -> checkout. A line joins each dot to the one before it. */
 .ep-steps { display: flex; margin: 0 0 20px; padding: 0; list-style: none; }
@@ -522,7 +540,7 @@ body.ep-glass.ep-portal {
   background: var(--ep-cloud);
 }
 [data-bs-theme="dark"] .role-customer .card { --bs-card-bg: var(--bs-body-bg); --bs-card-border-color: var(--ep-line); }
-[data-bs-theme="dark"] .ep-topbar .ep-search .form-control { background: var(--ep-cloud); }
+[data-bs-theme="dark"] .ep-topbar .ep-search .form-control { background-color: var(--ep-cloud); }
 [data-bs-theme="dark"] .role-customer .ep-toplink:hover { background: var(--ep-line-soft); }
 [data-bs-theme="dark"] .role-customer .ep-toplink.active { background: var(--ep-indigo-tint); color: var(--ep-indigo); }
 [data-bs-theme="dark"] .role-customer .ep-avatar { border-color: #34406a; background: var(--ep-indigo-tint); color: var(--ep-indigo); }
@@ -707,7 +725,7 @@ body.ep-glass .ep-main .card {
   a.card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(16, 24, 40, 0.3); }
   a.card:active { transform: translateY(-1px); transition-duration: 0.06s; }
   [data-bs-theme="dark"] a.card:hover { box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.7); }
-  .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s; }
+  .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s, translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .btn:active { transform: translateY(1px); }
   .ep-main .table > tbody > tr > * { transition: box-shadow 0.15s; }
   :is(.ep-side-link, .ep-theme-btn, .ep-bottom-nav a) { transition: background-color 0.15s, color 0.15s; }

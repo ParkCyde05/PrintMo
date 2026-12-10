@@ -26,8 +26,8 @@
             <a class="ep-signin-link small" href="<?= e(url('/forgot-password')) ?>">Forgot password?</a>
           </div>
           <?php /* Enter presses the form's first button: this one picks no role, so the account's own role decides. */ ?>
-          <button class="visually-hidden" type="submit" tabindex="-1" aria-hidden="true">Sign in</button>
-          <p class="small fw-semibold text-center mb-2" id="signin-as">Sign in</p>
+          <button class="btn btn-role w-100" type="submit">Log in</button>
+          <p class="small fw-semibold text-center mt-3 mb-2" id="signin-as">Or sign in</p>
           <div class="d-flex gap-2" role="group" aria-labelledby="signin-as">
             <button class="btn btn-role flex-fill" type="submit" name="as" value="customer">As Customer</button>
             <button class="btn btn-role flex-fill" type="submit" name="as" value="merchant">As Merchant</button>

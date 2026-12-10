@@ -302,6 +302,130 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
   (@s+6, 1, 1, 700, 100), (@s+6, 5, 1, 250, 50), (@s+6, 6, 3, 100, 20),
   (@s+7, 1, 1, 600, 100), (@s+7, 3, 1, 200, 50), (@s+7, 5, 1, 350, 50);
 
+-- More catalog for every shop: extra services, prices, finishing options, paper stock.
+-- Rows name their shop and service, so this block does not depend on IDs.
+-- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R
+-- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200
+INSERT INTO services (shop_id, category_id, service_name, description)
+WITH v (shop, category_id, service_name, description) AS (VALUES
+  ('Kopya Hub',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
+  ('Kopya Hub',              2, 'ID photo',             '2x2 and 1x1 ID photos, printed on one 4R sheet.'),
+  ('PrintPoint',             1, 'Poster printing',      'A3 posters on bond or cardstock, black and white or color.'),
+  ('PrintPoint',             2, 'Photo printing',       '4R, 5R and A4 prints on glossy paper.'),
+  ('PrintHaus',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
+  ('Inkwell Copy Center',    1, 'Thesis printing',      'Thesis and research papers on 80 gsm bond.'),
+  ('Gordon Heights Xerox',   2, 'Photo printing',       '4R glossy prints.'),
+  ('Barretto Print & Bind',  1, 'Cover printing',       'Thesis and report covers on cardstock.'),
+  ('Sta. Rita PhotoPrint',   2, 'ID photo',             '2x2 and 1x1 ID photos, printed on one 4R sheet.'),
+  ('Kalaklan Copy & Print',  1, 'Certificate printing', 'Certificates and awards on A4 cardstock.'),
+  ('New Cabalan Print Shop', 2, 'Photo printing',       '4R glossy prints.'))
+SELECT sh.shop_id, v.category_id, v.service_name, v.description FROM v JOIN shops sh ON sh.shop_name = v.shop;
+
+INSERT INTO service_prices (service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page)
+WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, price) AS (VALUES
+  ('Kopya Hub', 'Document printing', 2, 1, 'bw',    'single',  5.00),
+  ('Kopya Hub', 'Document printing', 2, 1, 'color', 'single', 18.00),
+  ('Kopya Hub', 'Document printing', 4, 1, 'bw',    'single',  2.50),
+  ('Kopya Hub', 'Document printing', 1, 2, 'bw',    'single',  2.50),
+  ('Kopya Hub', 'Document printing', 5, 1, 'color', 'single', 10.00),
+  ('Kopya Hub', 'Document printing', 3, 1, 'color', 'single',  8.00),
+  ('Kopya Hub', 'Photo printing',    7, 3, 'color', 'single', 22.00),
+  ('Kopya Hub', 'Photo printing',    6, 4, 'color', 'single', 17.00),
+  ('Kopya Hub', 'Photocopying',      4, 1, 'bw',    'single',  1.75),
+  ('Kopya Hub', 'Photocopying',      2, 1, 'bw',    'single',  4.00),
+  ('Kopya Hub', 'Poster printing',   2, 2, 'color', 'single', 20.00),
+  ('Kopya Hub', 'Poster printing',   2, 5, 'color', 'single', 45.00),
+  ('Kopya Hub', 'ID photo',          6, 3, 'color', 'single', 30.00),
+  ('PrintPoint', 'Poster printing',  2, 1, 'bw',    'single',  6.00),
+  ('PrintPoint', 'Poster printing',  2, 2, 'color', 'single', 18.00),
+  ('PrintPoint', 'Poster printing',  2, 5, 'color', 'single', 40.00),
+  ('PrintPoint', 'Photo printing',   6, 3, 'color', 'single', 14.00),
+  ('PrintPoint', 'Photo printing',   7, 3, 'color', 'single', 20.00),
+  ('PrintPoint', 'Photo printing',   1, 3, 'color', 'single', 32.00),
+  ('PrintHaus', 'Document printing', 4, 1, 'bw',    'single',  3.00),
+  ('PrintHaus', 'Document printing', 1, 2, 'bw',    'single',  3.00),
+  ('PrintHaus', 'Photo printing',    6, 4, 'color', 'single', 17.00),
+  ('PrintHaus', 'Photo printing',    1, 3, 'color', 'single', 38.00),
+  ('PrintHaus', 'Poster printing',   2, 2, 'color', 'single', 22.00),
+  ('PrintHaus', 'Poster printing',   2, 5, 'color', 'single', 45.00),
+  ('Inkwell Copy Center', 'Document printing', 3, 1, 'bw', 'single', 1.50),
+  ('Inkwell Copy Center', 'Document printing', 4, 1, 'bw', 'single', 2.00),
+  ('Inkwell Copy Center', 'Document printing', 5, 1, 'bw', 'double', 1.75),
+  ('Inkwell Copy Center', 'Photocopying',      1, 1, 'bw', 'double', 0.85),
+  ('Inkwell Copy Center', 'Photocopying',      4, 1, 'bw', 'single', 1.50),
+  ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'bw',    'single', 2.50),
+  ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'bw',    'double', 2.25),
+  ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'color', 'single', 9.00),
+  ('Gordon Heights Xerox', 'Document printing', 1, 1, 'bw',    'double',  1.75),
+  ('Gordon Heights Xerox', 'Document printing', 5, 1, 'color', 'single', 10.00),
+  ('Gordon Heights Xerox', 'Photocopying',      4, 1, 'bw',    'single',  1.75),
+  ('Gordon Heights Xerox', 'Photo printing',    6, 3, 'color', 'single', 15.00),
+  ('Barretto Print & Bind', 'Document printing', 5, 2, 'color', 'single', 12.00),
+  ('Barretto Print & Bind', 'Document printing', 3, 2, 'bw',    'single',  3.00),
+  ('Barretto Print & Bind', 'Photocopying',      1, 1, 'bw',    'double',  1.25),
+  ('Barretto Print & Bind', 'Photocopying',      4, 1, 'bw',    'single',  2.00),
+  ('Barretto Print & Bind', 'Cover printing',    1, 5, 'bw',    'single', 10.00),
+  ('Barretto Print & Bind', 'Cover printing',    1, 5, 'color', 'single', 25.00),
+  ('Sta. Rita PhotoPrint', 'Photo printing',    7, 4, 'color', 'single', 22.00),
+  ('Sta. Rita PhotoPrint', 'Document printing', 5, 1, 'color', 'single', 10.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',          6, 3, 'color', 'single', 35.00),
+  ('Kalaklan Copy & Print', 'Document printing',    3, 1, 'bw',    'single',  2.00),
+  ('Kalaklan Copy & Print', 'Document printing',    4, 1, 'bw',    'single',  2.50),
+  ('Kalaklan Copy & Print', 'Photo printing',       7, 3, 'color', 'single', 22.00),
+  ('Kalaklan Copy & Print', 'Photo printing',       6, 4, 'color', 'single', 17.00),
+  ('Kalaklan Copy & Print', 'Photocopying',         1, 1, 'bw',    'double',  1.00),
+  ('Kalaklan Copy & Print', 'Certificate printing', 1, 5, 'color', 'single', 20.00),
+  ('New Cabalan Print Shop', 'Document printing', 1, 1, 'bw',    'double', 1.75),
+  ('New Cabalan Print Shop', 'Document printing', 1, 1, 'color', 'single', 8.00),
+  ('New Cabalan Print Shop', 'Document printing', 4, 1, 'bw',    'single', 2.50),
+  ('New Cabalan Print Shop', 'Photocopying',      4, 1, 'bw',    'single', 1.75),
+  ('New Cabalan Print Shop', 'Photo printing',    6, 3, 'color', 'single', 14.00))
+SELECT s.service_id, v.paper_size_id, v.paper_type_id, v.color_mode, v.sides, v.price
+  FROM v JOIN shops sh ON sh.shop_name = v.shop JOIN services s ON s.shop_id = sh.shop_id AND s.service_name = v.service_name;
+
+INSERT INTO finishing_options (shop_id, option_name, kind, price_unit, unit_price, extra_minutes)
+WITH v (shop, option_name, kind, price_unit, unit_price, extra_minutes) AS (VALUES
+  ('Kopya Hub',              'Hole punch',          'other',      'per_copy',   1.00,  0),
+  ('Kopya Hub',              'Soft binding',        'binding',    'per_copy',  60.00, 30),
+  ('Kopya Hub',              'Clear book cover',    'other',      'per_copy',  10.00,  5),
+  ('Kopya Hub',              'Folding',             'other',      'per_sheet',  1.00,  5),
+  ('PrintPoint',             'Lamination',          'lamination', 'per_sheet', 20.00,  5),
+  ('PrintPoint',             'Foam board mounting', 'other',      'per_sheet', 80.00, 30),
+  ('PrintPoint',             'Trimming',            'other',      'per_sheet',  2.00,  5),
+  ('PrintHaus',              'Ring binding',        'binding',    'per_copy',  35.00, 15),
+  ('PrintHaus',              'Clear book cover',    'other',      'per_copy',  10.00,  5),
+  ('PrintHaus',              'Folding',             'other',      'per_sheet',  1.00,  5),
+  ('Inkwell Copy Center',    'Hole punch',          'other',      'per_copy',   1.00,  0),
+  ('Inkwell Copy Center',    'Soft binding',        'binding',    'per_copy',  55.00, 30),
+  ('Inkwell Copy Center',    'Lamination',          'lamination', 'per_sheet', 15.00,  5),
+  ('Gordon Heights Xerox',   'Ring binding',        'binding',    'per_copy',  30.00, 15),
+  ('Gordon Heights Xerox',   'Lamination',          'lamination', 'per_sheet', 15.00,  5),
+  ('Gordon Heights Xerox',   'Hole punch',          'other',      'per_copy',   1.00,  0),
+  ('Barretto Print & Bind',  'Lamination',          'lamination', 'per_sheet', 15.00,  5),
+  ('Barretto Print & Bind',  'Clear book cover',    'other',      'per_copy',  10.00,  5),
+  ('Barretto Print & Bind',  'Gold foil title',     'other',      'per_copy',  80.00, 60),
+  ('Sta. Rita PhotoPrint',   'Cutting',             'other',      'per_sheet',  2.00,  5),
+  ('Sta. Rita PhotoPrint',   'Photo sleeve',        'other',      'per_copy',   5.00,  0),
+  ('Sta. Rita PhotoPrint',   'Ref magnet backing',  'other',      'per_sheet', 25.00, 10),
+  ('Kalaklan Copy & Print',  'Hole punch',          'other',      'per_copy',   1.00,  0),
+  ('Kalaklan Copy & Print',  'Soft binding',        'binding',    'per_copy',  55.00, 30),
+  ('Kalaklan Copy & Print',  'Folding',             'other',      'per_sheet',  1.00,  5),
+  ('New Cabalan Print Shop', 'Ring binding',        'binding',    'per_copy',  30.00, 15),
+  ('New Cabalan Print Shop', 'Hole punch',          'other',      'per_copy',   1.00,  0),
+  ('New Cabalan Print Shop', 'Clear book cover',    'other',      'per_copy',  10.00,  5))
+SELECT sh.shop_id, v.option_name, v.kind, v.price_unit, v.unit_price, v.extra_minutes FROM v JOIN shops sh ON sh.shop_name = v.shop;
+
+-- Paper stock for every priced paper a shop does not stock yet. Amounts vary by shop
+-- and paper; a few start at or below the warning level.
+INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_hand, low_stock_threshold)
+SELECT x.shop_id, x.paper_size_id, x.paper_type_id,
+       IF(x.paper_type_id IN (1, 2), 40, 10) + (x.shop_id * 37 + x.paper_size_id * 53 + x.paper_type_id * 11) % IF(x.paper_type_id IN (1, 2), 600, 160),
+       IF(x.paper_type_id IN (1, 2), 100, 40)
+  FROM (SELECT DISTINCT s.shop_id, p.paper_size_id, p.paper_type_id
+          FROM service_prices p JOIN services s USING (service_id)) x
+ WHERE NOT EXISTS (SELECT 1 FROM shop_paper_stock st
+                    WHERE st.shop_id = x.shop_id AND st.paper_size_id = x.paper_size_id AND st.paper_type_id = x.paper_type_id);
+
 COMMIT;
 
 SELECT 'seed done' AS result,

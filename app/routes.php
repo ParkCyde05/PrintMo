@@ -32,6 +32,8 @@ $admin    = [new RequireLogin(), new RequireRole('admin')];
 
 // Public
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/terms', [HomeController::class, 'terms']);
+$router->get('/privacy', [HomeController::class, 'privacy']);
 $router->get('/login', [AuthController::class, 'showLogin']);$router->post('/login', [AuthController::class, 'login']);
 $router->get('/admin/login', [AuthController::class, 'showAdminLogin']);
 $router->post('/logout', [AuthController::class, 'logout']);

@@ -227,7 +227,7 @@ Every URL starts with `/printmo`. `{id}` must be a whole number. Every POST chec
 
 | Area | Routes |
 |---|---|
-| Public | `GET /` · `GET,POST /login` · `GET /admin/login` · `GET /forgot-password` · `POST /logout` · `GET,POST /register` (customer) · `GET,POST /shop-register` (merchant + shop) · `GET,POST /reset-password?token=` |
+| Public | `GET /` · `GET /terms` · `GET /privacy` · `GET,POST /login` · `GET /admin/login` · `GET /forgot-password` · `POST /logout` · `GET,POST /register` (customer) · `GET,POST /shop-register` (merchant + shop) · `GET,POST /reset-password?token=` |
 | Customer: browse | `GET /shops` · `GET /shops/{id}` · `GET /services/{id}` (configure an item) · `POST /favorites/{serviceId}` (toggle) · `GET /favorites` |
 | Customer: files | `GET /documents` · `POST /documents` (1–5 files) · `POST /documents/{id}/delete` · `GET /files/documents/{id}` (preview or download) |
 | Customer: cart and checkout | `GET /cart` · `POST /cart/items` · `POST /cart/items/{id}` (edit) · `POST /cart/items/{id}/file` (replace) · `POST /cart/items/{id}/delete` · `GET /checkout` · `POST /checkout` |

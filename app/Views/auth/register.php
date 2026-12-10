@@ -61,7 +61,8 @@
               <?= feedback('password_confirm') ?>
             </div>
           </div>
-          <button class="btn btn-primary mt-4 px-4" type="submit">Create account</button>
+          <p class="small text-muted-ep mt-4 mb-0">By creating an account you agree to our <a href="<?= e(url('/terms')) ?>">Terms and Conditions</a> and <a href="<?= e(url('/privacy')) ?>">Privacy Policy</a>.</p>
+          <button class="btn btn-primary mt-3 px-4" type="submit">Create account</button>
         </form>
       </div>
     </div>

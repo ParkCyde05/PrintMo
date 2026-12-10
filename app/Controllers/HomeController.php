@@ -25,4 +25,14 @@ final class HomeController extends Controller
             'categories' => (new Catalog())->categories(),
         ]);
     }
+
+    public function terms(): void
+    {
+        $this->render('pages/terms', ['title' => 'Terms and Conditions']);
+    }
+
+    public function privacy(): void
+    {
+        $this->render('pages/privacy', ['title' => 'Privacy Policy']);
+    }
 }

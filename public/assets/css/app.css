@@ -97,6 +97,10 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 .ep-main { flex: 1 0 auto; width: 100%; max-width: 1320px; padding: 24px 28px 32px; }
 .ep-main-guest { max-width: 1180px; margin: 0 auto; }
 .ep-footer { padding: 16px 28px 24px; color: var(--ep-muted); font-size: 12px; text-align: center; }
+.ep-footer a { color: inherit; text-underline-offset: 2px; }
+.ep-legal h2 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 .5rem; }
+.ep-legal h3 { font-size: .9375rem; font-weight: 600; margin: 1rem 0 .5rem; }
+.ep-legal li + li { margin-top: .25rem; }
 @media (min-width: 992px) {
   .ep-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 1030; width: 240px; }
   .ep-shell { margin-left: 240px; }

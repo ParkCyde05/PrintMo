@@ -108,7 +108,7 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
     <?= App\Core\View::capture('partials/flash') ?>
     <?= $content ?>
   </main>
-  <footer class="ep-footer">PrintMo · Order online, pick up at the shop · Prices in ₱ · Philippine time</footer>
+  <footer class="ep-footer">PrintMo · Order online, pick up at the shop · Prices in ₱ · Philippine time · <a href="<?= e(url('/terms')) ?>">Terms</a> · <a href="<?= e(url('/privacy')) ?>">Privacy</a></footer>
   <?php if ($role === 'customer'): ?>
     <nav class="ep-bottom-nav" aria-label="Quick links">
       <a class="<?= trim($active('/shops')) ?>" href="<?= e(url('/shops')) ?>"><span class="ep-ico i-store" aria-hidden="true"></span>Shops</a>
@@ -177,7 +177,7 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
       <?= App\Core\View::capture('partials/flash') ?>
       <?= $content ?>
     </main>
-    <footer class="ep-footer">PrintMo · Order online, pick up at the shop · Prices in ₱ · Philippine time</footer>
+    <footer class="ep-footer">PrintMo · Order online, pick up at the shop · Prices in ₱ · Philippine time · <a href="<?= e(url('/terms')) ?>">Terms</a> · <a href="<?= e(url('/privacy')) ?>">Privacy</a></footer>
   </div>
 <?php endif; ?>
 <p class="visually-hidden" role="status" id="ep-loading"></p>

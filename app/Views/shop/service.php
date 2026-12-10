@@ -4,7 +4,7 @@
 /** @var array $sizes */
 /** @var array $types */
 ?>
-<a href="<?= e(url('/shop/services')) ?>">&larr; All services</a>
+<a class="ep-back" href="<?= e(url('/shop/services')) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to all services</a>
 <h1 class="h4 fw-bold mt-2 mb-4"><?= e($service['service_name']) ?> <span class="chip ms-1"><?= e($service['category_name']) ?></span></h1>
 <div class="row g-4">
   <div class="col-lg-4">

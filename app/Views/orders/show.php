@@ -6,7 +6,7 @@
 /** @var bool $canCancel */
 /** @var int|null $myStars the customer's current rating of this shop (completed orders only) */
 ?>
-<a href="<?= e(url('/orders')) ?>">&larr; My orders</a>
+<a class="ep-back" href="<?= e(url('/orders')) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to my orders</a>
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
   <div>
     <h1 class="h4 fw-bold mb-1">Order <?= e($order['order_number']) ?></h1>

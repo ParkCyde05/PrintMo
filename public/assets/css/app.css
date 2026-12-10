@@ -64,6 +64,7 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 .i-package { --ico: url(../icons/package.svg); }
 .i-settings { --ico: url(../icons/settings.svg); }
 .i-moon { --ico: url(../icons/moon.svg); }
+.i-arrow-left { --ico: url(../icons/arrow-left.svg); }
 
 /* App shell: sidebar */
 .ep-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ep-ink); text-decoration: none; }
@@ -516,3 +517,24 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 [data-bs-theme="dark"] .ep-portal-sub { color: var(--ep-muted); }
 [data-bs-theme="dark"] .ep-signin-link { color: #fb923c; }
 [data-bs-theme="dark"] .ep-signin-link:hover { color: #fdba74; }
+
+/* Back link at the top of a page (Figma back-link option 3 "Premium"): grey pill; on hover the role's accent tint,
+   a soft shadow and the arrow nudging left. --back-hover-* follow each role's accent and dark mode. */
+.ep-back {
+  --back-hover-bg: var(--ep-indigo-tint);
+  --back-hover-color: var(--ep-indigo-ink);
+  display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-bottom: 8px; padding: 0 18px 0 14px;
+  border-radius: 999px; background: color-mix(in oklab, var(--ep-ink) 6%, transparent); color: var(--ep-muted);
+  font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.ep-back .ep-ico { transition: transform 0.15s; }
+.ep-back:hover, .ep-back:focus-visible { background: var(--back-hover-bg); color: var(--back-hover-color); box-shadow: 0 4px 14px rgba(40, 24, 100, 0.12); }
+.ep-back:hover .ep-ico { transform: translateX(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .ep-back, .ep-back .ep-ico { transition: none; }
+  .ep-back:hover .ep-ico { transform: none; }
+}
+.role-admin .ep-back { --back-hover-bg: var(--adm-tint); --back-hover-color: var(--adm-purple); }
+:is(.role-merchant, .role-shop_staff) .ep-back { --back-hover-bg: #e3f2f0; --back-hover-color: #0f766e; }
+[data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .ep-back { --back-hover-bg: #1c4a45; --back-hover-color: #99e6db; }
+[data-bs-theme="dark"] .ep-back:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }

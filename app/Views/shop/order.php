@@ -15,7 +15,7 @@ $buttons = ['confirmed' => 'Confirm order', 'printing' => 'Start printing', 'rea
 $unverified = array_filter($items, fn (array $i): bool => (int) $i['pages_verified'] !== 1);
 $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) $p['on_hand']);
 ?>
-<a href="<?= e(url('/shop/orders')) ?>">&larr; Order queue</a>
+<a class="ep-back" href="<?= e(url('/shop/orders')) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to order queue</a>
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
   <div>
     <h1 class="h4 fw-bold mb-1">Order <?= e($order['order_number']) ?></h1>

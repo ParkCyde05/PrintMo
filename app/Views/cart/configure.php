@@ -11,7 +11,7 @@ use App\Services\DocumentService;
 $mode = $service['input_mode'];
 $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old') ?? [])['finishing'] ?? []));
 ?>
-<a href="<?= e(url('/shops/' . $service['shop_id'])) ?>">&larr; <?= e($service['shop_name']) ?></a>
+<a class="ep-back" href="<?= e(url('/shops/' . $service['shop_id'])) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to <?= e($service['shop_name']) ?></a>
 <div class="mt-3"><?= App\Core\View::capture('partials/order_steps', ['step' => 2]) ?></div>
 <h1 class="h4 fw-bold mt-2 mb-1"><?= e($service['service_name']) ?></h1>
 <p class="small text-muted-ep mb-4"><?= e($service['category_name']) ?> · <?= e($service['shop_name']) ?> · Pickup only, pay at the shop</p>

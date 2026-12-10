@@ -7,9 +7,24 @@ document.addEventListener('DOMContentLoaded', () => {
   themeButtons.forEach((button) => {
     button.hidden = false;
     button.addEventListener('click', () => {
-      root.dataset.bsTheme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('ep-theme', root.dataset.bsTheme); } catch (e) { /* private mode: the switch still works for this page */ }
-      syncTheme();
+      const flip = () => {
+        root.dataset.bsTheme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('ep-theme', root.dataset.bsTheme); } catch (e) { /* private mode: the switch still works for this page */ }
+        syncTheme();
+      };
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { flip(); return; }
+      // The new theme opens as a circle from the button.
+      const box = button.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add('ep-theming');
+      const switching = document.startViewTransition(flip);
+      switching.ready.then(() => root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 500, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+      )).catch(() => {});
+      switching.finished.finally(() => root.classList.remove('ep-theming'));
     });
   });
   syncTheme();
@@ -36,6 +51,65 @@ document.addEventListener('DOMContentLoaded', () => {
     show(false);
     box.append(eye);
   });
+
+  // Magnetic cursor on the sign-in page: a ring follows the pointer and snaps around the hovered button, and the button
+  // leans toward the pointer. Mouse only; skipped for reduced motion. The real cursor stays visible.
+  const magnets = document.querySelectorAll('.ep-signin .btn');
+  if (magnets.length && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    const ring = document.createElement('div');
+    ring.className = 'ep-cursor';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring);
+    let x = 0; let y = 0; let rx = 0; let ry = 0; let rw = 28; let rh = 28;
+    let hovered = null;
+    let running = false;
+    const centre = (b) => {
+      const r = b.getBoundingClientRect();
+      // Minus the button's current lean (mid-transition too), so the ring and the lean aim at its resting centre.
+      const [mx = 0, my = 0] = (getComputedStyle(b).translate.match(/-?[\d.]+/g) || []).map(Number);
+      return { cx: r.left + r.width / 2 - mx, cy: r.top + r.height / 2 - my, w: r.width, h: r.height };
+    };
+    const tick = () => {
+      let tx = x; let ty = y; let tw = 28; let th = 28;
+      if (hovered) {
+        const c = centre(hovered);
+        tx = c.cx + (x - c.cx) * 0.15;
+        ty = c.cy + (y - c.cy) * 0.15;
+        tw = c.w + 10;
+        th = c.h + 10;
+      }
+      rx += (tx - rx) * 0.22; ry += (ty - ry) * 0.22; rw += (tw - rw) * 0.22; rh += (th - rh) * 0.22;
+      ring.style.width = `${rw}px`;
+      ring.style.height = `${rh}px`;
+      ring.style.transform = `translate(${rx - rw / 2}px, ${ry - rh / 2}px)`;
+      // Stop once the ring has caught up; the next pointer move starts it again.
+      running = Math.abs(tx - rx) + Math.abs(ty - ry) + Math.abs(tw - rw) + Math.abs(th - rh) > 0.5;
+      if (running) requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+    document.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      if (!ring.classList.contains('on')) { rx = event.clientX; ry = event.clientY; }
+      x = event.clientX; y = event.clientY;
+      ring.classList.add('on');
+      kick();
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => ring.classList.remove('on'));
+    magnets.forEach((button) => {
+      button.addEventListener('pointerenter', () => { hovered = button; ring.classList.add('snap'); kick(); });
+      button.addEventListener('pointerleave', () => {
+        hovered = null;
+        ring.classList.remove('snap');
+        button.style.translate = '';
+        kick();
+      });
+      button.addEventListener('pointermove', (event) => {
+        const c = centre(button);
+        const lean = [(event.clientX - c.cx) * 0.2, (event.clientY - c.cy) * 0.3];
+        button.style.translate = `${lean[0]}px ${lean[1]}px`;
+      });
+    });
+  }
 
   // Ask before destructive actions: <form data-confirm="Cancel this order?">
   document.querySelectorAll('form[data-confirm]').forEach((form) => {

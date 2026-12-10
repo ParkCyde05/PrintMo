@@ -23,7 +23,7 @@ final class AuthController extends Controller
         if (Auth::check()) {
             $this->redirect('/');
         }
-        $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin']);
+        $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin ep-glass']);
     }
 
     /** Portal sign-in pages (Figma "Admin Log-in" layout): name, lead line, and the sign-up link under the form. */

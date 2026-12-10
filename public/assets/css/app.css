@@ -79,6 +79,16 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 /* The wrapper breaks Bootstrap's ".is-invalid ~ .invalid-feedback", so show the error text here */
 .ep-pw:has(.is-invalid) ~ .invalid-feedback { display: block; }
 
+/* Errors: a field with an error glows red and shakes once; a failed sign-in shakes the card. No shake for reduced motion. */
+:is(.form-control, .form-select).is-invalid { animation: ep-error-glow 1.2s ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.form-control, .form-select).is-invalid { animation: ep-shake 0.4s ease-in-out, ep-error-glow 1.2s ease-out; }
+  .ep-pw .is-invalid { animation: ep-error-glow 1.2s ease-out; } /* its box shakes instead, so the eye moves with it */
+  .ep-pw:has(.is-invalid), body.ep-portal:has(.alert-danger) .card { animation: ep-shake 0.4s ease-in-out; }
+}
+@keyframes ep-shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@keyframes ep-error-glow { from { box-shadow: 0 0 0 0.3rem rgba(var(--bs-danger-rgb), 0.35); } }
+
 /* App shell: sidebar */
 .ep-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ep-ink); text-decoration: none; }
 .ep-logo { width: 30px; height: 30px; }
@@ -399,6 +409,30 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .btn-role { --bs-btn-color: #000; --bs-btn-bg: #00a3e0; --bs-btn-border-color: #00a3e0; --bs-btn-hover-color: #000; --bs-btn-hover-bg: #0094cc; --bs-btn-hover-border-color: #0094cc; --bs-btn-active-color: #000; --bs-btn-active-bg: #0088bb; --bs-btn-active-border-color: #0088bb; --bs-btn-focus-shadow-rgb: 0, 163, 224; --bs-btn-padding-x: 0.5rem; font-size: 14px; font-weight: 600; }
 .ep-signin-link { color: #b4380a; font-weight: 600; text-decoration: none; }
 .ep-signin-link:hover { color: #8f2c07; text-decoration: underline; }
+/* Glass card on /login (body class ep-glass): cyan, indigo and orange glows sit behind the card's edges so the blur shows */
+body.ep-glass.ep-signin {
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  background:
+    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(0, 163, 224, 0.55), transparent 70%),
+    radial-gradient(16rem 16rem at calc(50% + 15rem) 26rem, rgba(36, 83, 214, 0.45), transparent 70%),
+    radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.35), transparent 70%),
+    #eef1f5;
+}
+[data-bs-theme="dark"] body.ep-glass.ep-signin {
+  --glass-bg: rgba(26, 29, 36, 0.5);
+  background:
+    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(0, 163, 224, 0.35), transparent 70%),
+    radial-gradient(16rem 16rem at calc(50% + 15rem) 26rem, rgba(36, 83, 214, 0.35), transparent 70%),
+    radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.22), transparent 70%),
+    #0e1014;
+}
+/* Magnetic cursor on /login (app.js, mouse only, not for reduced motion): a ring follows the pointer and snaps around buttons, which lean toward it */
+.ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(0, 163, 224, 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }
+.ep-cursor.on { opacity: 1; }
+.ep-cursor.snap { border-radius: 12px; border-color: rgba(0, 163, 224, 0.9); background-color: rgba(0, 163, 224, 0.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .ep-signin .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s, translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
 
 /* Ordering progress (partials/order_steps): shop -> print setup -> cart -> checkout. A line joins each dot to the one before it. */
 .ep-steps { display: flex; margin: 0 0 20px; padding: 0; list-style: none; }
@@ -623,3 +657,55 @@ body.ep-glass .ep-main .card {
 :is(.ep-stack, .ep-legend) .s-1 { background: var(--stage-1); }
 :is(.ep-stack, .ep-legend) .s-2 { background: var(--stage-2); }
 :is(.ep-stack, .ep-legend) .s-3 { background: var(--stage-3); }
+
+/* ---- Polish: depth and motion. Everything that moves is skipped for prefers-reduced-motion. ---- */
+::selection { background: color-mix(in srgb, var(--ep-indigo) 24%, transparent); }
+
+/* Frosted top bar that lifts off the page once you scroll */
+@supports (backdrop-filter: blur(1px)) {
+  .ep-topbar { background: color-mix(in srgb, #fff 82%, transparent); backdrop-filter: blur(14px) saturate(180%); }
+  [data-bs-theme="dark"] .ep-topbar { background: color-mix(in srgb, var(--bs-body-bg) 80%, transparent); }
+  @media (prefers-reduced-transparency: reduce) {
+    .ep-topbar { background: #fff; backdrop-filter: none; }
+    [data-bs-theme="dark"] .ep-topbar { background: var(--bs-body-bg); }
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .ep-topbar { animation: ep-raise linear both; animation-timeline: scroll(); animation-range: 0 80px; }
+}
+@keyframes ep-raise { to { border-bottom-color: transparent; box-shadow: 0 10px 28px -18px rgba(16, 24, 40, 0.45); } }
+
+/* Table rows light up under the pointer */
+.ep-main .table > tbody > tr:hover > * { --bs-table-bg-state: var(--bs-table-hover-bg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages cross-fade instead of flashing (Chrome, Edge, Safari; other browsers just navigate) */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 0.22s; }
+
+  /* Content rises in block by block; cards in a grid follow one another */
+  .ep-main > * { animation: ep-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .ep-main > :nth-child(2) { animation-delay: 0.05s; }
+  .ep-main > :nth-child(3) { animation-delay: 0.1s; }
+  .ep-main > :nth-child(n+4) { animation-delay: 0.15s; }
+  .ep-main .row > * > .card { animation: ep-fade 0.5s ease-out backwards; }
+  .ep-main .row > :nth-child(2) > .card { animation-delay: 0.06s; }
+  .ep-main .row > :nth-child(3) > .card { animation-delay: 0.12s; }
+  .ep-main .row > :nth-child(4) > .card { animation-delay: 0.18s; }
+  .ep-main .row > :nth-child(n+5) > .card { animation-delay: 0.24s; }
+
+  /* Clickable cards lift; buttons press in */
+  a.card { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s; }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(16, 24, 40, 0.3); }
+  a.card:active { transform: translateY(-1px); transition-duration: 0.06s; }
+  [data-bs-theme="dark"] a.card:hover { box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.7); }
+  .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s; }
+  .btn:active { transform: translateY(1px); }
+  .ep-main .table > tbody > tr > * { transition: box-shadow 0.15s; }
+  :is(.ep-side-link, .ep-theme-btn, .ep-bottom-nav a) { transition: background-color 0.15s, color 0.15s; }
+
+  /* Theme switch: the new theme opens as a circle from the button (app.js adds .ep-theming) */
+  .ep-theming::view-transition-old(root), .ep-theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}
+@keyframes ep-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ep-fade { from { opacity: 0; } }

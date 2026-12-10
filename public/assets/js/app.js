@@ -52,9 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
     box.append(eye);
   });
 
-  // Magnetic cursor on the sign-in page: a ring follows the pointer and snaps around the hovered button, and the button
+  // Magnetic cursor on the sign-in screens (/login, the portals): a ring follows the pointer and snaps around the hovered button, and the button
   // leans toward the pointer. Mouse only; skipped for reduced motion. The real cursor stays visible.
-  const magnets = document.querySelectorAll('.ep-signin .btn');
+  const magnets = document.querySelectorAll('body.ep-portal .btn');
   if (magnets.length && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     const ring = document.createElement('div');
     ring.className = 'ep-cursor';
@@ -105,7 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       button.addEventListener('pointermove', (event) => {
         const c = centre(button);
-        const lean = [(event.clientX - c.cx) * 0.2, (event.clientY - c.cy) * 0.3];
+        const cap = (v, max) => Math.max(-max, Math.min(max, v)); // wide buttons would lean too far otherwise
+        const lean = [cap((event.clientX - c.cx) * 0.2, 10), cap((event.clientY - c.cy) * 0.3, 6)];
         button.style.translate = `${lean[0]}px ${lean[1]}px`;
       });
     });

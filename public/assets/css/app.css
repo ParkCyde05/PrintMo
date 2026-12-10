@@ -427,12 +427,13 @@ body.ep-glass.ep-portal {
     radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.22), transparent 70%),
     #0e1014;
 }
-/* Magnetic cursor on /login (app.js, mouse only, not for reduced motion): a ring follows the pointer and snaps around buttons, which lean toward it */
-.ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(0, 163, 224, 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }
+/* Magnetic cursor on the sign-in screens (app.js, mouse only, not for reduced motion): a ring in the page accent follows the pointer
+   and snaps around buttons, which lean toward it */
+.ep-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 28px; height: 28px; border: 1.5px solid rgba(var(--portal-rgb), 0.7); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.2s, border-radius 0.25s, background-color 0.25s, border-color 0.25s; }
 .ep-cursor.on { opacity: 1; }
-.ep-cursor.snap { border-radius: 12px; border-color: rgba(0, 163, 224, 0.9); background-color: rgba(0, 163, 224, 0.12); }
+.ep-cursor.snap { border-radius: 12px; border-color: rgba(var(--portal-rgb), 0.9); background-color: rgba(var(--portal-rgb), 0.12); }
 @media (prefers-reduced-motion: no-preference) {
-  .ep-signin .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s, translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  body.ep-portal .btn { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s, translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
 }
 
 /* Ordering progress (partials/order_steps): shop -> print setup -> cart -> checkout. A line joins each dot to the one before it. */

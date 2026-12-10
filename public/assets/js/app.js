@@ -14,6 +14,29 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   syncTheme();
 
+  // Eye button on every password box: press to show the password, press again to hide it.
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    const box = document.createElement('div');
+    box.className = 'ep-pw';
+    input.before(box);
+    box.append(input);
+    const eye = document.createElement('button');
+    eye.type = 'button';
+    eye.className = 'ep-pw-btn';
+    eye.setAttribute('aria-label', 'Show password');
+    eye.innerHTML = '<span class="ep-ico" aria-hidden="true"></span>';
+    const show = (on) => {
+      input.type = on ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', String(on));
+      eye.firstChild.className = `ep-ico ${on ? 'i-eye-off' : 'i-eye'}`;
+    };
+    eye.addEventListener('click', () => show(input.type === 'password'));
+    // Hide again on submit, so the browser never stores the password as plain text.
+    input.form?.addEventListener('submit', () => show(false));
+    show(false);
+    box.append(eye);
+  });
+
   // Ask before destructive actions: <form data-confirm="Cancel this order?">
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {

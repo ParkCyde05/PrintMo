@@ -65,6 +65,19 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 .i-settings { --ico: url(../icons/settings.svg); }
 .i-moon { --ico: url(../icons/moon.svg); }
 .i-arrow-left { --ico: url(../icons/arrow-left.svg); }
+.i-eye { --ico: url(../icons/eye.svg); }
+.i-eye-off { --ico: url(../icons/eye-off.svg); }
+
+/* Show-password eye on every password box (added by app.js) */
+.ep-pw { position: relative; }
+.ep-pw .form-control { padding-right: 2.75rem; }
+.ep-pw .form-control.is-invalid { padding-right: 4.5rem; background-position: right 2.75rem center; }
+.ep-pw input::-ms-reveal { display: none; } /* Edge's own eye: one eye is enough */
+.ep-pw-btn { position: absolute; top: 50%; right: 4px; translate: 0 -50%; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ep-muted); }
+.ep-pw-btn:hover { color: var(--ep-ink); }
+.ep-pw-btn .ep-ico { width: 18px; height: 18px; margin: 0; }
+/* The wrapper breaks Bootstrap's ".is-invalid ~ .invalid-feedback", so show the error text here */
+.ep-pw:has(.is-invalid) ~ .invalid-feedback { display: block; }
 
 /* App shell: sidebar */
 .ep-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ep-ink); text-decoration: none; }

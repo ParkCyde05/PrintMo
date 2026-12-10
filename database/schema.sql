@@ -219,7 +219,7 @@ CREATE TABLE service_categories (
 
 CREATE TABLE paper_sizes (
   paper_size_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  size_name     VARCHAR(30)  NOT NULL,                        -- A4, A3, Letter, Legal, Long, 4R, 5R
+  size_name     VARCHAR(30)  NOT NULL,                        -- A4, A3, Letter, Legal, Long, 4R, 5R, 1x1, 2x2, Passport, ...
   PRIMARY KEY (paper_size_id),
   UNIQUE KEY uq_paper_sizes_name (size_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

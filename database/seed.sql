@@ -40,7 +40,9 @@ INSERT INTO service_categories (category_id, category_name, input_mode) VALUES
   (3, 'Photocopying',      'no_file');
 
 INSERT INTO paper_sizes (paper_size_id, size_name) VALUES
-  (1, 'A4'), (2, 'A3'), (3, 'Letter'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R');
+  (1, 'A4'), (2, 'A3'), (3, 'Letter'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R'),
+  -- ID photo sizes: one photo per printed page, so stock counts photos
+  (8, '1x1'), (9, '1.5x1.5'), (10, '2x2'), (11, 'Passport (35x45 mm)'), (12, 'Wallet (2.5x3.5 in)');
 
 INSERT INTO paper_types (paper_type_id, type_name) VALUES
   (1, 'Bond 70 gsm'), (2, 'Bond 80 gsm'), (3, 'Photo glossy'), (4, 'Photo matte'), (5, 'Cardstock 200 gsm');
@@ -304,19 +306,19 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
 
 -- More catalog for every shop: extra services, prices, finishing options, paper stock.
 -- Rows name their shop and service, so this block does not depend on IDs.
--- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R
+-- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet
 -- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200
 INSERT INTO services (shop_id, category_id, service_name, description)
 WITH v (shop, category_id, service_name, description) AS (VALUES
   ('Kopya Hub',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
-  ('Kopya Hub',              2, 'ID photo',             '2x2 and 1x1 ID photos, printed on one 4R sheet.'),
+  ('Kopya Hub',              2, 'ID photo',             'ID photos priced per photo: 1x1, 1.5x1.5, 2x2, passport or wallet size. Or a whole 4R sheet of them.'),
   ('PrintPoint',             1, 'Poster printing',      'A3 posters on bond or cardstock, black and white or color.'),
   ('PrintPoint',             2, 'Photo printing',       '4R, 5R and A4 prints on glossy paper.'),
   ('PrintHaus',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
   ('Inkwell Copy Center',    1, 'Thesis printing',      'Thesis and research papers on 80 gsm bond.'),
   ('Gordon Heights Xerox',   2, 'Photo printing',       '4R glossy prints.'),
   ('Barretto Print & Bind',  1, 'Cover printing',       'Thesis and report covers on cardstock.'),
-  ('Sta. Rita PhotoPrint',   2, 'ID photo',             '2x2 and 1x1 ID photos, printed on one 4R sheet.'),
+  ('Sta. Rita PhotoPrint',   2, 'ID photo',             'ID photos priced per photo: 1x1, 1.5x1.5, 2x2, passport or wallet size. Or a whole 4R sheet of them.'),
   ('Kalaklan Copy & Print',  1, 'Certificate printing', 'Certificates and awards on A4 cardstock.'),
   ('New Cabalan Print Shop', 2, 'Photo printing',       '4R glossy prints.'))
 SELECT sh.shop_id, v.category_id, v.service_name, v.description FROM v JOIN shops sh ON sh.shop_name = v.shop;
@@ -336,6 +338,11 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Kopya Hub', 'Poster printing',   2, 2, 'color', 'single', 20.00),
   ('Kopya Hub', 'Poster printing',   2, 5, 'color', 'single', 45.00),
   ('Kopya Hub', 'ID photo',          6, 3, 'color', 'single', 30.00),
+  ('Kopya Hub', 'ID photo',          8, 3, 'color', 'single',  8.00),
+  ('Kopya Hub', 'ID photo',          9, 3, 'color', 'single', 10.00),
+  ('Kopya Hub', 'ID photo',         10, 3, 'color', 'single', 12.00),
+  ('Kopya Hub', 'ID photo',         11, 3, 'color', 'single', 15.00),
+  ('Kopya Hub', 'ID photo',         12, 3, 'color', 'single', 20.00),
   ('PrintPoint', 'Poster printing',  2, 1, 'bw',    'single',  6.00),
   ('PrintPoint', 'Poster printing',  2, 2, 'color', 'single', 18.00),
   ('PrintPoint', 'Poster printing',  2, 5, 'color', 'single', 40.00),
@@ -369,6 +376,11 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Sta. Rita PhotoPrint', 'Photo printing',    7, 4, 'color', 'single', 22.00),
   ('Sta. Rita PhotoPrint', 'Document printing', 5, 1, 'color', 'single', 10.00),
   ('Sta. Rita PhotoPrint', 'ID photo',          6, 3, 'color', 'single', 35.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',          8, 3, 'color', 'single',  7.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',          9, 3, 'color', 'single',  9.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',         10, 3, 'color', 'single', 10.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',         11, 3, 'color', 'single', 14.00),
+  ('Sta. Rita PhotoPrint', 'ID photo',         12, 3, 'color', 'single', 18.00),
   ('Kalaklan Copy & Print', 'Document printing',    3, 1, 'bw',    'single',  2.00),
   ('Kalaklan Copy & Print', 'Document printing',    4, 1, 'bw',    'single',  2.50),
   ('Kalaklan Copy & Print', 'Photo printing',       7, 3, 'color', 'single', 22.00),

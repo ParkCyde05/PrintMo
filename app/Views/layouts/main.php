@@ -57,7 +57,7 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
     try { document.documentElement.dataset.bsTheme = localStorage.getItem('ep-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
   </script>
 </head>
-<body class="role-<?= e($role ?? 'guest') ?><?= $role === 'customer' ? ' has-bottom-nav' : '' ?> <?= e($bodyClass ?? '') ?>">
+<body class="role-<?= e($role ?? 'guest') ?><?= $role === 'customer' ? ' has-bottom-nav' : '' ?><?= $role === 'admin' ? ' ep-glass' : '' ?> <?= e($bodyClass ?? '') ?>">
 <?php if ($user === null || $role === 'customer'): ?>
   <?php /* Guests and customers get a top bar (Figma "Customer" frames); shop and admin roles get the sidebar below. */ ?>
   <header class="ep-topbar">

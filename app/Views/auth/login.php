@@ -12,7 +12,16 @@
           <?= csrf_field() ?>
           <div class="mb-3">
             <label class="form-label" for="email">Email</label>
-            <input class="form-control" type="email" id="email" name="email" value="<?= e(old('email')) ?>" autocomplete="username" required maxlength="255">
+            <?php /* With demo accounts, suggest them instead of the browser's own history of typed emails. */ ?>
+            <input class="form-control" type="email" id="email" name="email" value="<?= e(old('email')) ?>" required maxlength="255"
+              <?= $demo !== [] ? 'list="demo-accounts" autocomplete="off"' : 'autocomplete="username"' ?>>
+            <?php if ($demo !== []): ?>
+              <datalist id="demo-accounts">
+                <?php foreach ($demo as $account): ?>
+                  <option value="<?= e($account['email']) ?>" label="<?= e($account['first_name'] . ' ' . $account['last_name'] . ' · ' . label($account['role'])) ?>"></option>
+                <?php endforeach; ?>
+              </datalist>
+            <?php endif; ?>
           </div>
           <div class="mb-3">
             <label class="form-label" for="password">Password</label>

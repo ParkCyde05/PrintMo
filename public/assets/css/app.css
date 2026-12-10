@@ -409,19 +409,20 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 .btn-role { --bs-btn-color: #000; --bs-btn-bg: #00a3e0; --bs-btn-border-color: #00a3e0; --bs-btn-hover-color: #000; --bs-btn-hover-bg: #0094cc; --bs-btn-hover-border-color: #0094cc; --bs-btn-active-color: #000; --bs-btn-active-bg: #0088bb; --bs-btn-active-border-color: #0088bb; --bs-btn-focus-shadow-rgb: 0, 163, 224; --bs-btn-padding-x: 0.5rem; font-size: 14px; font-weight: 600; }
 .ep-signin-link { color: #b4380a; font-weight: 600; text-decoration: none; }
 .ep-signin-link:hover { color: #8f2c07; text-decoration: underline; }
-/* Glass card on /login (body class ep-glass): cyan, indigo and orange glows sit behind the card's edges so the blur shows */
-body.ep-glass.ep-signin {
+/* Glass card on /login and the portal sign-in pages (body class ep-glass): glows in the page accent (cyan on /login, purple on
+   the portals), indigo and orange sit behind the card's edges so the blur shows */
+body.ep-glass.ep-portal {
   --glass-bg: rgba(255, 255, 255, 0.45);
   background:
-    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(0, 163, 224, 0.55), transparent 70%),
+    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(var(--portal-rgb), 0.55), transparent 70%),
     radial-gradient(16rem 16rem at calc(50% + 15rem) 26rem, rgba(36, 83, 214, 0.45), transparent 70%),
     radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.35), transparent 70%),
     #eef1f5;
 }
-[data-bs-theme="dark"] body.ep-glass.ep-signin {
+[data-bs-theme="dark"] body.ep-glass.ep-portal {
   --glass-bg: rgba(26, 29, 36, 0.5);
   background:
-    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(0, 163, 224, 0.35), transparent 70%),
+    radial-gradient(18rem 18rem at calc(50% - 14rem) 16rem, rgba(var(--portal-rgb), 0.35), transparent 70%),
     radial-gradient(16rem 16rem at calc(50% + 15rem) 26rem, rgba(36, 83, 214, 0.35), transparent 70%),
     radial-gradient(18rem 14rem at calc(50% + 6rem) 48rem, rgba(234, 88, 12, 0.22), transparent 70%),
     #0e1014;

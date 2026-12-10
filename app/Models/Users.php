@@ -90,6 +90,15 @@ final class Users extends Model
         return $this->all($sql . ' ORDER BY created_at DESC LIMIT 200', $params);
     }
 
+    /**
+     * Email suggestions on /login: active demo customers and merchants only (@printmo.test, password in the README).
+     * Real sign-ups are never listed, so the public page doesn't give their emails away.
+     */
+    public function demoSignIns(): array
+    {
+        return $this->all("SELECT email, role, first_name, last_name FROM users WHERE role IN ('customer', 'merchant') AND is_active = 1 AND email LIKE '%@printmo.test' ORDER BY role, first_name");
+    }
+
     /** Active admins (they receive "new shop" and "payout" notifications). */
     public function activeAdminIds(): array
     {

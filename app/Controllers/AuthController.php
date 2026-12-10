@@ -10,6 +10,7 @@ use App\Core\Request;
 use App\Core\Session;
 use App\Core\UserError;
 use App\Core\Validator;
+use App\Models\Users;
 use App\Services\AccountService;
 use App\Services\AuthService;
 
@@ -23,7 +24,7 @@ final class AuthController extends Controller
         if (Auth::check()) {
             $this->redirect('/');
         }
-        $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin ep-glass']);
+        $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin ep-glass', 'demo' => (new Users())->demoSignIns()]);
     }
 
     /** Portal sign-in pages (Figma "Admin Log-in" layout): name, lead line, and the sign-up link under the form. */
@@ -58,7 +59,7 @@ final class AuthController extends Controller
             $this->redirect('/');
         }
         [$name, $lead, $signup] = self::PORTALS[$as];
-        $this->render('auth/portal', ['title' => $name . ' sign in', 'bodyClass' => 'ep-portal', 'as' => $as, 'name' => $name, 'lead' => $lead, 'signup' => $signup]);
+        $this->render('auth/portal', ['title' => $name . ' sign in', 'bodyClass' => 'ep-portal ep-glass', 'as' => $as, 'name' => $name, 'lead' => $lead, 'signup' => $signup]);
     }
 
     public function login(): void

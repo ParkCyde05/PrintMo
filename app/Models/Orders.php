@@ -218,6 +218,9 @@ final class Orders extends Model
     {
         return $this->one(
             "SELECT COALESCE(SUM(created_at >= CURDATE()), 0) AS today,
+                    COALESCE(SUM(created_at >= CURDATE() - INTERVAL 1 DAY AND created_at < CURDATE()), 0) AS yesterday,
+                    COALESCE(SUM(status = 'pending'), 0) AS pending,
+                    COALESCE(SUM(status = 'confirmed'), 0) AS confirmed,
                     COALESCE(SUM(status = 'printing'), 0) AS printing,
                     COALESCE(SUM(payment_status = 'unpaid' AND status IN ('pending','confirmed','printing','ready_for_pickup')), 0) AS unpaid,
                     COALESCE(SUM(status = 'ready_for_pickup'), 0) AS ready
@@ -226,16 +229,23 @@ final class Orders extends Model
         );
     }
 
-    /** Orders placed on each of the last 7 days, oldest first; a day with none counts 0. */
+    /**
+     * Each of the last 7 days, oldest first: n = orders placed that day, sales = money of orders
+     * marked paid that day (by paid_at; refunded ones not counted). A quiet day gives 0 and 0.00.
+     */
     public function lastWeekForShop(int $shopId): array
     {
         // seq_0_to_6 is MariaDB's built-in sequence table (one row per day back).
         return $this->all(
-            'SELECT d.day, COUNT(o.order_id) AS n
+            // s has at most one row per day, so MAX(s.sales) is that day's total (ONLY_FULL_GROUP_BY needs an aggregate).
+            "SELECT d.day, COUNT(o.order_id) AS n, COALESCE(MAX(s.sales), 0.00) AS sales
                FROM (SELECT CURDATE() - INTERVAL seq DAY AS day FROM seq_0_to_6) d
                LEFT JOIN orders o ON o.shop_id = ? AND o.created_at >= d.day AND o.created_at < d.day + INTERVAL 1 DAY
-              GROUP BY d.day ORDER BY d.day',
-            [$shopId]
+               LEFT JOIN (SELECT DATE(paid_at) AS day, SUM(total_amount) AS sales FROM orders
+                           WHERE shop_id = ? AND payment_status = 'paid' AND paid_at >= CURDATE() - INTERVAL 6 DAY
+                           GROUP BY DATE(paid_at)) s ON s.day = d.day
+              GROUP BY d.day ORDER BY d.day",
+            [$shopId, $shopId]
         );
     }
 

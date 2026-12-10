@@ -22,8 +22,9 @@ final class OrderController extends Controller
         $shopId = Auth::shopId();
         $orders = new Orders();
         $this->render('shop/dashboard', [
-            'title'  => 'Dashboard',
-            'counts' => $orders->dashboardCounts($shopId),
+            'title'     => 'Dashboard',
+            'bodyClass' => 'ep-glass',
+            'counts'    => $orders->dashboardCounts($shopId),
             'recent' => array_slice($orders->listForShop($shopId, ''), 0, 6),
             'week'   => $orders->lastWeekForShop($shopId),
             'low'    => array_filter((new Stock())->forShop($shopId), static fn (array $r): bool => (int) $r['sheets_on_hand'] <= (int) $r['low_stock_threshold']),

@@ -29,8 +29,8 @@
           <button class="btn btn-role w-100" type="submit">Log in</button>
           <p class="small fw-semibold text-center mt-3 mb-2" id="signin-as">Or sign in</p>
           <div class="d-flex gap-2" role="group" aria-labelledby="signin-as">
-            <button class="btn btn-role flex-fill" type="submit" name="as" value="customer">As Customer</button>
-            <button class="btn btn-role flex-fill" type="submit" name="as" value="merchant">As Merchant</button>
+            <a class="btn btn-role flex-fill" href="<?= e(url('/login/customer')) ?>">As Customer</a>
+            <a class="btn btn-role flex-fill" href="<?= e(url('/login/merchant')) ?>">As Merchant</a>
           </div>
         </form>
         <p class="small d-flex justify-content-between gap-2 mt-3 mb-1"><span class="text-muted-ep">New customer?</span><a class="ep-signin-link" href="<?= e(url('/register')) ?>">Create an account</a></p>

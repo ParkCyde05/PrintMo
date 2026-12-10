@@ -332,7 +332,7 @@ a.chip:hover, .chip.active { background: var(--ep-indigo); color: #fff; }
 :is(.role-merchant, .role-shop_staff) .btn-outline-primary { --bs-btn-color: #0f766e; --bs-btn-border-color: #0f766e; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #0f766e; --bs-btn-hover-border-color: #0f766e; --bs-btn-active-bg: #115e59; --bs-btn-active-border-color: #115e59; }
 :is(.role-merchant, .role-shop_staff) :is(.form-control, .form-select):focus { border-color: #7fbfb7; box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.2); }
 
-/* Admin Portal sign-in (/admin/login, Figma "Admin Log-in"), opened by /login's "As Admin" button:
+/* Portal sign-in (/login/customer, /login/merchant, /admin/login; Figma "Admin Log-in"):
    grey page, no guest bar, brand block above the card; --portal is the accent (purple; cyan on /login) */
 .ep-portal { --portal: #5b34c3; --portal-dark: #4a2aa3; --portal-darker: #3d2289; --portal-rgb: 91, 52, 195; background: #e5e5e5; }
 .ep-portal .btn-primary { --bs-btn-bg: var(--portal); --bs-btn-border-color: var(--portal); --bs-btn-hover-bg: var(--portal-dark); --bs-btn-hover-border-color: var(--portal-dark); --bs-btn-active-bg: var(--portal-darker); --bs-btn-active-border-color: var(--portal-darker); --bs-btn-disabled-bg: var(--portal); --bs-btn-disabled-border-color: var(--portal); --bs-btn-focus-shadow-rgb: var(--portal-rgb); }

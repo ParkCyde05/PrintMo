@@ -35,6 +35,8 @@ $router->get('/', [HomeController::class, 'index']);
 $router->get('/terms', [HomeController::class, 'terms']);
 $router->get('/privacy', [HomeController::class, 'privacy']);
 $router->get('/login', [AuthController::class, 'showLogin']);$router->post('/login', [AuthController::class, 'login']);
+$router->get('/login/customer', [AuthController::class, 'showCustomerLogin']);
+$router->get('/login/merchant', [AuthController::class, 'showMerchantLogin']);
 $router->get('/admin/login', [AuthController::class, 'showAdminLogin']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register', [AuthController::class, 'showRegister']);

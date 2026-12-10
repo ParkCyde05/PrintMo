@@ -26,13 +26,39 @@ final class AuthController extends Controller
         $this->render('auth/login', ['title' => 'Sign in', 'bodyClass' => 'ep-portal ep-signin']);
     }
 
-    /** The Admin Portal sign-in page at /admin/login (no link to it on /login). It posts to login() with as=admin. */
+    /** Portal sign-in pages (Figma "Admin Log-in" layout): name, lead line, and the sign-up link under the form. */
+    private const PORTALS = [
+        'customer' => ['Customer', 'Enter your credentials to order prints and track your orders.', ['New customer?', 'Create an account', '/register']],
+        'merchant' => ['Merchant', 'Enter your credentials to manage your shop and its orders.', ['Own a print shop?', 'Register your shop', '/shop-register']],
+        'admin' => ['Admin', 'Enter your credentials to access the admin dashboard.', null],
+    ];
+
+    /** /login/customer, opened by "As Customer" on /login. */
+    public function showCustomerLogin(): void
+    {
+        $this->portal('customer');
+    }
+
+    /** /login/merchant, opened by "As Merchant" on /login (shop staff sign in here too). */
+    public function showMerchantLogin(): void
+    {
+        $this->portal('merchant');
+    }
+
+    /** /admin/login (no link to it on /login). */
     public function showAdminLogin(): void
+    {
+        $this->portal('admin');
+    }
+
+    /** Each portal posts to login() with its as= value, so the wrong kind of account is turned away. */
+    private function portal(string $as): void
     {
         if (Auth::check()) {
             $this->redirect('/');
         }
-        $this->render('auth/admin_login', ['title' => 'Admin sign in', 'bodyClass' => 'ep-portal']);
+        [$name, $lead, $signup] = self::PORTALS[$as];
+        $this->render('auth/portal', ['title' => $name . ' sign in', 'bodyClass' => 'ep-portal', 'as' => $as, 'name' => $name, 'lead' => $lead, 'signup' => $signup]);
     }
 
     public function login(): void

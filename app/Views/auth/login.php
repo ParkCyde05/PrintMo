@@ -38,7 +38,7 @@
           <button class="btn btn-role w-100" type="submit">Log in</button>
           <p class="small fw-semibold text-center mt-3 mb-2" id="signin-as">Or sign in</p>
           <div class="d-flex gap-2" role="group" aria-labelledby="signin-as">
-            <a class="btn btn-role flex-fill" href="<?= e(url('/login/customer')) ?>">As Customer</a>
+            <a class="btn btn-role flex-fill" href="<?= e(url('/register')) ?>">As Customer</a>
             <a class="btn btn-role flex-fill" href="<?= e(url('/login/merchant')) ?>">As Merchant</a>
           </div>
         </form>

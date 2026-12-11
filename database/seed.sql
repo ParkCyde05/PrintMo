@@ -438,6 +438,38 @@ SELECT x.shop_id, x.paper_size_id, x.paper_type_id,
  WHERE NOT EXISTS (SELECT 1 FROM shop_paper_stock st
                     WHERE st.shop_id = x.shop_id AND st.paper_size_id = x.paper_size_id AND st.paper_type_id = x.paper_type_id);
 
+-- Demo shop ratings from the verified demo customers, so the shop list shows good
+-- and poor shops. In the app a customer rates a shop only from a completed order.
+-- New Cabalan Print Shop stays unrated on purpose ("No ratings yet").
+INSERT INTO shop_ratings (customer_user_id, shop_id, stars)
+WITH v (email, shop, stars) AS (VALUES
+  ('juan.student@printmo.test',    'Kopya Hub', 5),
+  ('carlo.student@printmo.test',   'Kopya Hub', 5),
+  ('bea.student@printmo.test',     'Kopya Hub', 4),
+  ('miguel.student@printmo.test',  'Kopya Hub', 5),
+  ('jasmine.faculty@printmo.test', 'Kopya Hub', 5),
+  ('roberto.staff@printmo.test',   'Kopya Hub', 4),
+  ('carlo.student@printmo.test',   'Sta. Rita PhotoPrint', 5),
+  ('bea.student@printmo.test',     'Sta. Rita PhotoPrint', 5),
+  ('jasmine.faculty@printmo.test', 'Sta. Rita PhotoPrint', 4),
+  ('roberto.staff@printmo.test',   'Sta. Rita PhotoPrint', 4),
+  ('juan.student@printmo.test',    'PrintHaus', 4),
+  ('miguel.student@printmo.test',  'PrintHaus', 4),
+  ('bea.student@printmo.test',     'PrintHaus', 5),
+  ('carlo.student@printmo.test',   'Inkwell Copy Center', 4),
+  ('jasmine.faculty@printmo.test', 'Inkwell Copy Center', 3),
+  ('roberto.staff@printmo.test',   'Inkwell Copy Center', 4),
+  ('juan.student@printmo.test',    'Barretto Print & Bind', 3),
+  ('miguel.student@printmo.test',  'Barretto Print & Bind', 4),
+  ('bea.student@printmo.test',     'Barretto Print & Bind', 3),
+  ('carlo.student@printmo.test',   'Kalaklan Copy & Print', 3),
+  ('roberto.staff@printmo.test',   'Kalaklan Copy & Print', 2),
+  ('juan.student@printmo.test',    'Gordon Heights Xerox', 2),
+  ('bea.student@printmo.test',     'Gordon Heights Xerox', 1),
+  ('miguel.student@printmo.test',  'Gordon Heights Xerox', 2),
+  ('jasmine.faculty@printmo.test', 'Gordon Heights Xerox', 3))
+SELECT u.user_id, sh.shop_id, v.stars FROM v JOIN users u ON u.email = v.email JOIN shops sh ON sh.shop_name = v.shop;
+
 COMMIT;
 
 SELECT 'seed done' AS result,

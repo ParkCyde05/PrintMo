@@ -12,6 +12,7 @@
       <?php endif; ?>
     </div>
     <p class="small text-muted-ep mb-2"><?= e($shop['address_line'] . ', ' . $shop['barangay'] . ', ' . $shop['city']) ?></p>
+    <p class="mb-2"><?= App\Core\View::capture('partials/rating', ['rating' => $shop['rating'], 'count' => $shop['rating_count']]) ?></p>
     <?php if (($shop['description'] ?? '') !== ''): ?>
       <p class="small mb-2"><?= e(mb_strimwidth((string) $shop['description'], 0, 120, '…')) ?></p>
     <?php endif; ?>

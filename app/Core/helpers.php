@@ -73,6 +73,14 @@ function when(?string $datetime): string
     return $datetime === null ? '' : date('M j, Y g:i A', strtotime($datetime));
 }
 
+/** How an order was paid: "Cash", "GCash · ref 1234567890123", or '' while unpaid. */
+function paid_by(array $order): string
+{
+    $method = App\Services\PaymentService::METHODS[$order['payment_method'] ?? ''] ?? '';
+    $reference = $order['payment_reference'] ?? null;
+    return $method . ($reference !== null ? ' · ref ' . $reference : '');
+}
+
 /** Turns an ENUM value such as ready_for_pickup into "Ready for pickup". */
 function label(string $value): string
 {

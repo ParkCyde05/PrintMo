@@ -219,9 +219,9 @@ final class OrderService
 
     // ----- payment -------------------------------------------------------------------
 
-    public function setPayment(int $orderId, int $shopId, string $to): void
+    public function setPayment(int $orderId, int $shopId, string $to, ?string $method = null, ?string $reference = null): void
     {
-        Database::transaction(function () use ($orderId, $shopId, $to): void {
+        Database::transaction(function () use ($orderId, $shopId, $to, $method, $reference): void {
             $order = $this->orders->forShop($orderId, $shopId, true) ?? throw new UserError('Order not found.');
             if (!in_array($order['status'], Orders::ACTIVE, true)) {
                 throw new UserError('The payment of a ' . strtolower(label($order['status'])) . ' order can\'t change.');
@@ -229,11 +229,11 @@ final class OrderService
             if (!PaymentService::canMark($order['payment_status'], $to)) {
                 throw new UserError('This payment is "' . label($order['payment_status']) . '", so it can\'t be marked "' . label($to) . '".');
             }
-            (new PaymentService())->mark($order, $to);
+            (new PaymentService())->mark($order, $to, $method, $reference);
             $paid = $to === 'paid';
             $this->notify->notify((int) $order['customer_user_id'], $paid ? 'payment_confirmed' : 'payment_failed',
                 'Order ' . $order['order_number'] . ($paid ? ': payment received' : ': payment failed'),
-                $paid ? $order['shop_name'] . ' received your payment of ' . peso($order['total_amount']) . '.'
+                $paid ? $order['shop_name'] . ' received your payment of ' . peso($order['total_amount']) . ' by ' . PaymentService::METHODS[$method] . '.'
                       : $order['shop_name'] . ' marked your payment as failed. Please pay ' . peso($order['total_amount']) . ' at the shop.', $orderId);
         });
     }

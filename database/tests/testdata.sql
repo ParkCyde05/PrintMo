@@ -30,11 +30,11 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
 INSERT INTO documents (document_id, owner_user_id, original_name, stored_name, file_type, size_bytes, page_count, page_count_verified) VALUES
  (1,2,'thesis.pdf','d1.pdf','pdf',5000,10,1),(2,2,'photo.jpg','d2.jpg','jpg',5000,1,1),(3,2,'report.docx','d3.docx','docx',5000,4,0);
 
-INSERT INTO orders (order_id, order_number, customer_user_id, shop_id, status, payment_status, customer_type, discount_pct, commission_pct, subtotal, discount_amount, total_amount, estimated_ready_at, paid_at, created_at) VALUES
- (1,'EPS-20261120-000001',2,1,'completed','paid','student',10,0,44.00,4.40,39.60,'2026-11-20 12:00','2026-11-20 15:00','2026-11-20 10:00'),
- (2,'EPS-20261125-000002',2,1,'completed','paid','student',10,0,53.75,5.38,48.37,'2026-11-25 12:00','2026-11-25 15:00','2026-11-25 10:00'),
- (3,'EPS-20261202-000003',2,1,'completed','paid','student',10,5,20.00,2.00,18.00,'2026-12-02 12:00','2026-12-02 15:00','2026-12-02 10:00'),
- (4,'EPS-20261206-000004',2,1,'pending','unpaid','student',10,0,8.00,0.80,7.20,'2026-12-06 12:00',NULL,'2026-12-06 10:00');
+INSERT INTO orders (order_id, order_number, customer_user_id, shop_id, status, payment_status, payment_method, payment_reference, customer_type, discount_pct, commission_pct, subtotal, discount_amount, total_amount, estimated_ready_at, paid_at, created_at) VALUES
+ (1,'EPS-20261120-000001',2,1,'completed','paid','cash',NULL,'student',10,0,44.00,4.40,39.60,'2026-11-20 12:00','2026-11-20 15:00','2026-11-20 10:00'),
+ (2,'EPS-20261125-000002',2,1,'completed','paid','gcash','1234567890123','student',10,0,53.75,5.38,48.37,'2026-11-25 12:00','2026-11-25 15:00','2026-11-25 10:00'),
+ (3,'EPS-20261202-000003',2,1,'completed','paid','cash',NULL,'student',10,5,20.00,2.00,18.00,'2026-12-02 12:00','2026-12-02 15:00','2026-12-02 10:00'),
+ (4,'EPS-20261206-000004',2,1,'pending','unpaid',NULL,NULL,'student',10,0,8.00,0.80,7.20,'2026-12-06 12:00',NULL,'2026-12-06 10:00');
 INSERT INTO order_items (order_item_id, order_id, service_id, service_name, document_id, paper_size_id, paper_type_id, color_mode, sides, page_selection, selected_pages, pages_verified, copies, printed_pages, sheets_used, price_per_page, finishing_total, line_total) VALUES
  (1,1,1,'Document printing',1,1,1,'bw','single',NULL,10,1,2,20,20,2.00,4.00,44.00),
  (2,2,1,'Document printing',1,1,1,'bw','double','1-5',5,1,1,5,3,1.75,45.00,53.75),

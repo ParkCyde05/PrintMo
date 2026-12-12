@@ -150,6 +150,9 @@ rej "total must be subtotal - discount"  "UPDATE orders SET total_amount=1.00 WH
 rej "completed requires paid (rule 4)"   "UPDATE orders SET status='completed' WHERE order_id=4" 4025
 rej "ready needs a pickup deadline"      "UPDATE orders SET status='ready_for_pickup' WHERE order_id=4" 4025
 rej "paid needs paid_at"                 "UPDATE orders SET payment_status='paid' WHERE order_id=4" 4025
+rej "paid needs a payment method"        "UPDATE orders SET payment_status='paid', paid_at=NOW() WHERE order_id=4" 4025
+rej "GCash needs a reference number"     "UPDATE orders SET payment_method='gcash' WHERE order_id=1" 4025
+rej "cash has no reference number"       "UPDATE orders SET payment_reference='123456' WHERE order_id=1" 4025
 rej "order number unique"                "UPDATE orders SET order_number='EPS-20261120-000001' WHERE order_id=4" 1062
 rej "sheets cannot exceed printed pages" "UPDATE order_items SET sheets_used=99 WHERE order_item_id=5" 4025
 rej "item with unknown document"         "UPDATE order_items SET document_id=999 WHERE order_item_id=5" 1452

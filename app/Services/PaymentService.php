@@ -19,10 +19,25 @@ final class PaymentService
         'failed' => ['paid'],
     ];
 
-    /** Called by OrderService inside its transaction, with the order row locked. */
-    public function mark(array $order, string $to): void
+    /** How a customer can pay at the shop. */
+    public const METHODS = ['cash' => 'Cash', 'gcash' => 'GCash'];
+
+    /**
+     * Called by OrderService inside its transaction, with the order row locked.
+     * Marking paid needs the method; GCash also needs its reference number.
+     */
+    public function mark(array $order, string $to, ?string $method = null, ?string $reference = null): void
     {
-        if ((new Orders())->movePayment((int) $order['order_id'], $order['payment_status'], $to)) {
+        if ($to === 'paid') {
+            if (!isset(self::METHODS[(string) $method])) {
+                throw new UserError('Choose how the customer paid: cash or GCash.');
+            }
+            $reference = $method === 'gcash' ? preg_replace('/\s+/', '', (string) $reference) : null;
+            if ($method === 'gcash' && preg_match('/^\d{6,30}$/', $reference) !== 1) {
+                throw new UserError('Type the GCash reference number (digits only).');
+            }
+        }
+        if ((new Orders())->movePayment((int) $order['order_id'], $order['payment_status'], $to, $method, $reference)) {
             return;
         }
         throw new UserError('The payment of this order was changed meanwhile. Check it again.');

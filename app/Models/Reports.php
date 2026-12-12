@@ -40,7 +40,7 @@ final class Reports extends Model
     {
         return $this->all(
             'SELECT o.order_id, o.order_number, sh.shop_name, o.created_at, t.item_count, t.printed_pages,
-                    o.subtotal, o.discount_amount, o.total_amount, o.status, o.payment_status, o.paid_at
+                    o.subtotal, o.discount_amount, o.total_amount, o.status, o.payment_status, o.payment_method, o.paid_at
                FROM orders o
                JOIN shops sh ON sh.shop_id = o.shop_id
                JOIN (SELECT order_id, COUNT(*) AS item_count, SUM(printed_pages) AS printed_pages
@@ -90,7 +90,7 @@ final class Reports extends Model
     public function shopTransactions(int $shopId): array
     {
         return $this->all(
-            'SELECT o.order_id, o.order_number, o.created_at, o.status, o.payment_status, o.paid_at,
+            'SELECT o.order_id, o.order_number, o.created_at, o.status, o.payment_status, o.payment_method, o.paid_at,
                     o.subtotal, o.discount_amount, o.total_amount, o.commission_pct,
                     ROUND(o.total_amount * o.commission_pct / 100, 2) AS commission,
                     u.first_name, u.last_name

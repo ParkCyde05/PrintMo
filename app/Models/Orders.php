@@ -272,13 +272,14 @@ final class Orders extends Model
         ) === 1;
     }
 
-    /** Payment step with the same "only from the expected value" check. paid_at is set when it becomes paid. */
-    public function movePayment(int $orderId, string $from, string $to): bool
+    /** Payment step with the same "only from the expected value" check. paid_at, method and reference are set when it becomes paid. */
+    public function movePayment(int $orderId, string $from, string $to, ?string $method = null, ?string $reference = null): bool
     {
         return $this->affect(
-            "UPDATE orders SET payment_status = ?, paid_at = IF(? = 'paid', NOW(), paid_at)
+            "UPDATE orders SET payment_status = ?, paid_at = IF(? = 'paid', NOW(), paid_at),
+                    payment_method = IF(? = 'paid', ?, payment_method), payment_reference = IF(? = 'paid', ?, payment_reference)
               WHERE order_id = ? AND payment_status = ?",
-            [$to, $to, $orderId, $from]
+            [$to, $to, $to, $method, $to, $reference, $orderId, $from]
         ) === 1;
     }
 

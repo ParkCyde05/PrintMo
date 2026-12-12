@@ -94,7 +94,7 @@ final class OrderController extends Controller
     public function payment(int $orderId): void
     {
         try {
-            (new OrderService())->setPayment($orderId, Auth::shopId(), Request::input('to'));
+            (new OrderService())->setPayment($orderId, Auth::shopId(), Request::input('to'), Request::input('method'), Request::input('reference'));
         } catch (UserError $e) {
             $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
         }

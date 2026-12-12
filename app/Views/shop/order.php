@@ -28,6 +28,7 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
   <div>
     <span class="badge status-<?= e($order['status']) ?> fs-6"><?= e(label($order['status'])) ?></span>
     <span class="badge status-<?= e($order['payment_status']) ?> fs-6"><?= e(label($order['payment_status'])) ?></span>
+    <?php if (paid_by($order) !== ''): ?><div class="small text-muted-ep text-end mt-1">Paid by <?= e(paid_by($order)) ?></div><?php endif; ?>
   </div>
 </div>
 
@@ -94,15 +95,25 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
       <div class="card mb-3">
         <div class="card-body">
           <div class="small mb-2">Payment at pickup: <strong><?= e(peso($order['total_amount'])) ?></strong></div>
-          <div class="d-flex gap-2">
-            <?php foreach ($payments as $to): ?>
-              <form method="post" action="<?= e(url('/shop/orders/' . $id . '/payment')) ?>"<?= $to === 'failed' ? ' data-confirm="Mark this payment as failed?"' : '' ?>>
-                <?= csrf_field() ?>
-                <input type="hidden" name="to" value="<?= e($to) ?>">
-                <button class="btn btn-sm <?= $to === 'paid' ? 'btn-success' : 'btn-outline-danger' ?>" type="submit"><?= $to === 'paid' ? 'Payment received' : 'Payment failed' ?></button>
-              </form>
-            <?php endforeach; ?>
-          </div>
+          <form method="post" action="<?= e(url('/shop/orders/' . $id . '/payment')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="to" value="paid">
+            <label class="form-label small" for="pay-method">Paid by</label>
+            <select class="form-select form-select-sm mb-2" id="pay-method" name="method">
+              <?php foreach (PaymentService::METHODS as $value => $name): ?><option value="<?= e($value) ?>"><?= e($name) ?></option><?php endforeach; ?>
+            </select>
+            <label class="form-label small" for="pay-ref">GCash reference number</label>
+            <input class="form-control form-control-sm" id="pay-ref" name="reference" inputmode="numeric" maxlength="30" autocomplete="off" aria-describedby="pay-ref-help">
+            <div class="form-text mb-2" id="pay-ref-help">GCash only: the number on the customer's GCash receipt.</div>
+            <button class="btn btn-sm btn-success" type="submit">Payment received</button>
+          </form>
+          <?php if (in_array('failed', $payments, true)): ?>
+            <form class="mt-2" method="post" action="<?= e(url('/shop/orders/' . $id . '/payment')) ?>" data-confirm="Mark this payment as failed?">
+              <?= csrf_field() ?>
+              <input type="hidden" name="to" value="failed">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Payment failed</button>
+            </form>
+          <?php endif; ?>
         </div>
       </div>
     <?php endif; ?>

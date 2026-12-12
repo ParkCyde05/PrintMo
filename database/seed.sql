@@ -42,7 +42,9 @@ INSERT INTO service_categories (category_id, category_name, input_mode) VALUES
 INSERT INTO paper_sizes (paper_size_id, size_name) VALUES
   (1, 'A4'), (2, 'A3'), (3, 'Letter'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R'),
   -- ID photo sizes: one photo per printed page, so stock counts photos
-  (8, '1x1'), (9, '1.5x1.5'), (10, '2x2'), (11, 'Passport (35x45 mm)'), (12, 'Wallet (2.5x3.5 in)');
+  (8, '1x1'), (9, '1.5x1.5'), (10, '2x2'), (11, 'Passport (35x45 mm)'), (12, 'Wallet (2.5x3.5 in)'),
+  -- More photo print sizes: 3R 3.5x5 in, 6R 6x8 in, 8R 8x10 in
+  (13, '3R'), (14, '6R'), (15, '8R');
 
 INSERT INTO paper_types (paper_type_id, type_name) VALUES
   (1, 'Bond 70 gsm'), (2, 'Bond 80 gsm'), (3, 'Photo glossy'), (4, 'Photo matte'), (5, 'Cardstock 200 gsm');
@@ -252,7 +254,7 @@ INSERT INTO services (service_id, shop_id, category_id, service_name, descriptio
   (@v+7,  @s+3, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
   (@v+8,  @s+4, 1, 'Document printing', 'Thesis and report printing on 80 gsm bond.'),
   (@v+9,  @s+4, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
-  (@v+10, @s+5, 2, 'Photo printing',    '4R, 5R and A4 photos on glossy or matte paper.'),
+  (@v+10, @s+5, 2, 'Photo printing',    '3R, 4R, 5R, 6R, 8R and A4 photos on glossy or matte paper.'),
   (@v+11, @s+5, 1, 'Document printing', 'Color documents on A4 bond or cardstock.'),
   (@v+12, @s+6, 1, 'Document printing', 'PDF and Word files. Black and white or color.'),
   (@v+13, @s+6, 2, 'Photo printing',    '4R glossy prints.'),
@@ -306,7 +308,7 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
 
 -- More catalog for every shop: extra services, prices, finishing options, paper stock.
 -- Rows name their shop and service, so this block does not depend on IDs.
--- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet
+-- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet, 13 3R, 14 6R, 15 8R
 -- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200
 INSERT INTO services (shop_id, category_id, service_name, description)
 WITH v (shop, category_id, service_name, description) AS (VALUES
@@ -316,11 +318,11 @@ WITH v (shop, category_id, service_name, description) AS (VALUES
   ('PrintPoint',             2, 'Photo printing',       '4R, 5R and A4 prints on glossy paper.'),
   ('PrintHaus',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
   ('Inkwell Copy Center',    1, 'Thesis printing',      'Thesis and research papers on 80 gsm bond.'),
-  ('Gordon Heights Xerox',   2, 'Photo printing',       '4R glossy prints.'),
+  ('Gordon Heights Xerox',   2, 'Photo printing',       '3R, 4R, 6R and 8R glossy prints.'),
   ('Barretto Print & Bind',  1, 'Cover printing',       'Thesis and report covers on cardstock.'),
   ('Sta. Rita PhotoPrint',   2, 'ID photo',             'ID photos priced per photo: 1x1, 1.5x1.5, 2x2, passport or wallet size. Or a whole 4R sheet of them.'),
   ('Kalaklan Copy & Print',  1, 'Certificate printing', 'Certificates and awards on A4 cardstock.'),
-  ('New Cabalan Print Shop', 2, 'Photo printing',       '4R glossy prints.'))
+  ('New Cabalan Print Shop', 2, 'Photo printing',       '3R, 4R, 6R and 8R glossy prints.'))
 SELECT sh.shop_id, v.category_id, v.service_name, v.description FROM v JOIN shops sh ON sh.shop_name = v.shop;
 
 INSERT INTO service_prices (service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page)
@@ -367,6 +369,9 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Gordon Heights Xerox', 'Document printing', 5, 1, 'color', 'single', 10.00),
   ('Gordon Heights Xerox', 'Photocopying',      4, 1, 'bw',    'single',  1.75),
   ('Gordon Heights Xerox', 'Photo printing',    6, 3, 'color', 'single', 15.00),
+  ('Gordon Heights Xerox', 'Photo printing',   13, 3, 'color', 'single', 10.00),
+  ('Gordon Heights Xerox', 'Photo printing',   14, 3, 'color', 'single', 28.00),
+  ('Gordon Heights Xerox', 'Photo printing',   15, 3, 'color', 'single', 35.00),
   ('Barretto Print & Bind', 'Document printing', 5, 2, 'color', 'single', 12.00),
   ('Barretto Print & Bind', 'Document printing', 3, 2, 'bw',    'single',  3.00),
   ('Barretto Print & Bind', 'Photocopying',      1, 1, 'bw',    'double',  1.25),
@@ -374,6 +379,9 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Barretto Print & Bind', 'Cover printing',    1, 5, 'bw',    'single', 10.00),
   ('Barretto Print & Bind', 'Cover printing',    1, 5, 'color', 'single', 25.00),
   ('Sta. Rita PhotoPrint', 'Photo printing',    7, 4, 'color', 'single', 22.00),
+  ('Sta. Rita PhotoPrint', 'Photo printing',   13, 3, 'color', 'single',  8.00),
+  ('Sta. Rita PhotoPrint', 'Photo printing',   14, 3, 'color', 'single', 25.00),
+  ('Sta. Rita PhotoPrint', 'Photo printing',   15, 3, 'color', 'single', 32.00),
   ('Sta. Rita PhotoPrint', 'Document printing', 5, 1, 'color', 'single', 10.00),
   ('Sta. Rita PhotoPrint', 'ID photo',          6, 3, 'color', 'single', 35.00),
   ('Sta. Rita PhotoPrint', 'ID photo',          8, 3, 'color', 'single',  7.00),
@@ -391,7 +399,10 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('New Cabalan Print Shop', 'Document printing', 1, 1, 'color', 'single', 8.00),
   ('New Cabalan Print Shop', 'Document printing', 4, 1, 'bw',    'single', 2.50),
   ('New Cabalan Print Shop', 'Photocopying',      4, 1, 'bw',    'single', 1.75),
-  ('New Cabalan Print Shop', 'Photo printing',    6, 3, 'color', 'single', 14.00))
+  ('New Cabalan Print Shop', 'Photo printing',    6, 3, 'color', 'single', 14.00),
+  ('New Cabalan Print Shop', 'Photo printing',   13, 3, 'color', 'single',  9.00),
+  ('New Cabalan Print Shop', 'Photo printing',   14, 3, 'color', 'single', 26.00),
+  ('New Cabalan Print Shop', 'Photo printing',   15, 3, 'color', 'single', 32.00))
 SELECT s.service_id, v.paper_size_id, v.paper_type_id, v.color_mode, v.sides, v.price
   FROM v JOIN shops sh ON sh.shop_name = v.shop JOIN services s ON s.shop_id = sh.shop_id AND s.service_name = v.service_name;
 

@@ -418,8 +418,8 @@ CREATE TABLE orders (
   shop_id                 INT UNSIGNED  NOT NULL,
   status                  ENUM('pending','confirmed','printing','ready_for_pickup','completed','cancelled','unclaimed') NOT NULL DEFAULT 'pending',
   payment_status          ENUM('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',
-  payment_method          ENUM('cash','gcash') NULL,          -- how the customer paid; the shop sets it with 'paid'
-  payment_reference       VARCHAR(30)   NULL,                 -- GCash reference number (GCash only)
+  payment_method          ENUM('cash','gcash') NULL,          -- chosen at checkout; the shop confirms it with 'paid'
+  payment_reference       VARCHAR(30)   NULL,                 -- GCash reference number, typed by the shop with 'paid'
   fulfillment_method      ENUM('pickup') NOT NULL DEFAULT 'pickup',   -- delivery is not built
   customer_type           ENUM('student','faculty','staff') NOT NULL, -- snapshot: decides the discount
   discount_pct            DECIMAL(5,2)  NOT NULL DEFAULT 0.00,        -- snapshot of the shop's rate
@@ -446,7 +446,8 @@ CREATE TABLE orders (
   CONSTRAINT chk_orders_completed_paid CHECK (status <> 'completed' OR payment_status = 'paid'),  -- rule 4
   CONSTRAINT chk_orders_paid_at  CHECK (payment_status NOT IN ('paid','refunded') OR paid_at IS NOT NULL),
   CONSTRAINT chk_orders_paid_method CHECK (payment_status NOT IN ('paid','refunded') OR payment_method IS NOT NULL),
-  CONSTRAINT chk_orders_gcash_ref CHECK (IF(payment_method = 'gcash', payment_reference IS NOT NULL, payment_reference IS NULL)),
+  CONSTRAINT chk_orders_gcash_ref CHECK (IF(payment_method = 'gcash', payment_status NOT IN ('paid','refunded') OR payment_reference IS NOT NULL,
+                                            payment_reference IS NULL)),   -- a paid GCash order has its reference; cash never has one
   CONSTRAINT chk_orders_deadline CHECK (status <> 'ready_for_pickup' OR pickup_deadline IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

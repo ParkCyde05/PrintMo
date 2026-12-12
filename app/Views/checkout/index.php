@@ -47,6 +47,16 @@ $totals = $summary['totals'];
         <form method="post" action="<?= e(url('/checkout')) ?>">
           <?= csrf_field() ?>
           <input type="hidden" name="total_cents" value="<?= e($totals['total_cents']) ?>">
+          <fieldset class="mb-3">
+            <legend class="h6 fw-bold mb-2">Payment method</legend>
+            <div class="d-flex gap-2">
+              <?php foreach (App\Services\PaymentService::METHODS as $value => $name): ?>
+                <input class="btn-check" type="radio" name="payment_method" id="pm-<?= e($value) ?>" value="<?= e($value) ?>" required<?= $value === 'cash' ? ' checked' : '' ?>>
+                <label class="btn btn-outline-primary flex-fill" for="pm-<?= e($value) ?>"><?= e($name) ?></label>
+              <?php endforeach; ?>
+            </div>
+            <div class="form-text">You pay at the shop when you pick up. With GCash, the shop asks for your reference number.</div>
+          </fieldset>
           <button class="btn btn-primary w-100" type="submit">Place order</button>
         </form>
       </div>

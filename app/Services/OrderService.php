@@ -68,9 +68,12 @@ final class OrderService
      * saw on the review page; if prices changed since, nothing is ordered.
      * Returns the new order row.
      */
-    public function checkout(int $customerId, ?int $expectedTotalCents): array
+    public function checkout(int $customerId, ?int $expectedTotalCents, ?string $paymentMethod): array
     {
-        $orderId = Database::transaction(function () use ($customerId, $expectedTotalCents): int {
+        if (!isset(PaymentService::METHODS[(string) $paymentMethod])) {
+            throw new UserError('Choose how you will pay at pickup: cash or GCash.');
+        }
+        $orderId = Database::transaction(function () use ($customerId, $expectedTotalCents, $paymentMethod): int {
             $carts = new Carts();
             $cart = $carts->forCustomer($customerId, true) ?? throw new UserError('Your cart is empty.');
             $profile = (new CustomerProfiles())->find($customerId) ?? throw new UserError('Only customers can check out.');
@@ -96,6 +99,7 @@ final class OrderService
                 'discount_amount'    => Money::toDecimal($totals['discount_cents']),
                 'total_amount'       => Money::toDecimal($totals['total_cents']),
                 'estimated_ready_at' => $quote['ready_at']->format('Y-m-d H:i:s'),
+                'payment_method'     => $paymentMethod,
             ]);
             foreach ($quote['items'] as $item) {
                 $price = $item['price'];

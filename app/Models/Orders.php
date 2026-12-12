@@ -29,10 +29,10 @@ final class Orders extends Model
     {
         return $this->insert(
             'INSERT INTO orders (customer_user_id, shop_id, customer_type, discount_pct, commission_pct,
-                                 subtotal, discount_amount, total_amount, estimated_ready_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                 subtotal, discount_amount, total_amount, estimated_ready_at, payment_method)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [$o['customer_user_id'], $o['shop_id'], $o['customer_type'], $o['discount_pct'], $o['commission_pct'],
-             $o['subtotal'], $o['discount_amount'], $o['total_amount'], $o['estimated_ready_at']]
+             $o['subtotal'], $o['discount_amount'], $o['total_amount'], $o['estimated_ready_at'], $o['payment_method']]
         );
     }
 

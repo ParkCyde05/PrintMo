@@ -28,7 +28,7 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
   <div>
     <span class="badge status-<?= e($order['status']) ?> fs-6"><?= e(label($order['status'])) ?></span>
     <span class="badge status-<?= e($order['payment_status']) ?> fs-6"><?= e(label($order['payment_status'])) ?></span>
-    <?php if (paid_by($order) !== ''): ?><div class="small text-muted-ep text-end mt-1">Paid by <?= e(paid_by($order)) ?></div><?php endif; ?>
+    <?php if (paid_by($order) !== ''): ?><div class="small text-muted-ep text-end mt-1"><?= in_array($order['payment_status'], ['paid', 'refunded'], true) ? 'Paid by' : 'Pays at pickup by' ?> <?= e(paid_by($order)) ?></div><?php endif; ?>
   </div>
 </div>
 
@@ -100,7 +100,7 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
             <input type="hidden" name="to" value="paid">
             <label class="form-label small" for="pay-method">Paid by</label>
             <select class="form-select form-select-sm mb-2" id="pay-method" name="method">
-              <?php foreach (PaymentService::METHODS as $value => $name): ?><option value="<?= e($value) ?>"><?= e($name) ?></option><?php endforeach; ?>
+              <?php foreach (PaymentService::METHODS as $value => $name): ?><option value="<?= e($value) ?>"<?= $order['payment_method'] === $value ? ' selected' : '' ?>><?= e($name) ?><?= $order['payment_method'] === $value ? ' (customer\'s choice)' : '' ?></option><?php endforeach; ?>
             </select>
             <label class="form-label small" for="pay-ref">GCash reference number</label>
             <input class="form-control form-control-sm" id="pay-ref" name="reference" inputmode="numeric" maxlength="30" autocomplete="off" aria-describedby="pay-ref-help">

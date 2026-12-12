@@ -15,7 +15,7 @@
   <div>
     <span class="badge status-<?= e($order['status']) ?> fs-6"><?= e(label($order['status'])) ?></span>
     <span class="badge status-<?= e($order['payment_status']) ?> fs-6"><?= e(label($order['payment_status'])) ?></span>
-    <?php if (paid_by($order) !== ''): ?><div class="small text-muted-ep text-end mt-1">Paid by <?= e(paid_by($order)) ?></div><?php endif; ?>
+    <?php if (paid_by($order) !== ''): ?><div class="small text-muted-ep text-end mt-1"><?= in_array($order['payment_status'], ['paid', 'refunded'], true) ? 'Paid by' : 'Pays at pickup by' ?> <?= e(paid_by($order)) ?></div><?php endif; ?>
   </div>
 </div>
 <div class="row g-4">

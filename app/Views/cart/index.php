@@ -29,7 +29,7 @@ $money = fn (int $cents): string => peso(Money::toDecimal($cents));
               <div class="small"><?= e(spec($item)) ?> · <?= e(peso($item['price_per_page'])) ?> per page</div>
               <div class="small">
                 <?php if ($item['typed_pages'] !== null): ?>
-                  Photocopy of a <?= e($item['typed_pages']) ?>-page original <span class="badge status-pending">shop will count</span>
+                  <?= e($item['typed_pages']) ?>-page original, brought to the shop <span class="badge status-pending">shop will count</span>
                 <?php else: ?>
                   File: <?= e($item['original_name']) ?>
                   <?php if (!$item['pages_verified']): ?><span class="badge status-pending" title="The shop checks the page count before it confirms.">page count unverified</span><?php endif; ?>

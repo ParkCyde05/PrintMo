@@ -20,7 +20,7 @@ INSERT INTO shop_operating_hours VALUES (1,1,'07:00','19:00'),(1,2,'07:00','19:0
 INSERT INTO shop_staff (user_id, shop_id, created_by_user_id) VALUES (6,1,4);
 INSERT INTO service_categories VALUES (1,'Document Printing','any_document'),(2,'Photo Printing','image_only'),(3,'Photocopying','no_file');
 INSERT INTO paper_sizes VALUES (1,'A4'),(2,'Letter');
-INSERT INTO paper_types VALUES (1,'Bond 70 gsm'),(2,'Photo glossy');
+INSERT INTO paper_types (paper_type_id, type_name) VALUES (1,'Bond 70 gsm'),(2,'Photo glossy');
 INSERT INTO services (service_id, shop_id, category_id, service_name) VALUES (1,1,1,'Document printing'),(2,1,3,'Photocopy'),(3,2,1,'Docs');
 INSERT INTO service_prices (service_price_id, service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page) VALUES
  (1,1,1,1,'bw','single',2.00),(2,1,1,1,'bw','double',1.75),(3,2,1,1,'bw','single',1.50),(4,3,1,1,'bw','single',1.00),(5,1,2,1,'bw','single',2.50);

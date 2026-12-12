@@ -44,7 +44,7 @@ final class Carts extends Model
     {
         return $this->all(
             'SELECT ci.*, sp.service_id, sp.paper_size_id, sp.paper_type_id, sp.color_mode, sp.sides, sp.price_per_page,
-                    s.service_name, cat.input_mode, ps.size_name, pt.type_name,
+                    s.service_name, cat.input_mode, ps.size_name, pt.type_name, pt.is_paper,
                     d.original_name, d.file_type, d.page_count, d.page_count_verified, d.file_deleted_at,
                     COALESCE(st.sheets_on_hand, 0) AS sheets_on_hand,
                     (o.service_price_id IS NOT NULL) AS orderable

@@ -44,7 +44,7 @@
                 <td><?= e($p['size_name'] . ' · ' . $p['type_name']) ?></td>
                 <td><?= $p['color_mode'] === 'bw' ? 'Black and white' : 'Color' ?></td>
                 <td><?= e(label($p['sides'])) ?></td>
-                <td><?= $p['sheets_on_hand'] === null || (int) $p['sheets_on_hand'] === 0 ? '<span class="badge status-cancelled">no stock</span>' : e($p['sheets_on_hand']) . ' sheets' ?></td>
+                <td><?= (int) $p['is_paper'] !== 1 ? 'No paper' : ($p['sheets_on_hand'] === null || (int) $p['sheets_on_hand'] === 0 ? '<span class="badge status-cancelled">no stock</span>' : e($p['sheets_on_hand']) . ' sheets') ?></td>
                 <td>
                   <form class="d-flex gap-2 align-items-center" method="post" action="<?= e(url('/shop/prices/' . $p['service_price_id'])) ?>">
                     <?= csrf_field() ?>

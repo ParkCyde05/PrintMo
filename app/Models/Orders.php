@@ -153,7 +153,7 @@ final class Orders extends Model
                JOIN paper_sizes ps ON ps.paper_size_id = oi.paper_size_id
                JOIN paper_types pt ON pt.paper_type_id = oi.paper_type_id
                LEFT JOIN shop_paper_stock st ON st.shop_id = o.shop_id AND st.paper_size_id = oi.paper_size_id AND st.paper_type_id = oi.paper_type_id
-              WHERE oi.order_id = ?
+              WHERE oi.order_id = ? AND pt.is_paper = 1
               GROUP BY oi.paper_size_id, oi.paper_type_id, ps.size_name, pt.type_name, st.sheets_on_hand
               ORDER BY oi.paper_size_id, oi.paper_type_id',
             [$orderId]

@@ -26,7 +26,7 @@ final class StockController extends Controller
             'rows'     => $stock->forShop($shopId),
             'ledger'   => $stock->ledger($shopId),
             'sizes'    => $catalog->sizes(),
-            'types'    => $catalog->types(),
+            'types'    => array_filter($catalog->types(), static fn (array $t): bool => (int) $t['is_paper'] === 1),
             'canEdit'  => Auth::role() === 'merchant',
         ]);
     }

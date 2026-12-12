@@ -227,6 +227,7 @@ CREATE TABLE paper_sizes (
 CREATE TABLE paper_types (
   paper_type_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   type_name     VARCHAR(50)  NOT NULL,                        -- Bond 70 gsm, Photo glossy, ...
+  is_paper      BOOLEAN      NOT NULL DEFAULT 1,              -- 0 = no paper (PDF file from scanning): needs no stock
   PRIMARY KEY (paper_type_id),
   UNIQUE KEY uq_paper_types_name (type_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -354,7 +355,7 @@ CREATE TABLE cart_items (
   cart_item_id     INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   cart_id          INT UNSIGNED      NOT NULL,
   service_price_id INT UNSIGNED      NOT NULL,                -- service + size + type + color + sides
-  document_id      INT UNSIGNED      NULL,                    -- NULL only for photocopying
+  document_id      INT UNSIGNED      NULL,                    -- NULL only for photocopying and scanning
   page_selection   VARCHAR(100)      NULL,                    -- e.g. '1-5, 8, 10-12'; NULL = all pages
   typed_pages      SMALLINT UNSIGNED NULL,                    -- photocopying: pages of the original
   copies           SMALLINT UNSIGNED NOT NULL DEFAULT 1,
@@ -454,7 +455,7 @@ CREATE TABLE order_items (
   order_id        INT UNSIGNED      NOT NULL,
   service_id      INT UNSIGNED      NOT NULL,
   service_name    VARCHAR(100)      NOT NULL,                 -- snapshot (services can be renamed)
-  document_id     INT UNSIGNED      NULL,                     -- NULL = photocopying
+  document_id     INT UNSIGNED      NULL,                     -- NULL = photocopying or scanning
   paper_size_id   INT UNSIGNED      NOT NULL,                 -- spec snapshot
   paper_type_id   INT UNSIGNED      NOT NULL,                 -- spec snapshot
   color_mode      ENUM('bw','color')      NOT NULL,           -- spec snapshot
@@ -631,7 +632,7 @@ JOIN users              u  ON u.user_id        = sh.owner_user_id
 JOIN service_categories c  ON c.category_id    = s.category_id
 JOIN paper_sizes        ps ON ps.paper_size_id = sp.paper_size_id
 JOIN paper_types        pt ON pt.paper_type_id = sp.paper_type_id
-JOIN shop_paper_stock   st ON st.shop_id       = sh.shop_id
+LEFT JOIN shop_paper_stock st ON st.shop_id     = sh.shop_id
                           AND st.paper_size_id = sp.paper_size_id
                           AND st.paper_type_id = sp.paper_type_id
 WHERE sp.is_available = 1
@@ -640,7 +641,7 @@ WHERE sp.is_available = 1
   AND sh.is_active = 1
   AND sh.is_temporarily_closed = 0
   AND u.is_active = 1
-  AND st.sheets_on_hand > 0;
+  AND (pt.is_paper = 0 OR st.sheets_on_hand > 0);   -- scans (PDF file) use no paper
 
 
 -- Done. Expected: tables_created = 28, views_created = 1.

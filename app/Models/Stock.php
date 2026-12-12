@@ -25,6 +25,7 @@ final class Stock extends Model
                JOIN paper_sizes ps ON ps.paper_size_id = p.paper_size_id
                JOIN paper_types pt ON pt.paper_type_id = p.paper_type_id
                LEFT JOIN shop_paper_stock st ON st.shop_id = ? AND st.paper_size_id = p.paper_size_id AND st.paper_type_id = p.paper_type_id
+              WHERE pt.is_paper = 1
               ORDER BY ps.paper_size_id, pt.paper_type_id',
             [$shopId, $shopId, $shopId]
         );

@@ -70,7 +70,7 @@ final class Services extends Model
     public function prices(int $serviceId): array
     {
         return $this->all(
-            'SELECT sp.*, ps.size_name, pt.type_name, st.sheets_on_hand
+            'SELECT sp.*, ps.size_name, pt.type_name, pt.is_paper, st.sheets_on_hand
                FROM service_prices sp
                JOIN services s ON s.service_id = sp.service_id
                JOIN paper_sizes ps ON ps.paper_size_id = sp.paper_size_id

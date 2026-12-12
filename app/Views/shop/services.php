@@ -46,7 +46,7 @@
               <?php endforeach; ?>
             </select>
             <?= feedback('category_id') ?>
-            <div class="form-text">Document printing takes PDF, Word and images; photo printing takes images; photocopying needs no file.</div>
+            <div class="form-text">Document printing takes PDF, Word and images; photo printing takes images; photocopying and scanning need no file. Price scanning on the "PDF file" paper type: it uses no paper stock.</div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="description">Description <span class="text-muted-ep">(optional)</span></label>

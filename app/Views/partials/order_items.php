@@ -18,7 +18,7 @@ $canCorrect = $forShop && $order['status'] === 'pending';
             <div class="small"><?= e(spec($item)) ?> · <?= e(peso($item['price_per_page'])) ?> per page</div>
             <div class="small">
               <?php if ($item['document_id'] === null): ?>
-                Photocopy: bring the original
+                No file: the original is brought to the shop
               <?php elseif ($forShop && $item['file_deleted_at'] === null): ?>
                 File: <a href="<?= e(url('/files/documents/' . $item['document_id'])) ?>" target="_blank" rel="noopener"><?= e($item['original_name']) ?></a>
                 · <a href="<?= e(url('/files/documents/' . $item['document_id'] . '?download=1')) ?>">download</a>

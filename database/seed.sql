@@ -37,7 +37,8 @@ START TRANSACTION;
 INSERT INTO service_categories (category_id, category_name, input_mode) VALUES
   (1, 'Document Printing', 'any_document'),
   (2, 'Photo Printing',    'image_only'),
-  (3, 'Photocopying',      'no_file');
+  (3, 'Photocopying',      'no_file'),
+  (4, 'Scanning',          'no_file');   -- priced on the PDF file type: uses no paper
 
 INSERT INTO paper_sizes (paper_size_id, size_name) VALUES
   (1, 'A4'), (2, 'A3'), (3, 'Letter'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R'),
@@ -48,6 +49,8 @@ INSERT INTO paper_sizes (paper_size_id, size_name) VALUES
 
 INSERT INTO paper_types (paper_type_id, type_name) VALUES
   (1, 'Bond 70 gsm'), (2, 'Bond 80 gsm'), (3, 'Photo glossy'), (4, 'Photo matte'), (5, 'Cardstock 200 gsm');
+INSERT INTO paper_types (paper_type_id, type_name, is_paper) VALUES
+  (6, 'PDF file', 0);   -- what scanning gives the customer: no paper, no stock
 
 -- Accounts ----------------------------------------------------------------
 -- password_hash('Demo1234!', PASSWORD_DEFAULT)
@@ -309,7 +312,7 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
 -- More catalog for every shop: extra services, prices, finishing options, paper stock.
 -- Rows name their shop and service, so this block does not depend on IDs.
 -- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet, 13 3R, 14 6R, 15 8R
--- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200
+-- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200, 6 PDF file (scans, no paper)
 INSERT INTO services (shop_id, category_id, service_name, description)
 WITH v (shop, category_id, service_name, description) AS (VALUES
   ('Kopya Hub',              1, 'Poster printing',      'A3 posters on 80 gsm bond or cardstock, in color.'),
@@ -322,7 +325,10 @@ WITH v (shop, category_id, service_name, description) AS (VALUES
   ('Barretto Print & Bind',  1, 'Cover printing',       'Thesis and report covers on cardstock.'),
   ('Sta. Rita PhotoPrint',   2, 'ID photo',             'ID photos priced per photo: 1x1, 1.5x1.5, 2x2, passport or wallet size. Or a whole 4R sheet of them.'),
   ('Kalaklan Copy & Print',  1, 'Certificate printing', 'Certificates and awards on A4 cardstock.'),
-  ('New Cabalan Print Shop', 2, 'Photo printing',       '3R, 4R, 6R and 8R glossy prints.'))
+  ('New Cabalan Print Shop', 2, 'Photo printing',       '3R, 4R, 6R and 8R glossy prints.'),
+  ('Kopya Hub',              4, 'Scanning',             'Bring your papers. We scan them to PDF and give you the file at pickup, by email or on your USB.'),
+  ('Inkwell Copy Center',    4, 'Scanning',             'Bring your papers. We scan them to PDF and give you the file at pickup, by email or on your USB.'),
+  ('Kalaklan Copy & Print',  4, 'Scanning',             'Bring your papers. We scan them to PDF and give you the file at pickup, by email or on your USB.'))
 SELECT sh.shop_id, v.category_id, v.service_name, v.description FROM v JOIN shops sh ON sh.shop_name = v.shop;
 
 INSERT INTO service_prices (service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page)
@@ -402,7 +408,14 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('New Cabalan Print Shop', 'Photo printing',    6, 3, 'color', 'single', 14.00),
   ('New Cabalan Print Shop', 'Photo printing',   13, 3, 'color', 'single',  9.00),
   ('New Cabalan Print Shop', 'Photo printing',   14, 3, 'color', 'single', 26.00),
-  ('New Cabalan Print Shop', 'Photo printing',   15, 3, 'color', 'single', 32.00))
+  ('New Cabalan Print Shop', 'Photo printing',   15, 3, 'color', 'single', 32.00),
+  ('Kopya Hub',             'Scanning', 1, 6, 'bw',    'single', 3.00),
+  ('Kopya Hub',             'Scanning', 1, 6, 'color', 'single', 5.00),
+  ('Kopya Hub',             'Scanning', 5, 6, 'bw',    'single', 4.00),
+  ('Inkwell Copy Center',   'Scanning', 1, 6, 'bw',    'single', 2.50),
+  ('Inkwell Copy Center',   'Scanning', 1, 6, 'color', 'single', 4.50),
+  ('Kalaklan Copy & Print', 'Scanning', 1, 6, 'bw',    'single', 3.00),
+  ('Kalaklan Copy & Print', 'Scanning', 4, 6, 'bw',    'single', 3.50))
 SELECT s.service_id, v.paper_size_id, v.paper_type_id, v.color_mode, v.sides, v.price
   FROM v JOIN shops sh ON sh.shop_name = v.shop JOIN services s ON s.shop_id = sh.shop_id AND s.service_name = v.service_name;
 
@@ -438,14 +451,16 @@ WITH v (shop, option_name, kind, price_unit, unit_price, extra_minutes) AS (VALU
   ('New Cabalan Print Shop', 'Clear book cover',    'other',      'per_copy',  10.00,  5))
 SELECT sh.shop_id, v.option_name, v.kind, v.price_unit, v.unit_price, v.extra_minutes FROM v JOIN shops sh ON sh.shop_name = v.shop;
 
--- Paper stock for every priced paper a shop does not stock yet. Amounts vary by shop
--- and paper; a few start at or below the warning level.
+-- Paper stock for every priced paper a shop does not stock yet (not the PDF file of scans).
+-- Amounts vary by shop and paper; a few start at or below the warning level.
 INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_hand, low_stock_threshold)
 SELECT x.shop_id, x.paper_size_id, x.paper_type_id,
        IF(x.paper_type_id IN (1, 2), 40, 10) + (x.shop_id * 37 + x.paper_size_id * 53 + x.paper_type_id * 11) % IF(x.paper_type_id IN (1, 2), 600, 160),
        IF(x.paper_type_id IN (1, 2), 100, 40)
   FROM (SELECT DISTINCT s.shop_id, p.paper_size_id, p.paper_type_id
-          FROM service_prices p JOIN services s USING (service_id)) x
+          FROM service_prices p JOIN services s USING (service_id)
+          JOIN paper_types t ON t.paper_type_id = p.paper_type_id
+         WHERE t.is_paper = 1) x
  WHERE NOT EXISTS (SELECT 1 FROM shop_paper_stock st
                     WHERE st.shop_id = x.shop_id AND st.paper_size_id = x.paper_size_id AND st.paper_type_id = x.paper_type_id);
 

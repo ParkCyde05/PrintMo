@@ -19,7 +19,7 @@ $totals = $summary['totals'];
             <div class="small">
               <div class="fw-semibold"><?= e($item['service_name']) ?></div>
               <?= e(spec($item)) ?><br>
-              <?= $item['typed_pages'] !== null ? 'Photocopy of a ' . e($item['typed_pages']) . '-page original' : e($item['original_name']) ?>
+              <?= $item['typed_pages'] !== null ? e($item['typed_pages']) . '-page original, brought to the shop' : e($item['original_name']) ?>
               · <?= e($item['selected_pages']) ?> page<?= (int) $item['selected_pages'] === 1 ? '' : 's' ?> × <?= e($item['copies']) ?>
               <?php foreach ($item['price']['finishings'] as $f): ?> · <?= e($f['option_name']) ?><?php endforeach; ?>
               <?php if (!$item['pages_verified']): ?><br><span class="badge status-pending">the shop checks the page count first</span><?php endif; ?>

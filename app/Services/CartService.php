@@ -69,7 +69,7 @@ final class CartService
             $cart = $this->carts->forCustomer($customerId, true) ?? throw new UserError('Cart item not found.');
             $item = $this->carts->findItem($itemId, $customerId) ?? throw new UserError('Cart item not found.');
             if ($item['input_mode'] === 'no_file') {
-                throw new UserError('Photocopying has no file: you bring the original to the shop.');
+                throw new UserError('This service has no file: you bring the original to the shop.');
             }
             $document = $this->document($customerId, $documentId, $item['input_mode']);
             $this->carts->updateItem($itemId, [
@@ -141,14 +141,16 @@ final class CartService
                 }
             }
             $item['selected_pages'] = $selected;
-            $item['pages_verified'] = $item['typed_pages'] === null && (int) $item['page_count_verified'] === 1;   // photocopies: never
+            $item['pages_verified'] = $item['typed_pages'] === null && (int) $item['page_count_verified'] === 1;   // photocopies and scans: never
             $item['price'] = PricingService::item($selected, (int) $item['copies'], $item['sides'], $item['price_per_page'], $item['finishings']);
             $lineCents[] = $item['price']['line_cents'];
             $printed += $item['price']['printed_pages'];
             $extraMinutes += array_sum(array_map('intval', array_column($item['finishings'], 'extra_minutes')));
-            $key = $item['paper_size_id'] . '-' . $item['paper_type_id'];
-            $paper[$key] ??= ['name' => $item['size_name'] . ' ' . $item['type_name'], 'needed' => 0, 'on_hand' => (int) $item['sheets_on_hand']];
-            $paper[$key]['needed'] += $item['price']['sheets_used'];
+            if ((int) $item['is_paper'] === 1) {   // a scan's PDF file takes no paper
+                $key = $item['paper_size_id'] . '-' . $item['paper_type_id'];
+                $paper[$key] ??= ['name' => $item['size_name'] . ' ' . $item['type_name'], 'needed' => 0, 'on_hand' => (int) $item['sheets_on_hand']];
+                $paper[$key]['needed'] += $item['price']['sheets_used'];
+            }
         }
         unset($item);
 
@@ -240,7 +242,8 @@ final class CartService
         $onHand = 0;
         $name = '';
         foreach ($items as $item) {
-            if ((int) $item['paper_size_id'] !== (int) $option['paper_size_id'] || (int) $item['paper_type_id'] !== (int) $option['paper_type_id']) {
+            if ((int) $item['paper_size_id'] !== (int) $option['paper_size_id'] || (int) $item['paper_type_id'] !== (int) $option['paper_type_id']
+                || (int) $item['is_paper'] !== 1) {
                 continue;
             }
             $pages = $item['typed_pages'] ?? PageRange::count($item['page_selection'], (int) $item['page_count']);

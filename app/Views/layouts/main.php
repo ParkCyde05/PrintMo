@@ -58,6 +58,10 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
   </script>
 </head>
 <body class="role-<?= e($role ?? 'guest') ?><?= $role === 'customer' ? ' has-bottom-nav' : '' ?><?= $role === 'admin' ? ' ep-glass' : '' ?> <?= e($bodyClass ?? '') ?>">
+<?php if (str_contains($bodyClass ?? '', 'ep-portal')): ?>
+  <?php /* Sign-in pages hide the top bar, so their dark mode switch sits in the top-left corner. */ ?>
+  <div class="ep-corner"><?= $themeButton ?></div>
+<?php endif; ?>
 <?php if ($user === null || $role === 'customer'): ?>
   <?php /* Guests and customers get a top bar (Figma "Customer" frames); shop and admin roles get the sidebar below. */ ?>
   <header class="ep-topbar">

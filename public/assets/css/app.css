@@ -475,7 +475,8 @@ body.ep-glass.ep-portal {
 .btn-check:checked + .btn .ep-star { color: inherit; }
 .role-customer .btn-check:checked + .btn-outline-primary { border-color: var(--ep-indigo); background: var(--ep-indigo); color: #fff; }
 
-/* Dark mode switch (layouts/main.php, app.js): a round moon button in the top bar or the sidebar */
+/* Dark mode switch (layouts/main.php, app.js): a round moon button in the top bar, the sidebar, or the sign-in pages' corner */
+.ep-corner { position: fixed; top: 24px; left: 24px; z-index: 1030; }
 .ep-theme-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 1px solid var(--ep-field); border-radius: 50%; background: none; color: var(--ep-muted); }
 .ep-theme-btn:hover { background: var(--ep-line-soft); color: var(--ep-ink); }
 .ep-theme-btn[aria-pressed="true"] { color: var(--ep-indigo); }
@@ -579,7 +580,7 @@ body.ep-glass.ep-portal {
 [data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) a.card:hover { box-shadow: 0 0 0 2px #1c4a45; }
 [data-bs-theme="dark"] :is(.role-merchant, .role-shop_staff) .btn-outline-primary { --bs-btn-color: #5fd4c4; --bs-btn-border-color: #2f7d74; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #0f766e; --bs-btn-hover-border-color: #0f766e; --bs-btn-active-color: #fff; --bs-btn-active-bg: #115e59; --bs-btn-active-border-color: #115e59; }
 
-/* Dark: sign-in pages (no switch there: they follow the saved choice or the device) */
+/* Dark: sign-in pages (switch in the top-left corner) */
 [data-bs-theme="dark"] .ep-portal { --ep-fill: var(--portal); background: var(--ep-cloud); }
 [data-bs-theme="dark"] .ep-signin .card { --bs-card-bg: var(--bs-body-bg); }
 [data-bs-theme="dark"] .ep-portal-link { color: #b9a5f5; }

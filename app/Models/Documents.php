@@ -93,6 +93,17 @@ final class Documents extends Model
         );
     }
 
+    /** Puts a new file in place of the old one: same document_id, so cart items keep it. */
+    public function replaceFile(int $documentId, array $stored): void
+    {
+        $this->run(
+            'UPDATE documents SET original_name = ?, stored_name = ?, file_type = ?, size_bytes = ?, page_count = ?, page_count_verified = ?,
+                    uploaded_at = NOW(), file_deleted_at = NULL
+              WHERE document_id = ?',
+            [$stored['original_name'], $stored['stored_name'], $stored['file_type'], $stored['size_bytes'], $stored['page_count'], (int) $stored['page_count_verified'], $documentId]
+        );
+    }
+
     public function markFileDeleted(int $documentId): void
     {
         $this->run('UPDATE documents SET file_deleted_at = NOW() WHERE document_id = ? AND file_deleted_at IS NULL', [$documentId]);

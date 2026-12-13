@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Config;
+use App\Core\Database;
 use App\Core\UserError;
+use App\Models\Carts;
 use App\Models\Documents;
 
 /** Customer print documents (Module 7): upload, typed page counts, deletion rules. */
@@ -110,6 +112,37 @@ final class DocumentService
      * finished orders keeps its row (old orders still show its name) but the
      * file itself is removed. A file never ordered is removed completely.
      */
+    /**
+     * File replacement: a new file takes the place of the old one (same id). Not for a file in
+     * an order: the shop keeps what was ordered. In the cart, an image stays an image and a
+     * document stays a document, so every cart item can still print it.
+     */
+    public function replace(int $documentId, int $ownerId, array $upload): array
+    {
+        $old = $this->documents->findOwned($documentId, $ownerId) ?? throw new UserError('File not found.');
+        if ($this->documents->isInAnyOrder($documentId)) {
+            throw new UserError('This file is in an order, so it stays as the shop received it. Upload the new file as a new file.');
+        }
+        $stored = $this->files->saveDocument($upload);
+        $isImage = static fn (string $type): bool => in_array($type, ['jpg', 'png'], true);
+        try {
+            if ($this->documents->isInCart($documentId) && $isImage($old['file_type']) !== $isImage($stored['file_type'])) {
+                throw new UserError('This file is in your cart, so replace ' . ($isImage($old['file_type']) ? 'a photo with a photo (JPG or PNG).' : 'a document with a document (PDF or DOCX).'));
+            }
+            Database::transaction(function () use ($documentId, $stored): void {
+                $this->documents->replaceFile($documentId, $stored);
+                (new Carts())->resetPagesForDocument($documentId);
+            });
+        } catch (\Throwable $e) {
+            $this->files->delete(FileStorageService::DOCUMENTS, $stored['stored_name']);
+            throw $e;
+        }
+        if ($old['file_deleted_at'] === null) {
+            $this->files->delete(FileStorageService::DOCUMENTS, $old['stored_name']);
+        }
+        return $stored;
+    }
+
     public function delete(int $documentId, int $ownerId): void
     {
         $document = $this->documents->findOwned($documentId, $ownerId) ?? throw new UserError('File not found.');

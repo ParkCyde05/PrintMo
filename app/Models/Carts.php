@@ -112,6 +112,12 @@ final class Carts extends Model
         );
     }
 
+    /** After a file is replaced its pages may differ, so cart items using it print all pages again. */
+    public function resetPagesForDocument(int $documentId): void
+    {
+        $this->run('UPDATE cart_items SET page_selection = NULL WHERE document_id = ?', [$documentId]);
+    }
+
     public function setFinishings(int $itemId, array $optionIds): void
     {
         $this->run('DELETE FROM cart_item_finishings WHERE cart_item_id = ?', [$itemId]);

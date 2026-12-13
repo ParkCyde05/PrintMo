@@ -114,6 +114,7 @@ $router->get('/documents', [DocumentController::class, 'index'], $customer);
 $router->post('/documents', [DocumentController::class, 'upload'], $customer);
 $router->get('/documents/{id}', [DocumentController::class, 'show'], $customer);
 $router->post('/documents/{id}/pages', [DocumentController::class, 'pages'], $customer);
+$router->post('/documents/{id}/replace', [DocumentController::class, 'replace'], $customer);
 $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], $customer);
 $router->get('/files/documents/{id}', [DocumentController::class, 'file'], $loggedIn);
 

@@ -1,5 +1,7 @@
 <?php
 /** @var array $document */
+/** @var bool $canReplace false once the file is in an order */
+/** @var int $maxMb */
 $fileUrl = url('/files/documents/' . $document['document_id']); ?>
 <a class="ep-back" href="<?= e(url('/documents')) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to my files</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
@@ -26,3 +28,19 @@ $fileUrl = url('/files/documents/' . $document['document_id']); ?>
     <?php endif; ?>
   </div>
 </div>
+<?php if ($canReplace): ?>
+  <form method="post" action="<?= e(url('/documents/' . $document['document_id'] . '/replace')) ?>" enctype="multipart/form-data" class="card mt-3" novalidate>
+    <div class="card-body">
+      <?= csrf_field() ?>
+      <label class="form-label fw-semibold" for="replace-file">Replace this file</label>
+      <div class="d-flex flex-wrap gap-2">
+        <input class="form-control flex-grow-1 w-auto" type="file" id="replace-file" name="file" required aria-describedby="replace-help"
+          accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png">
+        <button class="btn btn-outline-primary" type="submit">Replace</button>
+      </div>
+      <div class="form-text" id="replace-help">PDF, Word .docx, JPG or PNG, up to <?= e($maxMb) ?> MB. Cart items with this file will use the new one.</div>
+    </div>
+  </form>
+<?php else: ?>
+  <p class="small text-muted-ep mt-3 mb-0">This file is in an order, so it can't be replaced. Upload a new file on My files instead.</p>
+<?php endif; ?>

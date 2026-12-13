@@ -52,7 +52,12 @@ final class DocumentController extends Controller
     public function show(int $documentId): void
     {
         $document = (new Documents())->findOwned($documentId, Auth::id()) ?? throw HttpException::notFound();
-        $this->render('documents/show', ['title' => $document['original_name'], 'document' => $document]);
+        $this->render('documents/show', [
+            'title'      => $document['original_name'],
+            'document'   => $document,
+            'canReplace' => !(new Documents())->isInAnyOrder($documentId),
+            'maxMb'      => intdiv((int) Config::get('uploads.max_file_bytes', 20 * 1024 * 1024), 1024 * 1024),
+        ]);
     }
 
     public function pages(int $documentId): void
@@ -64,6 +69,21 @@ final class DocumentController extends Controller
             $this->back([], $e->getMessage(), '/documents');
         }
         $this->redirect('/documents', 'success', 'Page count saved. The shop will confirm it.');
+    }
+
+    /** File replacement: one new file in place of this one. */
+    public function replace(int $documentId): void
+    {
+        $back = '/documents/' . $documentId;
+        try {
+            $stored = (new DocumentService())->replace($documentId, Auth::id(), Request::files('file')[0] ?? throw new UserError('Choose the new file.'));
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), $back);
+        }
+        if (!$stored['page_count_verified']) {
+            Session::message('warning', 'We could not count the pages of the new file. Type the page count on My files; the shop will check it.');
+        }
+        $this->redirect($back, 'success', 'File replaced. Cart items with this file now print all its pages.');
     }
 
     public function delete(int $documentId): void

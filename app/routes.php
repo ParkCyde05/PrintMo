@@ -43,6 +43,7 @@ $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->get('/forgot-password', [AuthController::class, 'showForgot']);
+$router->post('/forgot-password', [AuthController::class, 'forgot']);
 $router->get('/reset-password', [AuthController::class, 'showReset']);
 $router->post('/reset-password', [AuthController::class, 'reset']);
 
@@ -157,7 +158,7 @@ $router->post('/admin/customers/{id}/verify', [Admin\CustomerController::class, 
 $router->post('/admin/customers/{id}/reject', [Admin\CustomerController::class, 'reject'], $admin);
 $router->get('/admin/users', [Admin\UserController::class, 'index'], $admin);
 $router->post('/admin/users/{id}/toggle', [Admin\UserController::class, 'toggle'], $admin);
-$router->post('/admin/users/{id}/reset-link', [Admin\UserController::class, 'resetLink'], $admin);
+$router->post('/admin/users/{id}/reset-code', [Admin\UserController::class, 'resetCode'], $admin);
 $router->get('/admin/payouts', [Admin\PayoutController::class, 'index'], $admin);
 $router->post('/admin/payouts/{id}/paid', [Admin\PayoutController::class, 'paid'], $admin);
 $router->get('/admin/messages', [Admin\MessageController::class, 'index'], $admin);

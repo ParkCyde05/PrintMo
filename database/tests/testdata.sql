@@ -55,4 +55,4 @@ INSERT INTO cart_items (cart_item_id, cart_id, service_price_id, document_id, ty
 INSERT INTO cart_item_finishings VALUES (1,2);
 INSERT INTO notifications (user_id, order_id, type, title, message) VALUES (2,1,'order_placed','Order placed','Your order EPS-20261120-000001 was placed.');
 INSERT INTO account_activity_logs (user_id, action, ip_address) VALUES (2,'login','127.0.0.1');
-INSERT INTO password_reset_tokens (user_id, token_hash, created_by_user_id, expires_at) VALUES (3, REPEAT('a',64), 1, NOW() + INTERVAL 1 HOUR);
+INSERT INTO password_reset_tokens (user_id, code_hash, created_by_user_id, expires_at) VALUES (3, REPEAT('a',60), 1, NOW() + INTERVAL 1 HOUR);

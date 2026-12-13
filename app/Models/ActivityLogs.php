@@ -17,6 +17,15 @@ final class ActivityLogs extends Model
         );
     }
 
+    /** Did $userId have $action in the last $minutes? */
+    public function recent(int $userId, string $action, int $minutes): bool
+    {
+        return $this->value(
+            'SELECT 1 FROM account_activity_logs WHERE user_id = ? AND action = ? AND created_at > NOW() - INTERVAL ? MINUTE LIMIT 1',
+            [$userId, $action, $minutes]
+        ) !== null;
+    }
+
     public function forUser(int $userId, int $limit = 100): array
     {
         return $this->all(

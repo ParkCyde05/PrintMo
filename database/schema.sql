@@ -105,7 +105,7 @@ CREATE TABLE account_activity_logs (
   user_id    INT UNSIGNED NOT NULL,
   action     ENUM('registered','login','login_failed','logout','password_changed','password_reset',
                   'profile_updated','id_uploaded','id_verified','id_rejected',
-                  'account_activated','account_deactivated') NOT NULL,
+                  'account_activated','account_deactivated','reset_requested') NOT NULL,
   detail     VARCHAR(255) NULL,
   ip_address VARCHAR(45)  NULL,                               -- IPv4 or IPv6
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -114,18 +114,19 @@ CREATE TABLE account_activity_logs (
   CONSTRAINT fk_account_activity_logs_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- password_reset_tokens: admin-assisted reset (Q10). Only the SHA-256 hash
--- of the token is stored; the link itself is shown once to the admin.
+-- password_reset_tokens: admin-assisted reset (Q10). The admin makes a
+-- 6-digit code, shown to them once, and sends it to the person. Only a
+-- slow hash of it is stored, and it stops working after 5 wrong tries.
 CREATE TABLE password_reset_tokens (
   token_id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id            INT UNSIGNED NOT NULL,                  -- whose password is reset
-  token_hash         CHAR(64)     NOT NULL,                  -- hash('sha256', token)
+  code_hash          VARCHAR(255) NOT NULL,                  -- password_hash() of the 6-digit code; never the code
+  failed_attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,    -- wrong tries; at 5 the code is used up
   created_by_user_id INT UNSIGNED NOT NULL,                  -- the admin
   expires_at         DATETIME     NOT NULL,                  -- at most 1 hour after created_at
   used_at            DATETIME     NULL,                      -- NULL = not used yet (single use)
   created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (token_id),
-  UNIQUE KEY uq_password_reset_tokens_hash (token_hash),
   CONSTRAINT fk_password_reset_tokens_user  FOREIGN KEY (user_id)            REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_password_reset_tokens_admin FOREIGN KEY (created_by_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT chk_password_reset_tokens_expiry CHECK (expires_at > created_at AND expires_at <= created_at + INTERVAL 1 HOUR)

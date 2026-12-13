@@ -19,6 +19,12 @@ final class Users extends Model
         return $this->one('SELECT * FROM users WHERE email = ?', [$email]);
     }
 
+    /** Every account with this mobile number (+639XXXXXXXXX); the number is not unique. No index: fine for a school-sized table. */
+    public function findByPhone(string $phone): array
+    {
+        return $this->all('SELECT * FROM users WHERE phone = ?', [$phone]);
+    }
+
     public function emailExists(string $email): bool
     {
         return $this->value('SELECT 1 FROM users WHERE email = ?', [$email]) !== null;

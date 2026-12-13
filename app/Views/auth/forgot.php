@@ -7,13 +7,20 @@
     <div class="card">
       <div class="card-body p-4">
         <h1 class="h5 fw-bold mb-1">Forgot your password?</h1>
-        <p class="small text-muted-ep mb-3">PrintMo doesn't send email, so the admin resets passwords.</p>
-        <ol class="small ps-3 mb-4">
-          <li class="mb-1">Ask the PrintMo admin for a password reset link. Tell them the email you sign in with.</li>
-          <li class="mb-1">Open the link within 1 hour. It works only once.</li>
-          <li>Choose a new password, then sign in.</li>
-        </ol>
-        <a class="ep-signin-link small" href="<?= e(url('/login')) ?>">&larr; Back to sign in</a>
+        <p class="small text-muted-ep mb-4">Enter your email or the mobile number on your account. The PrintMo admin will send you a 6-digit code to choose a new password.</p>
+        <form method="post" action="<?= e(url('/forgot-password')) ?>" novalidate>
+          <?= csrf_field() ?>
+          <div class="mb-4">
+            <label class="form-label" for="account">Email or mobile number</label>
+            <input class="form-control<?= invalid('account') ?>" type="text" id="account" name="account" value="<?= e(old('account')) ?>" required maxlength="255" autocomplete="username" placeholder="you@email.com or 09171234567">
+            <?= feedback('account') ?>
+          </div>
+          <button class="btn btn-role w-100" type="submit">Request reset code</button>
+        </form>
+        <p class="small d-flex justify-content-between gap-2 mt-3 mb-0">
+          <a class="ep-signin-link" href="<?= e(url('/login')) ?>">&larr; Back to sign in</a>
+          <a class="ep-signin-link" href="<?= e(url('/reset-password')) ?>">I have a code</a>
+        </p>
       </div>
     </div>
   </div>

@@ -21,11 +21,17 @@ final class AuthService
 {
     public const MAX_FAILED_LOGINS = 5;
     public const LOCK_MINUTES = 15;
+    /** One "Forgot password?" request per account in this time, so the form cannot flood the admins. */
+    public const RESET_REQUEST_MINUTES = 60;
+    /** Wrong tries before a reset code stops working: 5 guesses of 1,000,000. */
+    public const RESET_CODE_TRIES = 5;
 
     /** The sign-in page's "As …" buttons and the account roles each one accepts. */
     public const BUTTON_ROLES = ['customer' => ['customer'], 'merchant' => ['merchant', 'shop_staff'], 'admin' => ['admin']];
 
     private const WRONG_LOGIN = 'Wrong email or password.';
+    /** A real hash to check against when there is nothing to check, so the time taken gives nothing away. */
+    private const DUMMY_HASH = '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO';
 
     private Users $users;
     private ActivityLogs $logs;
@@ -43,12 +49,12 @@ final class AuthService
         $user = $this->users->findByEmail($email);
         if ($user === null) {
             // Spend the same time as a real check, so response time doesn't reveal which emails exist.
-            password_verify($password, '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO');
+            password_verify($password, self::DUMMY_HASH);
             throw new UserError(self::WRONG_LOGIN);
         }
         $userId = (int) $user['user_id'];
         if ($this->users->isLocked($userId)) {
-            throw new UserError('Too many failed logins. Try again in ' . self::LOCK_MINUTES . ' minutes, or ask the admin for a reset link.');
+            throw new UserError('Too many failed logins. Try again in ' . self::LOCK_MINUTES . ' minutes, or ask the admin for a reset code.');
         }
         if ($user['locked_until'] !== null) {
             $this->users->clearFailedLogins($userId);   // the lock has run out: start counting again
@@ -99,41 +105,76 @@ final class AuthService
     }
 
     /**
-     * Admin-assisted reset (Q10): returns the raw token once. Only its
-     * SHA-256 hash is saved, so a database leak gives no usable links.
+     * "Forgot password?": tells the admins, who make the code. $account: an email, or a
+     * mobile number as +639XXXXXXXXX (several accounts may share one). Skips an unknown
+     * or deactivated account, and one that already asked within RESET_REQUEST_MINUTES.
      */
-    public function createResetToken(int $userId, int $adminId): string
+    public function requestReset(string $account): void
     {
-        $token = bin2hex(random_bytes(32));
-        Database::transaction(function () use ($userId, $adminId, $token): void {
+        foreach ($this->accounts($account) as $user) {
+            if ((int) $user['is_active'] !== 1 || $this->logs->recent((int) $user['user_id'], 'reset_requested', self::RESET_REQUEST_MINUTES)) {
+                continue;
+            }
+            $this->log((int) $user['user_id'], 'reset_requested', null);
+            (new NotificationService())->notifyAdmins('account', 'Password reset request', $user['first_name'] . ' ' . $user['last_name']
+                . ' (' . $user['email'] . ($user['phone'] !== null ? ', ' . $user['phone'] : '') . ', ' . label($user['role'])
+                . ') forgot their password. Make a reset code on the Users page and ' . ($user['phone'] !== null ? 'text or email' : 'email') . ' it to them.');
+        }
+    }
+
+    /**
+     * Admin-assisted reset (Q10): returns a random 6-digit code once. Only a
+     * password_hash() of it is saved, and any older code of the user stops working.
+     */
+    public function createResetCode(int $userId, int $adminId): string
+    {
+        $code = sprintf('%06d', random_int(0, 999999));
+        Database::transaction(function () use ($userId, $adminId, $code): void {
             $tokens = new ResetTokens();
             $tokens->expireOpenTokens($userId);
-            $tokens->create($userId, hash('sha256', $token), $adminId);
+            $tokens->create($userId, password_hash($code, PASSWORD_DEFAULT), $adminId);
         });
-        return $token;
+        return $code;
     }
 
-    /** The user of a usable token, or null (unknown, used or expired). */
-    public function userForToken(string $token): ?array
+    /**
+     * Sets a new password with the admin's code. $account as in requestReset(). Every
+     * wrong try counts against the account's code, which stops after RESET_CODE_TRIES.
+     * One message for every failure, so it doesn't reveal which accounts have a code.
+     */
+    public function resetWithCode(string $account, string $code, #[\SensitiveParameter] string $newPassword): void
     {
-        if (!preg_match('/^[0-9a-f]{64}$/', $token)) {
-            return null;
-        }
-        $row = (new ResetTokens())->findUsable(hash('sha256', $token));
-        return $row === null ? null : $this->users->find((int) $row['user_id']);
-    }
-
-    public function resetPassword(string $token, #[\SensitiveParameter] string $newPassword): void
-    {
-        Database::transaction(function () use ($token, $newPassword): void {
+        $code = preg_replace('/\D/', '', $code);   // "483 920" is fine too
+        $userId = Database::transaction(function () use ($account, $code, $newPassword): ?int {
             $tokens = new ResetTokens();
-            $row = preg_match('/^[0-9a-f]{64}$/', $token) ? $tokens->findUsable(hash('sha256', $token)) : null;
-            if ($row === null || !$tokens->markUsed((int) $row['token_id'])) {
-                throw new UserError('This reset link is not valid any more. Ask the admin for a new one.');
+            $checked = false;
+            foreach ($this->accounts($account) as $user) {
+                $row = $tokens->usableFor((int) $user['user_id']);
+                if ($row === null) {
+                    continue;
+                }
+                $checked = true;
+                if (password_verify($code, $row['code_hash']) && $tokens->markUsed((int) $row['token_id'])) {
+                    $this->users->updatePassword((int) $user['user_id'], password_hash($newPassword, PASSWORD_DEFAULT));
+                    $this->log((int) $user['user_id'], 'password_reset', 'Reset code from the admin');
+                    return (int) $user['user_id'];
+                }
+                $tokens->addFailure((int) $row['token_id'], self::RESET_CODE_TRIES);
             }
-            $this->users->updatePassword((int) $row['user_id'], password_hash($newPassword, PASSWORD_DEFAULT));
-            $this->log((int) $row['user_id'], 'password_reset', 'Reset link from the admin');
+            if (!$checked) {
+                password_verify($code, self::DUMMY_HASH);   // same time as a real check
+            }
+            return null;
         });
+        if ($userId === null) {   // thrown outside the transaction, so the wrong try stays counted
+            throw new UserError('Wrong or expired code. Check it, or ask the admin for a new one.');
+        }
+    }
+
+    /** The accounts an email or a +639XXXXXXXXX number points to. */
+    private function accounts(string $account): array
+    {
+        return str_contains($account, '@') ? array_filter([$this->users->findByEmail($account)]) : $this->users->findByPhone($account);
     }
 
     public function log(int $userId, string $action, ?string $detail): void

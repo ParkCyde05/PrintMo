@@ -35,9 +35,9 @@
             <td><span class="badge <?= (int) $u['is_active'] === 1 ? 'status-completed' : 'status-cancelled' ?>"><?= (int) $u['is_active'] === 1 ? 'Active' : 'Deactivated' ?></span></td>
             <td class="text-end">
               <div class="d-inline-flex gap-2">
-                <form method="post" action="<?= e(url('/admin/users/' . $u['user_id'] . '/reset-link')) ?>">
+                <form method="post" action="<?= e(url('/admin/users/' . $u['user_id'] . '/reset-code')) ?>">
                   <?= csrf_field() ?>
-                  <button class="btn btn-sm btn-outline-primary" type="submit">Reset link</button>
+                  <button class="btn btn-sm btn-outline-primary" type="submit">Reset code</button>
                 </form>
                 <form method="post" action="<?= e(url('/admin/users/' . $u['user_id'] . '/toggle')) ?>" data-confirm="<?= (int) $u['is_active'] === 1 ? 'Deactivate this account? The person can no longer log in.' : 'Activate this account?' ?>">
                   <?= csrf_field() ?>

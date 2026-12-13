@@ -111,7 +111,8 @@ rej "unknown role refused"               "INSERT INTO users (email,password_hash
 rej "rejected needs a reason"            "UPDATE customer_profiles SET verification_status='rejected', reviewed_at=NOW() WHERE user_id=3" 4025
 rej "reviewed needs reviewed_at"         "UPDATE customer_profiles SET verification_status='verified' WHERE user_id=3" 4025
 rej "school ID number unique"            "INSERT INTO customer_profiles (user_id,customer_type,school_id_number,id_photo_file_id) VALUES (5,'staff','2021-0001',4)" 1062
-rej "reset link max 1 hour"              "INSERT INTO password_reset_tokens (user_id,token_hash,created_by_user_id,expires_at) VALUES (3,REPEAT('b',64),1,NOW() + INTERVAL 2 HOUR)" 4025
+eq  "reset request can be logged"        "INSERT INTO account_activity_logs (user_id,action) VALUES (3,'reset_requested'); SELECT ROW_COUNT()" "1"
+rej "reset code max 1 hour"              "INSERT INTO password_reset_tokens (user_id,code_hash,created_by_user_id,expires_at) VALUES (3,REPEAT('b',60),1,NOW() + INTERVAL 2 HOUR)" 4025
 
 echo "== shops / catalog / stock"
 rej "discount above 100 refused"         "UPDATE shops SET student_discount_pct=150 WHERE shop_id=1" 4025

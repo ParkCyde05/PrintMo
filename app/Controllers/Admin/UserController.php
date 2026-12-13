@@ -13,7 +13,7 @@ use App\Models\Users;
 use App\Services\AccountService;
 use App\Services\AuthService;
 
-/** Admin: all accounts, activation/deactivation (M1-07) and reset links (Q10). */
+/** Admin: all accounts, activation/deactivation (M1-07) and reset codes (Q10). */
 final class UserController extends Controller
 {
     private const ROLES = ['customer', 'merchant', 'shop_staff', 'admin'];
@@ -45,12 +45,12 @@ final class UserController extends Controller
     }
 
     /** Creates a one-hour, single-use link and shows it once (it is never stored in plain text). */
-    public function resetLink(int $userId): void
+    public function resetCode(int $userId): void
     {
         $user = (new Users())->find($userId) ?? throw HttpException::notFound();
-        $token = (new AuthService())->createResetToken($userId, Auth::id());
+        $code = (new AuthService())->createResetCode($userId, Auth::id());
         $scheme = Request::isHttps() ? 'https' : 'http';
-        $link = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url('/reset-password?token=' . $token);
-        $this->render('admin/reset_link', ['title' => 'Reset link', 'user' => $user, 'link' => $link]);
+        $page = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url('/reset-password');
+        $this->render('admin/reset_code', ['title' => 'Reset code', 'user' => $user, 'code' => $code, 'page' => $page]);
     }
 }

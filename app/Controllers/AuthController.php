@@ -81,10 +81,32 @@ final class AuthController extends Controller
         $this->redirect('/', 'success', 'Welcome back, ' . $user['first_name'] . '!');
     }
 
-    /** "Forgot password?": the app sends no email, so this explains the admin-made reset link. */
+    /** "Forgot password?": the app sends no email, so the request goes to the admins, who make a reset code. */
     public function showForgot(): void
     {
         $this->render('auth/forgot', ['title' => 'Forgot password', 'bodyClass' => 'ep-portal ep-signin']);
+    }
+
+    /** Same answer for every email, so the page never shows which emails have an account. */
+    public function forgot(): void
+    {
+        $account = self::account();
+        if ($account === null) {
+            $this->back(['account' => self::ACCOUNT_ERROR], null, '/forgot-password');
+        }
+        (new AuthService())->requestReset($account);
+        Session::flash('old', ['account' => Request::input('account')]);   // fills the code page's first field
+        $this->redirect('/reset-password', 'success', 'Request sent. If an account uses that email or number, the PrintMo admin will send you a 6-digit code. Enter it here.');
+    }
+
+    private const ACCOUNT_ERROR = 'Enter your email, or a mobile number like 09171234567.';
+
+    /** The typed email, or the mobile number as +639XXXXXXXXX; null if it is neither. */
+    private static function account(): ?string
+    {
+        $account = trim(Request::input('account'));
+        $phone = Validator::normalizePhone($account);
+        return $phone ?? (filter_var($account, FILTER_VALIDATE_EMAIL) !== false && strlen($account) <= 255 ? $account : null);
     }
 
     public function logout(): void
@@ -141,22 +163,28 @@ final class AuthController extends Controller
 
     public function showReset(): void
     {
-        $token = Request::input('token');
-        $user = (new AuthService())->userForToken($token);
-        $this->render('auth/reset', ['title' => 'Set a new password', 'token' => $token, 'user' => $user]);
+        $this->render('auth/reset', ['title' => 'Reset password', 'bodyClass' => 'ep-portal ep-signin']);
     }
 
+    /** A malformed code is a field error and costs no try; only a well-formed wrong code counts. */
     public function reset(): void
     {
-        $token = Request::input('token');
+        $account = self::account();
+        $code = preg_replace('/\s/', '', Request::input('code'));
         $v = (new Validator(Request::all()))->password('password', 'password_confirm');
+        if ($account === null) {
+            $v->add('account', self::ACCOUNT_ERROR);
+        }
+        if (!preg_match('/^\d{6}$/', $code)) {
+            $v->add('code', 'Enter the 6-digit code from the admin.');
+        }
         if ($v->fails()) {
-            $this->back($v->errors(), null, '/reset-password?token=' . rawurlencode($token));
+            $this->back($v->errors(), null, '/reset-password');
         }
         try {
-            (new AuthService())->resetPassword($token, (string) $_POST['password']);
+            (new AuthService())->resetWithCode($account, $code, (string) $_POST['password']);
         } catch (UserError $e) {
-            $this->back([], $e->getMessage(), '/reset-password?token=' . rawurlencode($token));
+            $this->back([], $e->getMessage(), '/reset-password');
         }
         $this->redirect('/login', 'success', 'Your password is changed. Log in with the new password.');
     }

@@ -130,6 +130,22 @@ final class Orders extends Model
         );
     }
 
+    /** The customer-shop chat of one order, oldest first, with each sender's name and role. */
+    public function messages(int $orderId): array
+    {
+        return $this->all(
+            'SELECT m.*, u.first_name, u.last_name, u.role FROM order_messages m
+               JOIN users u ON u.user_id = m.sender_user_id
+              WHERE m.order_id = ? ORDER BY m.message_id',
+            [$orderId]
+        );
+    }
+
+    public function addMessage(int $orderId, int $senderUserId, string $body): void
+    {
+        $this->run('INSERT INTO order_messages (order_id, sender_user_id, body) VALUES (?, ?, ?)', [$orderId, $senderUserId, $body]);
+    }
+
     /** Page-count confirmations and corrections of one order (Q13 audit). */
     public function corrections(int $orderId): array
     {

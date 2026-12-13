@@ -133,6 +133,7 @@ $router->get('/orders/{id}', [OrderController::class, 'show'], $customer);
 $router->post('/orders/{id}/cancel', [OrderController::class, 'cancel'], $customer);
 $router->post('/orders/{id}/reorder', [OrderController::class, 'reorder'], $customer);
 $router->post('/orders/{id}/rating', [OrderController::class, 'rate'], $customer);
+$router->post('/orders/{id}/messages', [OrderController::class, 'message'], $customer);
 
 // Orders: shop side (merchant and staff)
 $router->get('/shop/dashboard', [Merchant\OrderController::class, 'dashboard'], $shop);
@@ -141,6 +142,7 @@ $router->get('/shop/orders/{id}', [Merchant\OrderController::class, 'show'], $sh
 $router->post('/shop/orders/{id}/status', [Merchant\OrderController::class, 'status'], $shop);
 $router->post('/shop/orders/{id}/cancel', [Merchant\OrderController::class, 'cancel'], $shop);
 $router->post('/shop/orders/{id}/payment', [Merchant\OrderController::class, 'payment'], $shop);
+$router->post('/shop/orders/{id}/messages', [Merchant\OrderController::class, 'message'], $shop);
 $router->post('/shop/order-items/{id}/pages', [Merchant\OrderController::class, 'pages'], $shop);
 
 // Admin (Modules 1 and 4 need an approver)

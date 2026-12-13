@@ -6,6 +6,7 @@
 /** @var array $finishings */
 /** @var array $history */
 /** @var array $corrections */
+/** @var array $messages the chat with the customer */
 /** @var string|null $next */
 /** @var bool $canCancel */
 use App\Services\PaymentService;
@@ -53,6 +54,8 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
     <?php endif; ?>
     <?= App\Core\View::capture('partials/order_items', ['items' => $items, 'finishings' => $finishings, 'order' => $order, 'forShop' => true]) ?>
     <?= App\Core\View::capture('partials/order_timeline', ['history' => $history]) ?>
+    <?= App\Core\View::capture('partials/messages', ['messages' => $messages, 'action' => '/shop/orders/' . $order['order_id'] . '/messages',
+        'heading' => 'Messages with ' . $order['first_name'] . ' ' . $order['last_name']]) ?>
     <?php if ($corrections !== []): ?>
       <div class="card mb-4">
         <div class="card-header">Page count checks</div>

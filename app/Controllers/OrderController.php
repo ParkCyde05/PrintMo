@@ -11,6 +11,7 @@ use App\Core\Request;
 use App\Core\UserError;
 use App\Models\Orders;
 use App\Models\ShopRatings;
+use App\Services\MessageService;
 use App\Services\OrderService;
 
 /** The customer's orders: list, details with timeline, cancel, quick reorder (Modules 2 and 10). */
@@ -37,6 +38,7 @@ final class OrderController extends Controller
             'items'      => $orders->items($orderId),
             'finishings' => $orders->finishings($orderId),
             'history'    => $orders->history($orderId),
+            'messages'   => $orders->messages($orderId),
             'canCancel'  => OrderService::canCancel($order['status'], 'customer'),
             'myStars'    => $order['status'] === 'completed' ? (new ShopRatings())->starsBy(Auth::id(), (int) $order['shop_id']) : null,
         ]);
@@ -55,6 +57,18 @@ final class OrderController extends Controller
         }
         (new ShopRatings())->rate(Auth::id(), (int) $order['shop_id'], $stars);
         $this->redirect('/orders/' . $orderId, 'success', 'Thanks for rating ' . $order['shop_name'] . '.');
+    }
+
+    /** A message to the shop about this order. */
+    public function message(int $orderId): void
+    {
+        $order = (new Orders())->forCustomer($orderId, Auth::id()) ?? throw HttpException::notFound();
+        try {
+            (new MessageService())->sendOnOrder($order, Auth::user(), Request::input('body'));
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), '/orders/' . $orderId . '#messages');
+        }
+        $this->redirect('/orders/' . $orderId . '#messages', 'success', 'Message sent to ' . $order['shop_name'] . '.');
     }
 
     public function cancel(int $orderId): void

@@ -11,6 +11,7 @@ use App\Core\Request;
 use App\Core\UserError;
 use App\Models\Orders;
 use App\Models\Stock;
+use App\Services\MessageService;
 use App\Services\OrderService;
 
 /** The shop's orders (merchant and staff): list, details, status, cancel, payment, page counts (Module 10). */
@@ -56,6 +57,7 @@ final class OrderController extends Controller
             'finishings'  => $orders->finishings($orderId),
             'history'     => $orders->history($orderId),
             'corrections' => $orders->corrections($orderId),
+            'messages'    => $orders->messages($orderId),
             'paper'       => $order['status'] === 'pending' ? $orders->paperNeeds($orderId) : [],
             'next'        => OrderService::NEXT[$order['status']] ?? null,
             'canCancel'   => OrderService::canCancel($order['status'], 'shop'),
@@ -75,6 +77,18 @@ final class OrderController extends Controller
             $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
         }
         $this->redirect('/shop/orders/' . $orderId, 'success', 'Order moved to "' . label(Request::input('to')) . '". The customer was notified.');
+    }
+
+    /** A message to the customer about this order. */
+    public function message(int $orderId): void
+    {
+        $order = (new Orders())->forShop($orderId, Auth::shopId()) ?? throw HttpException::notFound();
+        try {
+            (new MessageService())->sendOnOrder($order, Auth::user(), Request::input('body'));
+        } catch (UserError $e) {
+            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId . '#messages');
+        }
+        $this->redirect('/shop/orders/' . $orderId . '#messages', 'success', 'Message sent to the customer.');
     }
 
     public function cancel(int $orderId): void

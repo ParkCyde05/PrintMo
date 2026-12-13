@@ -166,6 +166,8 @@ rej "payout amount > 0"                  "INSERT INTO merchant_payouts (shop_id,
 echo "== messages"
 rej "blank message refused"              "INSERT INTO messages (thread_user_id,sender_user_id,body) VALUES (2,2,'   ')" 4025
 rej "message from unknown user refused"  "INSERT INTO messages (thread_user_id,sender_user_id,body) VALUES (2,999,'Hi')" 1452
+rej "blank order message refused"        "INSERT INTO order_messages (order_id,sender_user_id,body) VALUES (1,2,' ')" 4025
+rej "message on unknown order refused"   "INSERT INTO order_messages (order_id,sender_user_id,body) VALUES (999,2,'Hi')" 1452
 eq  "message notification type accepted" "INSERT INTO notifications (user_id,type,title,message) VALUES (1,'message','Message from Juan','Hi'); SELECT ROW_COUNT()" "1"
 
 echo "== view"

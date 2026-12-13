@@ -34,4 +34,24 @@ final class MessageServiceTest extends TestCase
         $this->expectExceptionMessage($error);
         (new MessageService())->send($owner, $sender, $body);
     }
+
+    public static function refusedOnOrder(): array
+    {
+        $order    = ['order_id' => 1, 'customer_user_id' => 2, 'shop_id' => 1, 'order_number' => 'EPS-20261206-000001'];
+        $customer = ['user_id' => 2, 'role' => 'customer'];
+        return [
+            'another customer'       => [$order, ['user_id' => 7, 'role' => 'customer'], 'Hi', 'You cannot write about this order.'],
+            'an admin'               => [$order, ['user_id' => 1, 'role' => 'admin'], 'Hi', 'You cannot write about this order.'],
+            'blank from the customer' => [$order, $customer, ' ', 'Write a message first.'],
+            'too long from the shop' => [$order, ['user_id' => 6, 'role' => 'shop_staff'], str_repeat('a', MessageService::MAX_LENGTH + 1), 'Keep the message under 1000 characters.'],
+        ];
+    }
+
+    #[DataProvider('refusedOnOrder')]
+    public function testRefusedOnOrder(array $order, array $sender, string $body, string $error): void
+    {
+        $this->expectException(UserError::class);
+        $this->expectExceptionMessage($error);
+        (new MessageService())->sendOnOrder($order, $sender, $body);
+    }
 }

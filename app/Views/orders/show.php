@@ -3,6 +3,7 @@
 /** @var array $items */
 /** @var array $finishings */
 /** @var array $history */
+/** @var array $messages the chat with the shop */
 /** @var bool $canCancel */
 /** @var int|null $myStars the customer's current rating of this shop (completed orders only) */
 ?>
@@ -27,6 +28,8 @@
     <?php endif; ?>
     <?= App\Core\View::capture('partials/order_items', ['items' => $items, 'finishings' => $finishings, 'order' => $order]) ?>
     <?= App\Core\View::capture('partials/order_timeline', ['history' => $history]) ?>
+    <?= App\Core\View::capture('partials/messages', ['messages' => $messages, 'action' => '/orders/' . $order['order_id'] . '/messages',
+        'heading' => 'Messages with ' . $order['shop_name'], 'shopName' => $order['shop_name']]) ?>
   </div>
   <div class="col-lg-4">
     <div class="card mb-4">

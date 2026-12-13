@@ -2,7 +2,7 @@
 -- PrintMo - database schema
 -- File: database/schema.sql            Target: MariaDB 10.4 (XAMPP)
 --
--- Creates the eprinting database: 30 tables and 1 view.
+-- Creates the eprinting database: 31 tables and 1 view.
 -- Run order: schema.sql -> seed.sql (Phase 3) -> app_user.sql
 -- How:       phpMyAdmin > server home (no database selected) > Import.
 -- Design:    docs/phase-2-design.md
@@ -620,6 +620,21 @@ CREATE TABLE messages (
   CONSTRAINT fk_messages_sender FOREIGN KEY (sender_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- order_messages: the chat between the customer and the shop (owner and
+-- staff) about one order. PHP checks the sender belongs to the order.
+CREATE TABLE order_messages (
+  message_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  order_id        INT UNSIGNED  NOT NULL,
+  sender_user_id  INT UNSIGNED  NOT NULL,                     -- the customer, or the shop's owner or staff
+  body            VARCHAR(1000) NOT NULL,
+  created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (message_id),
+  KEY idx_order_messages_order (order_id),                    -- one chat, in message_id order
+  CONSTRAINT chk_order_messages_body CHECK (CHAR_LENGTH(TRIM(body)) > 0),
+  CONSTRAINT fk_order_messages_order  FOREIGN KEY (order_id)       REFERENCES orders (order_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT fk_order_messages_sender FOREIGN KEY (sender_user_id) REFERENCES users (user_id)   ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- =====================================================================
 -- VIEW - the "can be ordered now" rule, written once
@@ -665,7 +680,7 @@ WHERE sp.is_available = 1
   AND (pt.is_paper = 0 OR st.sheets_on_hand > 0);   -- scans (PDF file) use no paper
 
 
--- Done. Expected: tables_created = 30, views_created = 1.
+-- Done. Expected: tables_created = 31, views_created = 1.
 SELECT
   (SELECT COUNT(*) FROM information_schema.TABLES
     WHERE TABLE_SCHEMA = 'eprinting' AND TABLE_TYPE = 'BASE TABLE') AS tables_created,

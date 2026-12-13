@@ -52,6 +52,7 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: var(--ep-ink); let
 .i-store { --ico: url(../icons/store.svg); }
 .i-list { --ico: url(../icons/list.svg); }
 .i-bell { --ico: url(../icons/bell.svg); }
+.i-chat { --ico: url(../icons/chat.svg); }
 .i-cart { --ico: url(../icons/cart.svg); }
 .i-search { --ico: url(../icons/search.svg); }
 .i-upload { --ico: url(../icons/upload.svg); }

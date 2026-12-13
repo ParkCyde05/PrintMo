@@ -14,6 +14,7 @@ use App\Controllers\CheckoutController;
 use App\Controllers\DocumentController;
 use App\Controllers\FavoriteController;
 use App\Controllers\HomeController;
+use App\Controllers\MessageController;
 use App\Controllers\Merchant;
 use App\Controllers\NotificationController;
 use App\Controllers\OrderController;
@@ -59,6 +60,11 @@ $router->get('/profile/history', [ProfileController::class, 'history'], $loggedI
 $router->get('/notifications', [NotificationController::class, 'index'], $loggedIn);
 $router->post('/notifications/read-all', [NotificationController::class, 'readAll'], $loggedIn);
 $router->post('/notifications/{id}/read', [NotificationController::class, 'read'], $loggedIn);
+
+// Messages with the admins: customers and merchants (even before the shop is verified)
+$writesToAdmin = [new RequireLogin(), new RequireRole('customer', 'merchant')];
+$router->get('/messages', [MessageController::class, 'index'], $writesToAdmin);
+$router->post('/messages', [MessageController::class, 'send'], $writesToAdmin);
 
 // Activity and history (Module 2)
 $router->get('/activity', [ActivityController::class, 'index'], $customer);
@@ -152,3 +158,6 @@ $router->post('/admin/users/{id}/toggle', [Admin\UserController::class, 'toggle'
 $router->post('/admin/users/{id}/reset-link', [Admin\UserController::class, 'resetLink'], $admin);
 $router->get('/admin/payouts', [Admin\PayoutController::class, 'index'], $admin);
 $router->post('/admin/payouts/{id}/paid', [Admin\PayoutController::class, 'paid'], $admin);
+$router->get('/admin/messages', [Admin\MessageController::class, 'index'], $admin);
+$router->get('/admin/messages/{id}', [Admin\MessageController::class, 'show'], $admin);
+$router->post('/admin/messages/{id}', [Admin\MessageController::class, 'reply'], $admin);

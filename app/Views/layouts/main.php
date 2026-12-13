@@ -20,10 +20,11 @@ $bell = ['/notifications', 'Notifications', 'bell', $nav['unread']];
 $links = match ($role) {
     'merchant'   => [['/shop/dashboard', 'Dashboard', 'home', 0], ['/shop/orders', 'Order queue', 'list', 0], ['/shop/services', 'Services & pricing', 'store', 0],
                      ['/shop/finishing', 'Finishing', 'layers', 0], ['/shop/stock', 'Inventory', 'package', 0], ['/shop/staff', 'Staff', 'users', 0],
-                     ['/shop/earnings', 'Earnings', 'chart', 0], ['/shop/details', 'Shop settings', 'settings', 0], $bell],
+                     ['/shop/earnings', 'Earnings', 'chart', 0], ['/shop/details', 'Shop settings', 'settings', 0], ['/messages', 'Message the admin', 'chat', 0], $bell],
     'shop_staff' => [['/shop/dashboard', 'Dashboard', 'home', 0], ['/shop/orders', 'Order queue', 'list', 0], ['/shop/stock', 'Inventory', 'package', 0], $bell],
     'admin'      => [['/admin/overview', 'Overview', 'home', 0], ['/admin/customers', 'Verifications', 'shield', 0], ['/admin/users', 'Users', 'users', 0],
-                     ['/admin/shops', 'Shops', 'store', 0], ['/admin/reports', 'Reports', 'chart', 0], ['/admin/payouts', 'Payouts', 'package', 0], $bell],
+                     ['/admin/shops', 'Shops', 'store', 0], ['/admin/reports', 'Reports', 'chart', 0], ['/admin/payouts', 'Payouts', 'package', 0],
+                     ['/admin/messages', 'Messages', 'chat', 0], $bell],
     default      => [],
 };
 $section = match ($role) {
@@ -96,6 +97,7 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
             <li><a class="dropdown-item" href="<?= e(url('/activity')) ?>">Activity</a></li>
             <li><a class="dropdown-item" href="<?= e(url('/profile')) ?>">Profile and password</a></li>
             <li><a class="dropdown-item" href="<?= e(url('/profile/history')) ?>">Account history</a></li>
+            <li><a class="dropdown-item" href="<?= e(url('/messages')) ?>">Message the admin</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
               <form method="post" action="<?= e(url('/logout')) ?>">

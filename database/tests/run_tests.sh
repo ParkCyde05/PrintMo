@@ -163,6 +163,11 @@ rej "only 'unclaimed' may have no user"  "INSERT INTO order_status_history (orde
 rej "paid payout needs admin + time"     "INSERT INTO merchant_payouts (shop_id,amount,status,requested_by_user_id) VALUES (1,5,'paid',4)" 4025
 rej "payout amount > 0"                  "INSERT INTO merchant_payouts (shop_id,amount,requested_by_user_id) VALUES (1,0,4)" 4025
 
+echo "== messages"
+rej "blank message refused"              "INSERT INTO messages (thread_user_id,sender_user_id,body) VALUES (2,2,'   ')" 4025
+rej "message from unknown user refused"  "INSERT INTO messages (thread_user_id,sender_user_id,body) VALUES (2,999,'Hi')" 1452
+eq  "message notification type accepted" "INSERT INTO notifications (user_id,type,title,message) VALUES (1,'message','Message from Juan','Hi'); SELECT ROW_COUNT()" "1"
+
 echo "== view"
 eq  "pending shop hidden, out-of-stock hidden" "SELECT GROUP_CONCAT(service_price_id ORDER BY service_price_id) FROM v_orderable_options" "1,2,3"
 eq  "temporarily closed shop hidden"     "UPDATE shops SET is_temporarily_closed=1 WHERE shop_id=1; SELECT COUNT(*) FROM v_orderable_options; UPDATE shops SET is_temporarily_closed=0 WHERE shop_id=1" "0"

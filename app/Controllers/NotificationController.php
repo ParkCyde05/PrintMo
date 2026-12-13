@@ -51,6 +51,8 @@ final class NotificationController extends Controller
             $row['type'] === 'shop' && $role === 'admin'   => '/admin/shops',
             $row['type'] === 'shop' && $shopSide           => '/shop/status',
             $row['type'] === 'account'                     => '/profile',
+            $row['type'] === 'message' && $role === 'admin' => '/admin/messages',
+            $row['type'] === 'message'                     => '/messages',
             default                                        => '/notifications',
         };
     }

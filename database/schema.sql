@@ -2,7 +2,7 @@
 -- PrintMo - database schema
 -- File: database/schema.sql            Target: MariaDB 10.4 (XAMPP)
 --
--- Creates the eprinting database: 29 tables and 1 view.
+-- Creates the eprinting database: 30 tables and 1 view.
 -- Run order: schema.sql -> seed.sql (Phase 3) -> app_user.sql
 -- How:       phpMyAdmin > server home (no database selected) > Import.
 -- Design:    docs/phase-2-design.md
@@ -593,7 +593,7 @@ CREATE TABLE notifications (
   type            ENUM('order_placed','new_order','order_confirmed','order_status','printing_progress',
                        'ready_for_pickup','pickup_reminder','order_unclaimed','order_cancelled',
                        'payment_confirmed','payment_failed','page_count_changed','low_stock',
-                       'account','shop','payout') NOT NULL,
+                       'account','shop','payout','message') NOT NULL,
   title           VARCHAR(100) NOT NULL,
   message         VARCHAR(500) NOT NULL,
   is_read         BOOLEAN      NOT NULL DEFAULT 0,
@@ -602,6 +602,22 @@ CREATE TABLE notifications (
   KEY idx_notifications_user_read_created (user_id, is_read, created_at),  -- badge + newest-first list
   CONSTRAINT fk_notifications_user  FOREIGN KEY (user_id)  REFERENCES users (user_id)   ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_notifications_order FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- messages: a customer's or merchant's conversation with the admins.
+-- One conversation per account (thread_user_id); any admin may reply. PHP
+-- checks the roles. No read flag: each message also sends a notification.
+CREATE TABLE messages (
+  message_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  thread_user_id  INT UNSIGNED  NOT NULL,                     -- the customer or merchant
+  sender_user_id  INT UNSIGNED  NOT NULL,                     -- that account, or an admin
+  body            VARCHAR(1000) NOT NULL,
+  created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (message_id),
+  KEY idx_messages_thread (thread_user_id),                   -- one conversation, in message_id order
+  CONSTRAINT chk_messages_body CHECK (CHAR_LENGTH(TRIM(body)) > 0),
+  CONSTRAINT fk_messages_thread FOREIGN KEY (thread_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT fk_messages_sender FOREIGN KEY (sender_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -649,7 +665,7 @@ WHERE sp.is_available = 1
   AND (pt.is_paper = 0 OR st.sheets_on_hand > 0);   -- scans (PDF file) use no paper
 
 
--- Done. Expected: tables_created = 28, views_created = 1.
+-- Done. Expected: tables_created = 30, views_created = 1.
 SELECT
   (SELECT COUNT(*) FROM information_schema.TABLES
     WHERE TABLE_SCHEMA = 'eprinting' AND TABLE_TYPE = 'BASE TABLE') AS tables_created,

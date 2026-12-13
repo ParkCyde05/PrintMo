@@ -31,7 +31,7 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
    ```
    This creates `vendor/` (PDF page counter `smalot/pdfparser`, and PHPUnit for the tests). `vendor/` is never committed.
 7. **Database** (phpMyAdmin, http://localhost/phpmyadmin, server home with no database selected → Import):
-   1. `database/schema.sql`: creates the `eprinting` database (29 tables, 1 view).
+   1. `database/schema.sql`: creates the `eprinting` database (30 tables, 1 view).
    2. `database/seed.sql`: demo shops, services, prices and accounts.
    3. `database/app_user.sql`: open it in a text editor, copy it into the **SQL** tab, replace `CHANGE_ME` with a strong password **there** (not in the file), and run it. It creates the `eprinting_app` account and removes the old `printmo_app` account.
 8. **Configuration**: copy `app/Config/config.example.php` to `app/Config/config.php` and put the same password in `'password'`. `config.php` is git-ignored.

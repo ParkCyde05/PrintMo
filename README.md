@@ -40,6 +40,10 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
     - Program: `C:\xampp\php\php.exe`
     - Arguments: `C:\xampp\eprinting\scripts\scheduled_tasks.php`
     - It is safe to run more than once: it never sends the same reminder twice.
+11. **Email notifications** (optional): every notification can also go out as an email. In `config.php`, set `'mail' => ['mode' => ...]`:
+    - `'file'`: each email is saved as an `.eml` file in `storage/mail/`. Open it in Outlook or Thunderbird to show it. No email account needed.
+    - `'mail'`: sent with PHP `mail()`, on a server whose PHP can send email (most web hosts).
+    - `'off'`: no emails (the default).
 
 ### Demo accounts (from seed.sql)
 

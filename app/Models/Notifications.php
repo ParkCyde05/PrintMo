@@ -9,11 +9,25 @@ use App\Core\Model;
 /** notifications: in-app messages. The rows are also the history (M3-09). */
 final class Notifications extends Model
 {
-    public function create(int $userId, string $type, string $title, string $message, ?int $orderId): void
+    public function create(int $userId, string $type, string $title, string $message, ?int $orderId): int
     {
-        $this->run(
+        return $this->insert(
             'INSERT INTO notifications (user_id, order_id, type, title, message) VALUES (?, ?, ?, ?, ?)',
             [$userId, $orderId, $type, $title, $message]
+        );
+    }
+
+    /** The saved ones of these notifications, with the active recipient's email, for MailService. */
+    public function forEmail(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        return $this->all(
+            'SELECT n.title, n.message, u.email, u.first_name FROM notifications n JOIN users u ON u.user_id = n.user_id
+              WHERE n.notification_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') AND u.is_active = 1
+              ORDER BY n.notification_id',
+            array_values($ids)
         );
     }
 

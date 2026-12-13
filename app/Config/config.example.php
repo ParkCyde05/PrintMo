@@ -7,6 +7,14 @@ return [
     'app' => [
         'name'  => 'PrintMo',
         'debug' => false,   // true shows error details on screen; keep false for demos
+        'url'   => 'http://localhost/printmo',   // used for links in emails
+    ],
+    'mail' => [
+        // Email copies of the notifications. 'off'; 'file' = each email is an .eml file in
+        // storage/mail (open it to show it, no email account needed); 'mail' = PHP mail(),
+        // for a server whose PHP can send email (most web hosts).
+        'mode' => 'off',
+        'from' => 'PrintMo <no-reply@printmo.test>',
     ],
     'db' => [
         'host'     => '127.0.0.1',

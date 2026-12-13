@@ -7,7 +7,7 @@
     <div class="card">
       <div class="card-body p-4">
         <h1 class="h5 fw-bold mb-1">Reset your password</h1>
-        <p class="small text-muted-ep mb-4">Enter the 6-digit code the PrintMo admin sent you, then choose a new password.</p>
+        <p class="small text-muted-ep mb-4">Enter the 6-digit code we sent to your email or phone, then choose a new password.</p>
         <form method="post" action="<?= e(url('/reset-password')) ?>" novalidate>
           <?= csrf_field() ?>
           <div class="mb-3">

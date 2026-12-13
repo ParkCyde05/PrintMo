@@ -114,15 +114,15 @@ CREATE TABLE account_activity_logs (
   CONSTRAINT fk_account_activity_logs_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- password_reset_tokens: admin-assisted reset (Q10). The admin makes a
--- 6-digit code, shown to them once, and sends it to the person. Only a
+-- password_reset_tokens: reset codes (Q10). "Forgot password?" makes a
+-- 6-digit code and emails or texts it, or the admin makes one and sends it. Only a
 -- slow hash of it is stored, and it stops working after 5 wrong tries.
 CREATE TABLE password_reset_tokens (
   token_id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id            INT UNSIGNED NOT NULL,                  -- whose password is reset
   code_hash          VARCHAR(255) NOT NULL,                  -- password_hash() of the 6-digit code; never the code
   failed_attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,    -- wrong tries; at 5 the code is used up
-  created_by_user_id INT UNSIGNED NOT NULL,                  -- the admin
+  created_by_user_id INT UNSIGNED NOT NULL,                  -- the admin, or the user who asked for the code
   expires_at         DATETIME     NOT NULL,                  -- at most 1 hour after created_at
   used_at            DATETIME     NULL,                      -- NULL = not used yet (single use)
   created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -157,7 +157,7 @@ CREATE TABLE shops (
   prep_minutes               SMALLINT UNSIGNED NOT NULL DEFAULT 15,    -- estimated time (Q14)
   minutes_per_100_pages      SMALLINT UNSIGNED NOT NULL DEFAULT 10,    -- estimated time (Q14)
   verification_status        ENUM('pending','verified','rejected') NOT NULL DEFAULT 'pending',
-  reviewed_by_user_id        INT UNSIGNED      NULL,         -- the admin
+  reviewed_by_user_id        INT UNSIGNED      NULL,         -- the admin, or the user who asked for the code
   reviewed_at                DATETIME          NULL,
   rejection_reason           VARCHAR(255)      NULL,
   is_active                  BOOLEAN           NOT NULL DEFAULT 1,   -- admin's switch (M4-07)
@@ -569,7 +569,7 @@ CREATE TABLE merchant_payouts (
   status               ENUM('requested','paid') NOT NULL DEFAULT 'requested',
   requested_by_user_id INT UNSIGNED  NOT NULL,                -- the merchant
   requested_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  paid_by_user_id      INT UNSIGNED  NULL,                    -- the admin
+  paid_by_user_id      INT UNSIGNED  NULL,                    -- the admin, or the user who asked for the code
   paid_at              DATETIME      NULL,
   PRIMARY KEY (payout_id),
   KEY idx_merchant_payouts_shop_status (shop_id, status),

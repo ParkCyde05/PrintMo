@@ -7,7 +7,7 @@
     <div class="card">
       <div class="card-body p-4">
         <h1 class="h5 fw-bold mb-1">Forgot your password?</h1>
-        <p class="small text-muted-ep mb-4">Enter your email or the mobile number on your account. The PrintMo admin will send you a 6-digit code to choose a new password.</p>
+        <p class="small text-muted-ep mb-4">Enter your email or the mobile number on your account. We'll send you a 6-digit code by email, and by text if your account has a mobile number.</p>
         <form method="post" action="<?= e(url('/forgot-password')) ?>" novalidate>
           <?= csrf_field() ?>
           <div class="mb-4">
@@ -15,7 +15,7 @@
             <input class="form-control<?= invalid('account') ?>" type="text" id="account" name="account" value="<?= e(old('account')) ?>" required maxlength="255" autocomplete="username" placeholder="you@email.com or 09171234567">
             <?= feedback('account') ?>
           </div>
-          <button class="btn btn-role w-100" type="submit">Request reset code</button>
+          <button class="btn btn-role w-100" type="submit">Send code</button>
         </form>
         <p class="small d-flex justify-content-between gap-2 mt-3 mb-0">
           <a class="ep-signin-link" href="<?= e(url('/login')) ?>">&larr; Back to sign in</a>

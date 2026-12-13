@@ -96,7 +96,7 @@ final class AuthController extends Controller
         }
         (new AuthService())->requestReset($account);
         Session::flash('old', ['account' => Request::input('account')]);   // fills the code page's first field
-        $this->redirect('/reset-password', 'success', 'Request sent. If an account uses that email or number, the PrintMo admin will send you a 6-digit code. Enter it here.');
+        $this->redirect('/reset-password', 'success', 'If an account uses that email or number, we sent its 6-digit code by email, and by text if it has a mobile number. Enter it here.');
     }
 
     private const ACCOUNT_ERROR = 'Enter your email, or a mobile number like 09171234567.';
@@ -176,7 +176,7 @@ final class AuthController extends Controller
             $v->add('account', self::ACCOUNT_ERROR);
         }
         if (!preg_match('/^\d{6}$/', $code)) {
-            $v->add('code', 'Enter the 6-digit code from the admin.');
+            $v->add('code', 'Enter the 6-digit code we sent you.');
         }
         if ($v->fails()) {
             $this->back($v->errors(), null, '/reset-password');

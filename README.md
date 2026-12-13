@@ -40,10 +40,13 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
     - Program: `C:\xampp\php\php.exe`
     - Arguments: `C:\xampp\eprinting\scripts\scheduled_tasks.php`
     - It is safe to run more than once: it never sends the same reminder twice.
-11. **Email notifications** (optional): every notification can also go out as an email. In `config.php`, set `'mail' => ['mode' => ...]`:
+11. **Email and text** (optional): "Forgot password?" emails a 6-digit code, and texts it if the account has a mobile number. Every notification can also go out as an email. In `config.php`, set `'mail' => ['mode' => ...]`:
     - `'file'`: each email is saved as an `.eml` file in `storage/mail/`. Open it in Outlook or Thunderbird to show it. No email account needed.
+    - `'smtp'`: sent from a Gmail account. Fill in `mail.smtp.user` with the Gmail address and `mail.smtp.password` with a Gmail app password (Google account > Security > 2-Step Verification > App passwords).
     - `'mail'`: sent with PHP `mail()`, on a server whose PHP can send email (most web hosts).
     - `'off'`: no emails (the default).
+
+    For texts, put a Semaphore API key (semaphore.co, paid per message) in `sms.api_key`. With no email and no text set up, a reset request goes to the admin, who makes the code on the Users page.
 
 ### Demo accounts (from seed.sql)
 

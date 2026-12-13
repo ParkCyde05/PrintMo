@@ -10,11 +10,23 @@ return [
         'url'   => 'http://localhost/printmo',   // used for links in emails
     ],
     'mail' => [
-        // Email copies of the notifications. 'off'; 'file' = each email is an .eml file in
-        // storage/mail (open it to show it, no email account needed); 'mail' = PHP mail(),
-        // for a server whose PHP can send email (most web hosts).
+        // Password reset codes and email copies of the notifications. 'off'; 'file' = each email
+        // is an .eml file in storage/mail (open it to show it, no email account needed);
+        // 'smtp' = sent from the email account below; 'mail' = PHP mail(), for a server
+        // whose PHP can send email (most web hosts).
         'mode' => 'off',
-        'from' => 'PrintMo <no-reply@printmo.test>',
+        'from' => 'PrintMo <no-reply@printmo.test>',   // for 'smtp' with Gmail: PrintMo <the Gmail address>
+        'smtp' => [
+            'host'     => 'smtp.gmail.com',
+            'port'     => 465,
+            'user'     => '',   // the Gmail address
+            'password' => '',   // a Gmail app password (Google account > Security > App passwords), not the account password
+        ],
+    ],
+    'sms' => [
+        // Reset codes by text, through Semaphore (semaphore.co). Leave api_key empty for no texts.
+        'api_key' => '',
+        'sender'  => '',   // a sender name approved on the Semaphore account; empty = the account's default
     ],
     'db' => [
         'host'     => '127.0.0.1',

@@ -52,7 +52,8 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
   <title><?= e($pageTitle !== '' ? $pageTitle . ' · ' : '') ?><?= e(Config::get('app.name', 'PrintMo')) ?></title>
   <link rel="icon" type="image/png" href="<?= e(url('/assets/icons/logo.png')) ?>">
   <link rel="stylesheet" href="<?= e(url('/assets/vendor/bootstrap/bootstrap.min.css')) ?>">
-  <link rel="stylesheet" href="<?= e(url('/assets/css/app.css')) ?>">
+  <?php /* ?v= changes with the file, so browsers fetch our CSS and JS again after every change. */ ?>
+  <link rel="stylesheet" href="<?= e(url('/assets/css/app.css') . '?v=' . filemtime(BASE_PATH . '/public/assets/css/app.css')) ?>">
   <script>
     // Light or dark before the first paint, so a dark page never flashes white: the saved choice, else the device setting.
     try { document.documentElement.dataset.bsTheme = localStorage.getItem('ep-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
@@ -189,6 +190,6 @@ $themeButton = '<button type="button" class="ep-theme-btn" data-ep-theme aria-pr
 <p class="visually-hidden" role="status" id="ep-loading"></p>
 
 <script src="<?= e(url('/assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
-<script src="<?= e(url('/assets/js/app.js')) ?>"></script>
+<script src="<?= e(url('/assets/js/app.js') . '?v=' . filemtime(BASE_PATH . '/public/assets/js/app.js')) ?>"></script>
 </body>
 </html>

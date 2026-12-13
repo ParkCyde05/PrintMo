@@ -4,6 +4,7 @@
 /** @var array $options */
 /** @var array $documents */
 /** @var int $maxMb */
+/** @var int $maxFiles */
 /** @var array $finishing */
 use App\Services\CartService;
 use App\Services\DocumentService;
@@ -52,14 +53,15 @@ $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old'
             <?php endforeach; ?>
           </select>
         <?php endif; ?>
-        <label class="form-label small" for="file"><?= $documents === [] ? 'Upload a file' : 'Or upload a new one' ?> (up to <?= e($maxMb) ?> MB)</label>
-        <input class="form-control" type="file" id="file" name="file" accept="<?= $mode === 'image_only' ? '.jpg,.jpeg,.png,image/jpeg,image/png' : '.pdf,.docx,.jpg,.jpeg,.png' ?>">
+        <label class="form-label small" for="files"><?= $documents === [] ? 'Upload files' : 'Or upload new ones' ?> (up to <?= e($maxFiles) ?> files, <?= e($maxMb) ?> MB each)</label>
+        <input class="form-control" type="file" id="files" name="files[]" multiple data-max-files="<?= e($maxFiles) ?>" aria-describedby="files-help" accept="<?= $mode === 'image_only' ? '.jpg,.jpeg,.png,image/jpeg,image/png' : '.pdf,.docx,.jpg,.jpeg,.png' ?>">
+        <div class="form-text" id="files-help">Choose files again to add more. Each file becomes its own cart item, with the options below.</div>
       </fieldset>
       <?php if ($mode === 'any_document'): ?>
         <div class="mb-3">
           <label class="form-label" for="page_selection">Pages to print</label>
           <input class="form-control" id="page_selection" name="page_selection" maxlength="100" placeholder="All pages" value="<?= e(old('page_selection')) ?>">
-          <div class="form-text">Leave empty for all pages, or type pages and ranges, like 1-5, 8, 10-12.</div>
+          <div class="form-text">Leave empty for all pages, or type pages and ranges, like 1-5, 8, 10-12. With more than one file, leave it empty.</div>
         </div>
       <?php endif; ?>
     <?php endif; ?>

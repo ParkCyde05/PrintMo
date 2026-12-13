@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Config;
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\UserError;
@@ -38,22 +39,31 @@ final class CartController extends Controller
             'finishing' => (new Finishings())->forShop((int) $service['shop_id'], true),
             'otherShop' => $cart !== null && (int) $cart['shop_id'] !== (int) $service['shop_id'] ? $cart['shop_name'] : null,
             'maxMb'     => intdiv((int) Config::get('uploads.max_file_bytes', 20 * 1024 * 1024), 1024 * 1024),
+            'maxFiles'  => (int) Config::get('uploads.max_files', 5),
         ]);
     }
 
+    /** One cart item per file (the chosen one and every new upload), all with the same option, copies and finishing. All or none. */
     public function add(): void
     {
         $back = '/services/' . (Request::int('service_id') ?? 0);
         $input = $this->input();
-        $uploadedId = null;
+        $uploaded = [];
         try {
-            $uploadedId = $this->uploadedDocument();
-            $input['document_id'] = $uploadedId ?? $input['document_id'];
-            (new CartService())->add(Auth::id(), $input);
+            $uploaded = $this->uploadedDocuments();
+            $files = array_values(array_unique(array_filter([$input['document_id'], ...$uploaded])));
+            if (count($files) > 1 && trim($input['page_selection']) !== '') {
+                throw new UserError('"Pages to print" works with one file. Leave it empty to print all pages of every file.');
+            }
+            Database::transaction(function () use ($input, $files): void {
+                foreach ($files === [] ? [null] : $files as $documentId) {   // no file: CartService asks for one (or uses typed pages)
+                    (new CartService())->add(Auth::id(), ['document_id' => $documentId] + $input);
+                }
+            });
         } catch (UserError $e) {
-            $this->back([], $e->getMessage() . ($uploadedId !== null ? ' Your file was saved in My files: choose it from the list.' : ''), $back);
+            $this->back([], $e->getMessage() . ($uploaded !== [] ? ' Your new files were saved in My files: choose them from the list.' : ''), $back);
         }
-        $this->redirect('/cart', 'success', 'Added to your cart.');
+        $this->redirect('/cart', 'success', count($files) > 1 ? count($files) . ' items added to your cart, one per file.' : 'Added to your cart.');
     }
 
     public function index(): void
@@ -122,7 +132,21 @@ final class CartController extends Controller
         ];
     }
 
-    /** A new file sent with the form ("file" field) is saved to My files first; returns its id, or null. */
+    /** The order form's new files ("files[]") are saved to My files first; returns their ids. One bad file stops the add. */
+    private function uploadedDocuments(): array
+    {
+        $uploads = Request::files('files');
+        if ($uploads === []) {
+            return [];
+        }
+        [$saved, $errors] = (new DocumentService())->upload($uploads, Auth::id());
+        if ($errors !== []) {
+            throw new UserError(implode(' ', $errors) . ($saved !== [] ? ' The other files were saved in My files.' : ''));
+        }
+        return array_map(static fn (array $d): int => (int) $d['document_id'], $saved);
+    }
+
+    /** The cart's "replace file" form: a new file ("file" field) is saved to My files first; returns its id, or null. */
     private function uploadedDocument(): ?int
     {
         $upload = Request::files('file');

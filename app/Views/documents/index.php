@@ -10,7 +10,7 @@ use App\Services\DocumentService; ?>
       <?= csrf_field() ?>
       <div class="col-md-9">
         <label class="form-label" for="files">Upload files (PDF, Word .docx, JPG, PNG; up to <?= e($maxFiles) ?> files, <?= e($maxMb) ?> MB each)</label>
-        <input class="form-control" type="file" id="files" name="files[]" multiple accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" required>
+        <input class="form-control" type="file" id="files" name="files[]" multiple data-max-files="<?= e($maxFiles) ?>" accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" required>
       </div>
       <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Upload</button></div>
     </form>

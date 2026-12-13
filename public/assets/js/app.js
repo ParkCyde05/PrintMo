@@ -199,6 +199,61 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Multi-file boxes: each "Choose files" adds to the chosen files instead of replacing them, with a Remove button per file.
+  // <input type="file" multiple data-max-files="5">. Without JavaScript, files picked together in one go still work.
+  document.querySelectorAll('input[type="file"][multiple]').forEach((input) => {
+    if (typeof DataTransfer !== 'function') return;
+    const max = Number(input.dataset.maxFiles) || Infinity;
+    let kept = new DataTransfer();
+    const list = document.createElement('ul');
+    list.className = 'list-unstyled small mt-2 mb-0';
+    input.after(list);
+    const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+    const render = (dropped = 0) => {
+      input.files = kept.files;
+      const items = [...kept.files].map((file, i) => {
+        const item = document.createElement('li');
+        item.className = 'd-flex align-items-center gap-2 py-1 border-bottom';
+        const name = document.createElement('span');
+        name.className = 'text-truncate';
+        name.textContent = `${file.name} · ${file.size < 1048576 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1048576).toFixed(1)} MB`}`;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-link btn-sm p-0 ms-auto';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${file.name}`);
+        remove.addEventListener('click', () => {
+          const next = new DataTransfer();
+          [...kept.files].forEach((f, j) => { if (j !== i) next.items.add(f); });
+          kept = next;
+          render();
+          input.focus();
+        });
+        item.append(name, remove);
+        return item;
+      });
+      if (dropped > 0) {
+        const note = document.createElement('li');
+        note.className = 'text-danger py-1';
+        note.setAttribute('role', 'alert');
+        note.textContent = `Up to ${max} files at a time: ${dropped} file(s) not added.`;
+        items.push(note);
+      }
+      list.replaceChildren(...items);
+    };
+    input.addEventListener('change', () => {
+      const next = new DataTransfer();
+      [...kept.files].forEach((f) => next.items.add(f));
+      let dropped = 0;
+      [...input.files].forEach((file) => {
+        if ([...next.files].some((f) => same(f, file))) return; // chosen already
+        if (next.files.length < max) next.items.add(file); else dropped += 1;
+      });
+      kept = next;
+      render(dropped);
+    });
+  });
+
   // Ask before destructive actions: <form data-confirm="Cancel this order?">
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {

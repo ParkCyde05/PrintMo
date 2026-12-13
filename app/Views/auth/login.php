@@ -42,8 +42,6 @@
             <a class="btn btn-role flex-fill" href="<?= e(url('/shop-register')) ?>">As Merchant</a>
           </div>
         </form>
-        <p class="small d-flex justify-content-between gap-2 mt-3 mb-1"><span class="text-muted-ep">New customer?</span><a class="ep-signin-link" href="<?= e(url('/register')) ?>">Create an account</a></p>
-        <p class="small d-flex justify-content-between gap-2 mb-0"><span class="text-muted-ep">Own a print shop?</span><a class="ep-signin-link" href="<?= e(url('/shop-register')) ?>">Register your shop</a></p>
       </div>
     </div>
     <p class="small text-center text-muted-ep mt-3 mb-0"><a class="ep-signin-link" href="<?= e(url('/terms')) ?>">Terms and Conditions</a> · <a class="ep-signin-link" href="<?= e(url('/privacy')) ?>">Privacy Policy</a></p>

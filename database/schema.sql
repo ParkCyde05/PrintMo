@@ -157,7 +157,7 @@ CREATE TABLE shops (
   prep_minutes               SMALLINT UNSIGNED NOT NULL DEFAULT 15,    -- estimated time (Q14)
   minutes_per_100_pages      SMALLINT UNSIGNED NOT NULL DEFAULT 10,    -- estimated time (Q14)
   verification_status        ENUM('pending','verified','rejected') NOT NULL DEFAULT 'pending',
-  reviewed_by_user_id        INT UNSIGNED      NULL,         -- the admin, or the user who asked for the code
+  reviewed_by_user_id        INT UNSIGNED      NULL,         -- the admin
   reviewed_at                DATETIME          NULL,
   rejection_reason           VARCHAR(255)      NULL,
   is_active                  BOOLEAN           NOT NULL DEFAULT 1,   -- admin's switch (M4-07)
@@ -569,7 +569,7 @@ CREATE TABLE merchant_payouts (
   status               ENUM('requested','paid') NOT NULL DEFAULT 'requested',
   requested_by_user_id INT UNSIGNED  NOT NULL,                -- the merchant
   requested_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  paid_by_user_id      INT UNSIGNED  NULL,                    -- the admin, or the user who asked for the code
+  paid_by_user_id      INT UNSIGNED  NULL,                    -- the admin
   paid_at              DATETIME      NULL,
   PRIMARY KEY (payout_id),
   KEY idx_merchant_payouts_shop_status (shop_id, status),

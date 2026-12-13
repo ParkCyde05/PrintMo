@@ -9,6 +9,9 @@
 --   maria.faculty@printmo.test     customer, faculty, unverified (waits for the admin)
 --   liza.merchant@printmo.test     merchant of "Kopya Hub" (verified, open Mon-Sat)
 --   ramon.merchant@printmo.test    merchant of "PrintPoint" (pending: the admin must review it)
+--   rhea, tomas .merchant @printmo.test
+--                                  merchants of "Pag-asa Print Center" and "Asinan Quick Print"
+--                                  (pending, like PrintPoint)
 --   ana.staff@printmo.test         shop staff of Kopya Hub
 --   carlo, bea, miguel .student, jasmine.faculty, roberto.staff @printmo.test
 --                                  customers, VERIFIED
@@ -552,6 +555,32 @@ WITH v (email, shop, stars) AS (VALUES
   ('miguel.student@printmo.test',  'Gordon Heights Xerox', 2),
   ('jasmine.faculty@printmo.test', 'Gordon Heights Xerox', 3))
 SELECT u.user_id, sh.shop_id, v.stars FROM v JOIN users u ON u.email = v.email JOIN shops sh ON sh.shop_name = v.shop;
+
+-- 2 more shops waiting for the admin, so the verification can be shown (same password).
+-- No services or hours yet: the merchant adds them after the admin verifies the shop.
+SET @u = (SELECT MAX(user_id) FROM users), @f = (SELECT MAX(file_id) FROM verification_files),
+    @s = (SELECT MAX(shop_id) FROM shops);
+
+INSERT INTO users (user_id, email, password_hash, role, first_name, last_name, phone) VALUES
+  (@u+1, 'rhea.merchant@printmo.test',  '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Rhea',  'Villamor', '+639271112308'),
+  (@u+2, 'tomas.merchant@printmo.test', '$2y$10$oa3./x8ajUUp8vCIfvsAAegy66s0y/Wq1coGVbJ1Y2P3Tp6k/yQoO', 'merchant', 'Tomas', 'Aguilar',  '+639271112309');
+
+INSERT INTO verification_files (file_id, owner_user_id, purpose, original_name, stored_name, file_type, size_bytes) VALUES
+  (@f+1, @u+1, 'business_permit', 'pagasa-permit.jpg', CONCAT('demo', LPAD(@f+1, 29, '0'), '.jpg'), 'jpg', 1000),
+  (@f+2, @u+2, 'business_permit', 'asinan-permit.jpg', CONCAT('demo', LPAD(@f+2, 29, '0'), '.jpg'), 'jpg', 1000);
+
+INSERT INTO account_activity_logs (user_id, action, detail) VALUES
+  (@u+1, 'registered', 'Demo account'), (@u+2, 'registered', 'Demo account');
+
+INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_number, permit_number, permit_file_id,
+                   address_line, barangay, city, landmark, maps_url,
+                   student_discount_pct, faculty_staff_discount_pct, verification_status, reviewed_by_user_id, reviewed_at) VALUES
+  (@s+1, @u+1, 'Pag-asa Print Center', 'Document printing, photocopying and ID photos near the Pag-asa covered court.',
+   '+639271112308', 'BP-2026-1010', @f+1, '18 Gordon Avenue', 'Pag-asa', 'Olongapo City', 'Near the Pag-asa covered court', NULL,
+   5.00, 5.00, 'pending', NULL, NULL),
+  (@s+2, @u+2, 'Asinan Quick Print', 'Quick black and white printing and spiral binding for students.',
+   '+639271112309', 'BP-2026-1111', @f+2, '56 Fendler Street', 'Asinan', 'Olongapo City', NULL, NULL,
+   10.00, 0.00, 'pending', NULL, NULL);
 
 COMMIT;
 

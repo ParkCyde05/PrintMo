@@ -72,6 +72,8 @@ Password for every demo account: `Demo1234!`
 | noel.merchant@printmo.test | Noel Pascual | Sta. Rita PhotoPrint, Olongapo City | Verified |
 | joy.merchant@printmo.test | Joy Santiago | Kalaklan Copy & Print, Olongapo City | Verified |
 | dennis.merchant@printmo.test | Dennis Velasco | New Cabalan Print Shop, Olongapo City | Verified |
+| rhea.merchant@printmo.test | Rhea Villamor | Pag-asa Print Center, Olongapo City | Waiting for the admin |
+| tomas.merchant@printmo.test | Tomas Aguilar | Asinan Quick Print, Olongapo City | Waiting for the admin |
 
 **Customers**
 

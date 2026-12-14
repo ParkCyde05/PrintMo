@@ -667,6 +667,107 @@ SELECT d.order_id, st.from_status, st.to_status, IF(st.to_status = 'pending', d.
 
 DROP TEMPORARY TABLE demo_orders;
 
+-- Recent orders, counted back from the moment this file is imported, so the merchant
+-- dashboards show activity. Per verified shop: 6 completed, cash-paid orders over the
+-- 10 days before the import day (imported on Dec 15: Dec 5 to 14), and 4 open, unpaid
+-- orders: one placed online just now (pending), and three placed the day before in shop
+-- hours (ready for pickup at 8 AM, printing at 2 PM, confirmed at 4 PM).
+-- Files: each demo customer has a 10-page handout (PDF) and a photo (JPG), used again in
+-- their orders. This file cannot create the files themselves: until they are put in
+-- storage/uploads/documents, the shop sees "file missing" when it opens one.
+-- Stock is not deducted.
+INSERT INTO documents (owner_user_id, original_name, stored_name, file_type, size_bytes, page_count, page_count_verified, uploaded_at)
+SELECT u.user_id, f.original_name, CONCAT('demo-', SUBSTRING_INDEX(u.email, '@', 1), f.suffix), f.file_type, f.size_bytes,
+       f.pages, 1, CURDATE() - INTERVAL 11 DAY
+  FROM users u JOIN customer_profiles cp USING (user_id)
+ CROSS JOIN (SELECT 'Print_Job.pdf' AS original_name, '-handout.pdf' AS suffix, 'pdf' AS file_type, 30000 AS size_bytes, 10 AS pages
+             UNION ALL SELECT 'Photo.jpg', '-photo.jpg', 'jpg', 60000, 1) f
+ WHERE cp.verification_status = 'verified' AND u.email LIKE '%@printmo.test'
+   AND NOT EXISTS (SELECT 1 FROM documents d WHERE d.stored_name = CONCAT('demo-', SUBSTRING_INDEX(u.email, '@', 1), f.suffix));
+
+SET @o = (SELECT COALESCE(MAX(order_id), 0) FROM orders),
+    @c = (SELECT COUNT(*) FROM customer_profiles cp JOIN users u USING (user_id)
+           WHERE cp.verification_status = 'verified' AND u.email LIKE '%@printmo.test');
+
+CREATE TEMPORARY TABLE demo_recent AS
+SELECT y.*, y.selected_pages * y.copies AS printed_pages,
+       IF(y.sides = 'double', (y.selected_pages + 1) DIV 2, y.selected_pages) * y.copies AS sheets_used,
+       y.price_per_page * y.selected_pages * y.copies AS line_total
+  FROM (SELECT x.*,
+               -- no file: 1 to 3 copies of enough pages; photo, or a handout page that costs a lot
+               -- (tarpaulin, certificate): page 1 only, many copies; else all 10 pages
+               CASE WHEN x.input_mode = 'no_file' THEN 1 + x.seq % 3
+                    WHEN x.input_mode = 'image_only' OR x.price_per_page * 10 > x.target THEN LEAST(100, CEIL(x.target / x.price_per_page))
+                    ELSE LEAST(100, CEIL(x.target / (x.price_per_page * 10))) END AS copies,
+               CASE WHEN x.input_mode = 'no_file' THEN CEIL(x.target / (x.price_per_page * (1 + x.seq % 3)))
+                    WHEN x.input_mode = 'image_only' OR x.price_per_page * 10 > x.target THEN 1
+                    ELSE 10 END AS selected_pages,
+               IF(x.input_mode = 'any_document' AND x.price_per_page * 10 > x.target, '1', NULL) AS page_selection,
+               CASE x.input_mode WHEN 'no_file' THEN NULL WHEN 'image_only' THEN x.photo_id ELSE x.handout_id END AS document_id
+          FROM (WITH RECURSIVE n (seq) AS (SELECT 0 UNION ALL SELECT seq + 1 FROM n WHERE seq < 9),
+                sh AS (SELECT shop_id, owner_user_id, student_discount_pct, faculty_staff_discount_pct, gcash_fee_pct,
+                              ROW_NUMBER() OVER (ORDER BY shop_id) - 1 AS shop_no
+                         FROM shops WHERE verification_status = 'verified'),
+                cu AS (SELECT cp.user_id, cp.customer_type, hd.document_id AS handout_id, ph.document_id AS photo_id,
+                              ROW_NUMBER() OVER (ORDER BY cp.user_id) - 1 AS cust_no
+                         FROM customer_profiles cp JOIN users u USING (user_id)
+                         JOIN documents hd ON hd.stored_name = CONCAT('demo-', SUBSTRING_INDEX(u.email, '@', 1), '-handout.pdf')
+                         JOIN documents ph ON ph.stored_name = CONCAT('demo-', SUBSTRING_INDEX(u.email, '@', 1), '-photo.jpg')
+                        WHERE cp.verification_status = 'verified'),
+                pr AS (SELECT s.shop_id, s.service_id, s.service_name, c.input_mode, p.paper_size_id, p.paper_type_id,
+                              p.color_mode, p.sides, p.price_per_page,
+                              ROW_NUMBER() OVER (PARTITION BY s.shop_id ORDER BY p.service_price_id) - 1 AS price_no,
+                              COUNT(*) OVER (PARTITION BY s.shop_id) AS prices
+                         FROM service_prices p JOIN services s USING (service_id) JOIN service_categories c USING (category_id)
+                        WHERE p.is_available = 1 AND s.is_available = 1)
+                -- CAST: a user variable here makes the column DECIMAL, which breaks the order number
+                SELECT CAST(@o + sh.shop_no * 10 + n.seq + 1 AS UNSIGNED) AS order_id, n.seq, sh.shop_id, sh.owner_user_id,
+                       cu.user_id AS customer_user_id, cu.customer_type, cu.handout_id, cu.photo_id,
+                       IF(cu.customer_type = 'student', sh.student_discount_pct, sh.faculty_staff_discount_pct) AS discount_pct,
+                       sh.gcash_fee_pct, pr.service_id, pr.service_name, pr.input_mode, pr.paper_size_id, pr.paper_type_id,
+                       pr.color_mode, pr.sides, pr.price_per_page,
+                       150 + (n.seq * 67 + sh.shop_id * 29) % 300 AS target,   -- pesos before the discount, 150 to 449
+                       ELT(GREATEST(n.seq - 4, 1), 'completed', 'pending', 'confirmed', 'printing', 'ready_for_pickup') AS status,
+                       -- completed: in shop hours, 1, 2, 4, 6, 8 and 10 days ago
+                       CASE WHEN n.seq < 6 THEN CURDATE() - INTERVAL (1 + (n.seq * 9) DIV 5) DAY + INTERVAL (8 + (n.seq * 3 + sh.shop_no) % 9) HOUR
+                            WHEN n.seq = 6 THEN NOW() - INTERVAL (25 + sh.shop_no * 3) MINUTE
+                            ELSE CURDATE() - INTERVAL 1 DAY + INTERVAL ELT(n.seq - 6, 16, 14, 8) HOUR
+                       END AS created_at
+                  FROM sh CROSS JOIN n
+                  JOIN cu ON cu.cust_no = (n.seq + sh.shop_no) % @c
+                  JOIN pr ON pr.shop_id = sh.shop_id AND pr.price_no = (n.seq * 7 + sh.shop_no) % pr.prices) x) y;
+
+-- Steps after the order is placed, in minutes: confirmed 10, printing 20, ready 60, completed (picked up and paid) 120.
+INSERT INTO orders (order_id, order_number, customer_user_id, shop_id, status, payment_status, payment_method,
+                    customer_type, discount_pct, commission_pct, gcash_fee_pct, subtotal, discount_amount, total_amount,
+                    estimated_ready_at, pickup_deadline, paid_at, created_at, updated_at)
+SELECT order_id, CONCAT('EPS-', DATE_FORMAT(created_at, '%Y%m%d'), '-', LPAD(order_id, 6, '0')),
+       customer_user_id, shop_id, status, IF(status = 'completed', 'paid', 'unpaid'), 'cash', customer_type, discount_pct, 0.00,
+       gcash_fee_pct, line_total, ROUND(line_total * discount_pct / 100, 2), line_total - ROUND(line_total * discount_pct / 100, 2),
+       created_at + INTERVAL 60 MINUTE,
+       IF(status IN ('ready_for_pickup', 'completed'), created_at + INTERVAL 60 MINUTE + INTERVAL 3 DAY, NULL),
+       IF(status = 'completed', created_at + INTERVAL 120 MINUTE, NULL),
+       created_at, created_at + INTERVAL ELT(FIELD(status, 'pending', 'confirmed', 'printing', 'ready_for_pickup', 'completed'), 0, 10, 20, 60, 120) MINUTE
+  FROM demo_recent;
+
+INSERT INTO order_items (order_id, service_id, service_name, document_id, paper_size_id, paper_type_id, color_mode, sides,
+                         page_selection, selected_pages, pages_verified, copies, printed_pages, sheets_used,
+                         price_per_page, finishing_total, line_total)
+SELECT order_id, service_id, service_name, document_id, paper_size_id, paper_type_id, color_mode, sides,
+       page_selection, selected_pages, 1, copies, printed_pages, sheets_used, price_per_page, 0.00, line_total
+  FROM demo_recent;
+
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_by_user_id, created_at)
+SELECT d.order_id, st.from_status, st.to_status, IF(st.to_status = 'pending', d.customer_user_id, d.owner_user_id),
+       d.created_at + INTERVAL st.minutes MINUTE
+  FROM demo_recent d
+  JOIN (SELECT NULL AS from_status, 'pending' AS to_status, 0 AS minutes, 1 AS step
+        UNION ALL SELECT 'pending', 'confirmed', 10, 2 UNION ALL SELECT 'confirmed', 'printing', 20, 3
+        UNION ALL SELECT 'printing', 'ready_for_pickup', 60, 4 UNION ALL SELECT 'ready_for_pickup', 'completed', 120, 5) st
+    ON st.step <= FIELD(d.status, 'pending', 'confirmed', 'printing', 'ready_for_pickup', 'completed');
+
+DROP TEMPORARY TABLE demo_recent;
+
 COMMIT;
 
 SELECT 'seed done' AS result,

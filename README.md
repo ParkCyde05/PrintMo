@@ -52,44 +52,49 @@ The app lives in `C:\xampp\eprinting`, **outside** `htdocs`. Apache shows only i
 
 Password for every demo account: `Demo1234!`
 
-**Admin and shop staff**
+**Admin**
 
-| Email | Name | Role |
+| Email | Name |
+|---|---|
+| admin@printmo.test | Admin Office |
+
+**Merchants and shop staff** (shop verified)
+
+| Email | Name | Shop |
 |---|---|---|
-| admin@printmo.test | Admin Office | Admin |
-| ana.staff@printmo.test | Ana Lopez | Shop staff of Kopya Hub |
+| liza.merchant@printmo.test | Liza Reyes | Kopya Hub, Olongapo City |
+| ana.staff@printmo.test | Ana Lopez | Kopya Hub, Olongapo City (shop staff) |
+| jerome.merchant@printmo.test | Jerome Castillo | PrintHaus, Olongapo City |
+| grace.merchant@printmo.test | Grace Domingo | Inkwell Copy Center, Olongapo City |
+| ramil.merchant@printmo.test | Ramil Soriano | Gordon Heights Xerox, Olongapo City |
+| liezl.merchant@printmo.test | Liezl Manalo | Barretto Print & Bind, Olongapo City |
+| noel.merchant@printmo.test | Noel Pascual | Sta. Rita PhotoPrint, Olongapo City |
+| joy.merchant@printmo.test | Joy Santiago | Kalaklan Copy & Print, Olongapo City |
+| dennis.merchant@printmo.test | Dennis Velasco | New Cabalan Print Shop, Olongapo City |
 
-**Merchants**
+**Customers** (ID verified, can check out)
 
-| Email | Name | Shop | Shop status |
+| Email | Name | Type |
+|---|---|---|
+| juan.student@printmo.test | Juan Dela Cruz | Student |
+| carlo.student@printmo.test | Carlo Mendoza | Student |
+| bea.student@printmo.test | Bea Villanueva | Student |
+| miguel.student@printmo.test | Miguel Navarro | Student |
+| jasmine.faculty@printmo.test | Jasmine Torres | Faculty |
+| roberto.staff@printmo.test | Roberto Cruz | School staff |
+
+**Unverified** (not approved by the admin yet, or rejected)
+
+| Email | Name | Role | Status |
 |---|---|---|---|
-| liza.merchant@printmo.test | Liza Reyes | Kopya Hub, Olongapo City | Verified |
-| ramon.merchant@printmo.test | Ramon Garcia | PrintPoint, Davao City | Waiting for the admin |
-| jerome.merchant@printmo.test | Jerome Castillo | PrintHaus, Olongapo City | Verified |
-| grace.merchant@printmo.test | Grace Domingo | Inkwell Copy Center, Olongapo City | Verified |
-| ramil.merchant@printmo.test | Ramil Soriano | Gordon Heights Xerox, Olongapo City | Verified |
-| liezl.merchant@printmo.test | Liezl Manalo | Barretto Print & Bind, Olongapo City | Verified |
-| noel.merchant@printmo.test | Noel Pascual | Sta. Rita PhotoPrint, Olongapo City | Verified |
-| joy.merchant@printmo.test | Joy Santiago | Kalaklan Copy & Print, Olongapo City | Verified |
-| dennis.merchant@printmo.test | Dennis Velasco | New Cabalan Print Shop, Olongapo City | Verified |
-| rhea.merchant@printmo.test | Rhea Villamor | Pag-asa Print Center, Olongapo City | Waiting for the admin |
-| tomas.merchant@printmo.test | Tomas Aguilar | Asinan Quick Print, Olongapo City | Waiting for the admin |
-
-**Customers**
-
-| Email | Name | Type | ID status |
-|---|---|---|---|
-| juan.student@printmo.test | Juan Dela Cruz | Student | Verified (can check out) |
-| carlo.student@printmo.test | Carlo Mendoza | Student | Verified |
-| bea.student@printmo.test | Bea Villanueva | Student | Verified |
-| miguel.student@printmo.test | Miguel Navarro | Student | Verified |
-| jasmine.faculty@printmo.test | Jasmine Torres | Faculty | Verified |
-| roberto.staff@printmo.test | Roberto Cruz | School staff | Verified |
-| maria.faculty@printmo.test | Maria Santos | Faculty | Waiting for ID verification |
-| paolo.student@printmo.test | Paolo Ramos | Student | Waiting for ID verification |
-| kristine.student@printmo.test | Kristine Aquino | Student | Waiting for ID verification |
-| angelica.staff@printmo.test | Angelica Flores | School staff | Waiting for ID verification |
-| mark.student@printmo.test | Mark Bautista | Student | ID rejected (asked for a clearer photo) |
+| ramon.merchant@printmo.test | Ramon Garcia | Merchant of PrintPoint, Davao City | Shop waiting for the admin |
+| rhea.merchant@printmo.test | Rhea Villamor | Merchant of Pag-asa Print Center, Olongapo City | Shop waiting for the admin |
+| tomas.merchant@printmo.test | Tomas Aguilar | Merchant of Asinan Quick Print, Olongapo City | Shop waiting for the admin |
+| maria.faculty@printmo.test | Maria Santos | Customer (Faculty) | Waiting for ID verification |
+| paolo.student@printmo.test | Paolo Ramos | Customer (Student) | Waiting for ID verification |
+| kristine.student@printmo.test | Kristine Aquino | Customer (Student) | Waiting for ID verification |
+| angelica.staff@printmo.test | Angelica Flores | Customer (School staff) | Waiting for ID verification |
+| mark.student@printmo.test | Mark Bautista | Customer (Student) | ID rejected (asked for a clearer photo) |
 
 The demo ID and permit photos are sample images marked "SAMPLE" in `storage/uploads/verification/`; new sign-ups upload real photos. Deactivate or change the demo accounts before any real use.
 

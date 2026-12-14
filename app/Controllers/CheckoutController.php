@@ -30,7 +30,8 @@ final class CheckoutController extends Controller
     public function place(): void
     {
         try {
-            $order = (new OrderService())->checkout(Auth::id(), Request::int('total_cents'), Request::input('payment_method'));
+            $order = (new OrderService())->checkout(Auth::id(), Request::int('total_cents'), Request::input('payment_method'),
+                Request::input('gcash_fee_pct') === '' ? null : Request::input('gcash_fee_pct'));
         } catch (UserError $e) {
             $this->redirect('/cart', 'danger', $e->getMessage());
         }

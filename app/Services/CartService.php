@@ -168,6 +168,7 @@ final class CartService
         }
         $discountPct = PricingService::discountPct($cart, $profile['customer_type']);
         $minutes = EstimateService::minutes($cart, $printed, $extraMinutes);
+        $totals = PricingService::totals($lineCents, $discountPct);
         return [
             'cart'          => $cart,
             'items'         => $items,
@@ -175,7 +176,9 @@ final class CartService
             'problems'      => $problems,
             'customer_type' => $profile['customer_type'],
             'discount_pct'  => $discountPct,
-            'totals'        => PricingService::totals($lineCents, $discountPct),
+            'totals'        => $totals,
+            'gcash_fee_pct'   => $cart['gcash_fee_pct'],   // added at checkout only if the customer pays by GCash
+            'gcash_fee_cents' => PricingService::gcashFee($totals['total_cents'], $cart['gcash_fee_pct']),
             'ready_at'      => EstimateService::readyAt($minutes, (new Shops())->hours((int) $cart['shop_id']), new \DateTimeImmutable()),
         ];
     }

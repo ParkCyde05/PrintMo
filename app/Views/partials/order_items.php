@@ -56,6 +56,9 @@ $canCorrect = $forShop && $order['status'] === 'pending';
     <dl class="row small mb-0">
       <dt class="col-8 fw-normal">Subtotal</dt><dd class="col-4 text-end mb-1"><?= e(peso($order['subtotal'])) ?></dd>
       <dt class="col-8 fw-normal"><?= e(ucfirst($order['customer_type'])) ?> discount (<?= e((float) $order['discount_pct']) ?>%)</dt><dd class="col-4 text-end mb-1">− <?= e(peso($order['discount_amount'])) ?></dd>
+      <?php if ((float) $order['gcash_fee_amount'] > 0): ?>
+        <dt class="col-8 fw-normal">GCash fee (<?= e((float) $order['gcash_fee_pct']) ?>%)</dt><dd class="col-4 text-end mb-1">+ <?= e(peso($order['gcash_fee_amount'])) ?></dd>
+      <?php endif; ?>
       <dt class="col-8">Total, paid at pickup</dt><dd class="col-4 text-end fw-bold mb-0"><?= e(peso($order['total_amount'])) ?></dd>
     </dl>
   </div>

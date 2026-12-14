@@ -64,16 +64,16 @@ final class OrderService
     // ----- checkout (design 7) ---------------------------------------------------------
 
     /**
-     * Turns the cart into an order. $expectedTotalCents: the total the customer
-     * saw on the review page; if prices changed since, nothing is ordered.
-     * Returns the new order row.
+     * Turns the cart into an order. $expectedTotalCents and $expectedFeePct: the total
+     * (before any GCash fee) and the GCash fee rate the customer saw on the review page;
+     * if either changed since, nothing is ordered. Returns the new order row.
      */
-    public function checkout(int $customerId, ?int $expectedTotalCents, ?string $paymentMethod): array
+    public function checkout(int $customerId, ?int $expectedTotalCents, ?string $paymentMethod, ?string $expectedFeePct = null): array
     {
         if (!isset(PaymentService::METHODS[(string) $paymentMethod])) {
             throw new UserError('Choose how you will pay at pickup: cash or GCash.');
         }
-        $orderId = Database::transaction(function () use ($customerId, $expectedTotalCents, $paymentMethod): int {
+        $orderId = Database::transaction(function () use ($customerId, $expectedTotalCents, $paymentMethod, $expectedFeePct): int {
             $carts = new Carts();
             $cart = $carts->forCustomer($customerId, true) ?? throw new UserError('Your cart is empty.');
             $profile = (new CustomerProfiles())->find($customerId) ?? throw new UserError('Only customers can check out.');
@@ -85,9 +85,11 @@ final class OrderService
                 throw new UserError(implode(' ', $quote['problems']));
             }
             $totals = $quote['totals'];
-            if ($expectedTotalCents !== null && $expectedTotalCents !== $totals['total_cents']) {
+            if (($expectedTotalCents !== null && $expectedTotalCents !== $totals['total_cents'])
+                || ($expectedFeePct !== null && $expectedFeePct !== $quote['gcash_fee_pct'])) {
                 throw new UserError('The shop changed a price or option while you were checking out. Check the new total, then place the order again.');
             }
+            $feeCents = $paymentMethod === 'gcash' ? $quote['gcash_fee_cents'] : 0;
 
             $orderId = $this->orders->create([
                 'customer_user_id'   => $customerId,
@@ -95,9 +97,11 @@ final class OrderService
                 'customer_type'      => $quote['customer_type'],
                 'discount_pct'       => $quote['discount_pct'],
                 'commission_pct'     => (string) Config::get('orders.commission_pct', '0.00'),
+                'gcash_fee_pct'      => $quote['gcash_fee_pct'],
                 'subtotal'           => Money::toDecimal($totals['subtotal_cents']),
                 'discount_amount'    => Money::toDecimal($totals['discount_cents']),
-                'total_amount'       => Money::toDecimal($totals['total_cents']),
+                'gcash_fee_amount'   => Money::toDecimal($feeCents),
+                'total_amount'       => Money::toDecimal($totals['total_cents'] + $feeCents),
                 'estimated_ready_at' => $quote['ready_at']->format('Y-m-d H:i:s'),
                 'payment_method'     => $paymentMethod,
             ]);
@@ -233,12 +237,12 @@ final class OrderService
             if (!PaymentService::canMark($order['payment_status'], $to)) {
                 throw new UserError('This payment is "' . label($order['payment_status']) . '", so it can\'t be marked "' . label($to) . '".');
             }
-            (new PaymentService())->mark($order, $to, $method, $reference);
+            $total = (new PaymentService())->mark($order, $to, $method, $reference);
             $paid = $to === 'paid';
             $this->notify->notify((int) $order['customer_user_id'], $paid ? 'payment_confirmed' : 'payment_failed',
                 'Order ' . $order['order_number'] . ($paid ? ': payment received' : ': payment failed'),
-                $paid ? $order['shop_name'] . ' received your payment of ' . peso($order['total_amount']) . ' by ' . PaymentService::METHODS[$method] . '.'
-                      : $order['shop_name'] . ' marked your payment as failed. Please pay ' . peso($order['total_amount']) . ' at the shop.', $orderId);
+                $paid ? $order['shop_name'] . ' received your payment of ' . peso($total) . ' by ' . PaymentService::METHODS[$method] . '.'
+                      : $order['shop_name'] . ' marked your payment as failed. Please pay ' . peso($total) . ' at the shop.', $orderId);
         });
     }
 
@@ -270,7 +274,10 @@ final class OrderService
             $this->orders->addCorrection($itemId, (int) $item['selected_pages'], $newPages, $userId);
             $lines = array_map(fn (string $t): int => Money::toCents($t), $this->orders->lineTotals($orderId));
             $totals = PricingService::totals($lines, $item['discount_pct']);
-            $this->orders->updateTotals($orderId, Money::toDecimal($totals['subtotal_cents']), Money::toDecimal($totals['discount_cents']), Money::toDecimal($totals['total_cents']));
+            $feeCents = $item['payment_method'] === 'gcash' ? PricingService::gcashFee($totals['total_cents'], $item['gcash_fee_pct']) : 0;
+            $totals['total_cents'] += $feeCents;
+            $this->orders->updateTotals($orderId, Money::toDecimal($totals['subtotal_cents']), Money::toDecimal($totals['discount_cents']),
+                Money::toDecimal($feeCents), Money::toDecimal($totals['total_cents']));
 
             if ($newPages !== (int) $item['selected_pages']) {
                 $this->notify->notify((int) $item['customer_user_id'], 'page_count_changed', 'Order ' . $item['order_number'] . ': page count changed',

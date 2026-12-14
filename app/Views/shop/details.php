@@ -33,8 +33,14 @@
               <input class="form-control<?= invalid('faculty_staff_discount_pct') ?>" id="faculty_staff_discount_pct" name="faculty_staff_discount_pct" value="<?= e(old('faculty_staff_discount_pct', $shop['faculty_staff_discount_pct'])) ?>" inputmode="decimal">
               <?= feedback('faculty_staff_discount_pct') ?>
             </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="gcash_fee_pct">GCash fee (%)</label>
+              <input class="form-control<?= invalid('gcash_fee_pct') ?>" id="gcash_fee_pct" name="gcash_fee_pct" value="<?= e(old('gcash_fee_pct', $shop['gcash_fee_pct'])) ?>" inputmode="decimal" aria-describedby="gcash-fee-help">
+              <?= feedback('gcash_fee_pct') ?>
+            </div>
           </div>
-          <p class="form-text mb-0">Applied at checkout to verified customers. Use 0 for no discount.</p>
+          <p class="form-text mb-0">Discounts are applied at checkout to verified customers. Use 0 for no discount.</p>
+          <p class="form-text mb-0" id="gcash-fee-help">The GCash fee, at most 10%, is added to the total after the discount, only when the customer pays by GCash. Use 0 for no fee.</p>
         </div>
       </div>
     </div>

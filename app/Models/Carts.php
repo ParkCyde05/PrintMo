@@ -21,7 +21,7 @@ final class Carts extends Model
     public function forCustomer(int $customerId, bool $lock = false): ?array
     {
         return $this->one(
-            'SELECT c.cart_id, c.customer_user_id, c.shop_id, sh.shop_name, sh.student_discount_pct, sh.faculty_staff_discount_pct,
+            'SELECT c.cart_id, c.customer_user_id, c.shop_id, sh.shop_name, sh.student_discount_pct, sh.faculty_staff_discount_pct, sh.gcash_fee_pct,
                     sh.prep_minutes, sh.minutes_per_100_pages
                FROM carts c JOIN shops sh ON sh.shop_id = c.shop_id
               WHERE c.customer_user_id = ?' . ($lock ? ' FOR UPDATE' : ''),

@@ -55,4 +55,10 @@ final class PricingService
         $discount = intdiv($subtotal * Money::toCents($discountPct) + 5000, 10000);
         return ['subtotal_cents' => $subtotal, 'discount_cents' => $discount, 'total_cents' => $subtotal - $discount];
     }
+
+    /** The shop's GCash fee on the discounted total, rounded half up like the discount. Only for GCash orders. */
+    public static function gcashFee(int $totalCents, string $feePct): int
+    {
+        return intdiv($totalCents * Money::toCents($feePct) + 5000, 10000);
+    }
 }

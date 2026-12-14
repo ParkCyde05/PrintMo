@@ -556,6 +556,9 @@ WITH v (email, shop, stars) AS (VALUES
   ('jasmine.faculty@printmo.test', 'Gordon Heights Xerox', 3))
 SELECT u.user_id, sh.shop_id, v.stars FROM v JOIN users u ON u.email = v.email JOIN shops sh ON sh.shop_name = v.shop;
 
+-- GCash fee: these shops add 2% when the customer pays by GCash; the others add none.
+UPDATE shops SET gcash_fee_pct = 2.00 WHERE shop_name IN ('Kopya Hub', 'PrintHaus');
+
 -- 2 more shops waiting for the admin, so the verification can be shown (same password).
 -- No services or hours yet: the merchant adds them after the admin verifies the shop.
 SET @u = (SELECT MAX(user_id) FROM users), @f = (SELECT MAX(file_id) FROM verification_files),

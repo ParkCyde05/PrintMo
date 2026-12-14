@@ -74,4 +74,13 @@ final class PricingServiceTest extends TestCase
         $this->assertSame(0, PricingService::totals([10750], '0.00')['discount_cents']);
         $this->assertSame(['subtotal_cents' => 300, 'discount_cents' => 300, 'total_cents' => 0], PricingService::totals([100, 200], '100.00'));
     }
+
+    /** GCash fee on the discounted total, half up: the worked example's ₱96.75 at 2% is ₱1.94 (1.935 rounds up). */
+    public function testGcashFee(): void
+    {
+        $this->assertSame(194, PricingService::gcashFee(9675, '2.00'));
+        $this->assertSame(0, PricingService::gcashFee(9675, '0.00'));
+        $this->assertSame(1, PricingService::gcashFee(25, '2.00'));   // 0.005 -> 0.01
+        $this->assertSame(0, PricingService::gcashFee(24, '2.00'));   // 0.0048 -> 0.00
+    }
 }

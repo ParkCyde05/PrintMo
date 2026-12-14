@@ -127,7 +127,7 @@ Total time: about 30 minutes. Times per module are a guide.
 **Do**
 1. **Registration.** Log out and show **Register your printing shop** on the home page. Point out the owner account, the shop details and the business permit. Submitting is optional; Ramon's shop already waits.
 2. **Admin verification.** As **admin**, open **Shops**. Three shops are waiting: PrintPoint, Pag-asa Print Center and Asinan Quick Print. Open a permit photo, click **Verify** for Pag-asa Print Center, and reject Asinan Quick Print with a reason. Show that a verified shop can also be deactivated.
-3. **Shop settings.** Log in as **Liza** and open **Shop settings**. Show the name, address, landmark, contact number and the student and faculty/staff discount.
+3. **Shop settings.** Log in as **Liza** and open **Shop settings**. Show the name, address, landmark, contact number, the student and faculty/staff discount, and the GCash fee (at most 10%).
 4. **Opening hours.** Open **Opening hours** and show the days and times. The ready-time estimate uses these hours.
 5. **Staff.** Open **Staff**. Show **Create staff account** and the toggle that turns a staff account off.
 6. **Money.** Open **Transactions**, then **Earnings**, and click **Request payout**. As **admin**, open **Payouts** and click **Mark paid**. Do this step after Module 10, once an order is completed, so the shop has earnings to pay out.
@@ -205,6 +205,7 @@ Total time: about 30 minutes. Times per module are a guide.
 
 **Say**
 - Checkout turns the cart into an order. Orders are pickup only, and the customer pays at the shop with cash or GCash.
+- A shop can add a GCash fee (Kopya Hub adds 2%). It is added to the total after the discount, only when the customer pays by GCash.
 - The shop's student or faculty/staff discount is applied by itself, based on the customer's account type.
 - Every order gets a number like `EPS-20261206-000001`.
 - The order moves through: pending, confirmed, printing, ready for pickup, completed. It can also be cancelled, or marked unclaimed after the pickup deadline.
@@ -214,6 +215,7 @@ Total time: about 30 minutes. Times per module are a guide.
 **Do**
 1. As **Juan**, open **Cart** and click **Check out**.
    - Show the summary, the pickup address, the payment method (cash or GCash), the discount and the total.
+   - Click **GCash**: a "GCash fee (2%)" line appears and the total goes up. Click **Cash** and it goes away.
    - Click **Place order**. The order number appears, and Juan gets an "order placed" notification.
 2. **Pricing example.** Open order EPS-20261206-000001. The math checks out:
    - 5 pages, double-sided, 2 copies = 10 printed pages on 6 sheets.
@@ -224,7 +226,7 @@ Total time: about 30 minutes. Times per module are a guide.
    2. **Start printing**.
    3. **Mark ready for pickup**: sets the pickup deadline to 3 days from now.
    4. Try **Complete: picked up**. It refuses: "Mark the payment received first."
-   5. Choose how it was paid (for GCash, type the reference number) and click **Payment received**.
+   5. Choose how it was paid (for GCash, type the reference number) and click **Payment received**. The card shows the cash and GCash totals; if the customer pays another way than they picked, the GCash fee is added or removed.
    6. **Complete: picked up**.
 4. As **Juan**, refresh the order. The **Timeline** shows every step, with who did it and when, and the notifications arrived for each step.
 5. **Cancellation.** Place a second small order and cancel it as Juan with a reason. The shop gets a notification.

@@ -98,6 +98,9 @@ $short = array_filter($paper, fn (array $p): bool => (int) $p['needed'] > (int) 
       <div class="card mb-3">
         <div class="card-body">
           <div class="small mb-2">Payment at pickup: <strong><?= e(peso($order['total_amount'])) ?></strong></div>
+          <?php if ((float) $order['gcash_fee_pct'] > 0): ?>
+            <div class="small text-muted-ep mb-2">Cash: <?= e(peso(PaymentService::totalFor($order, 'cash')[1])) ?> · GCash: <?= e(peso(PaymentService::totalFor($order, 'gcash')[1])) ?> (with your <?= e((float) $order['gcash_fee_pct']) ?>% GCash fee). The total follows the method you pick below.</div>
+          <?php endif; ?>
           <form method="post" action="<?= e(url('/shop/orders/' . $id . '/payment')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="to" value="paid">

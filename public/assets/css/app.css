@@ -737,3 +737,8 @@ body.ep-glass .ep-main .card {
 }
 @keyframes ep-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes ep-fade { from { opacity: 0; } }
+
+/* Checkout: the GCash fee and the GCash total show only while GCash is picked */
+.ep-checkout .ep-pay-gcash { display: none; }
+.ep-checkout:has(#pm-gcash:checked) .ep-pay-gcash { display: revert; }
+.ep-checkout:has(#pm-gcash:checked) .ep-pay-cash { display: none; }

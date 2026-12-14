@@ -5,6 +5,7 @@ use App\Core\Money;
 $money = fn (int $cents): string => peso(Money::toDecimal($cents));
 $cart = $summary['cart'];
 $totals = $summary['totals'];
+$fee = $summary['gcash_fee_cents'];   // shown only while GCash is picked (CSS :has), and in the help text
 ?>
 <a class="ep-back" href="<?= e(url('/cart')) ?>"><span class="ep-ico i-arrow-left" aria-hidden="true"></span>Back to cart</a>
 <div class="mt-3"><?= App\Core\View::capture('partials/order_steps', ['step' => 4]) ?></div>
@@ -32,11 +33,15 @@ $totals = $summary['totals'];
   </div>
   <div class="col-lg-5">
     <div class="card">
-      <div class="card-body">
+      <div class="card-body ep-checkout">
         <dl class="row small mb-2">
           <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end mb-1"><?= e($money($totals['subtotal_cents'])) ?></dd>
           <dt class="col-7 fw-normal"><?= e(ucfirst($summary['customer_type'])) ?> discount (<?= e((float) $summary['discount_pct']) ?>%)</dt><dd class="col-5 text-end mb-1">− <?= e($money($totals['discount_cents'])) ?></dd>
-          <dt class="col-7">Total to pay at pickup</dt><dd class="col-5 text-end fw-bold mb-1"><?= e($money($totals['total_cents'])) ?></dd>
+          <?php if ($fee > 0): ?>
+            <dt class="col-7 fw-normal ep-pay-gcash">GCash fee (<?= e((float) $summary['gcash_fee_pct']) ?>%)</dt><dd class="col-5 text-end mb-1 ep-pay-gcash">+ <?= e($money($fee)) ?></dd>
+          <?php endif; ?>
+          <dt class="col-7">Total to pay at pickup</dt>
+          <dd class="col-5 text-end fw-bold mb-1"><span class="<?= $fee > 0 ? 'ep-pay-cash' : '' ?>"><?= e($money($totals['total_cents'])) ?></span><?php if ($fee > 0): ?><span class="ep-pay-gcash"><?= e($money($totals['total_cents'] + $fee)) ?></span><?php endif; ?></dd>
         </dl>
         <ul class="small ps-3 mb-3">
           <li>Pickup only. You pay at the shop when you pick it up.</li>
@@ -47,6 +52,7 @@ $totals = $summary['totals'];
         <form method="post" action="<?= e(url('/checkout')) ?>">
           <?= csrf_field() ?>
           <input type="hidden" name="total_cents" value="<?= e($totals['total_cents']) ?>">
+          <input type="hidden" name="gcash_fee_pct" value="<?= e($summary['gcash_fee_pct']) ?>">
           <fieldset class="mb-3">
             <legend class="h6 fw-bold mb-2">Payment method</legend>
             <div class="d-flex gap-2">
@@ -55,7 +61,7 @@ $totals = $summary['totals'];
                 <label class="btn btn-outline-primary flex-fill" for="pm-<?= e($value) ?>"><?= e($name) ?></label>
               <?php endforeach; ?>
             </div>
-            <div class="form-text">You pay at the shop when you pick up. With GCash, the shop asks for your reference number.</div>
+            <div class="form-text">You pay at the shop when you pick up. With GCash, the shop asks for your reference number<?= $fee > 0 ? ' and adds its ' . e((float) $summary['gcash_fee_pct']) . '% GCash fee (' . e($money($fee)) . ')' : '' ?>.</div>
           </fieldset>
           <button class="btn btn-primary w-100" type="submit">Place order</button>
         </form>

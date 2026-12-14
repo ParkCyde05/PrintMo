@@ -28,11 +28,11 @@ final class Orders extends Model
     public function create(array $o): int
     {
         return $this->insert(
-            'INSERT INTO orders (customer_user_id, shop_id, customer_type, discount_pct, commission_pct,
-                                 subtotal, discount_amount, total_amount, estimated_ready_at, payment_method)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$o['customer_user_id'], $o['shop_id'], $o['customer_type'], $o['discount_pct'], $o['commission_pct'],
-             $o['subtotal'], $o['discount_amount'], $o['total_amount'], $o['estimated_ready_at'], $o['payment_method']]
+            'INSERT INTO orders (customer_user_id, shop_id, customer_type, discount_pct, commission_pct, gcash_fee_pct,
+                                 subtotal, discount_amount, gcash_fee_amount, total_amount, estimated_ready_at, payment_method)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$o['customer_user_id'], $o['shop_id'], $o['customer_type'], $o['discount_pct'], $o['commission_pct'], $o['gcash_fee_pct'],
+             $o['subtotal'], $o['discount_amount'], $o['gcash_fee_amount'], $o['total_amount'], $o['estimated_ready_at'], $o['payment_method']]
         );
     }
 
@@ -180,7 +180,7 @@ final class Orders extends Model
     public function itemForShop(int $itemId, int $shopId): ?array
     {
         return $this->one(
-            'SELECT oi.*, o.status, o.shop_id, o.customer_user_id, o.order_number, o.discount_pct
+            'SELECT oi.*, o.status, o.shop_id, o.customer_user_id, o.order_number, o.discount_pct, o.payment_method, o.gcash_fee_pct
                FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
               WHERE oi.order_item_id = ? AND o.shop_id = ? FOR UPDATE',
             [$itemId, $shopId]
@@ -288,14 +288,19 @@ final class Orders extends Model
         ) === 1;
     }
 
-    /** Payment step with the same "only from the expected value" check. paid_at, method and reference are set when it becomes paid. */
-    public function movePayment(int $orderId, string $from, string $to, ?string $method = null, ?string $reference = null): bool
+    /**
+     * Payment step with the same "only from the expected value" check. paid_at, method,
+     * reference, GCash fee and total are set when it becomes paid ($fee and $total: decimals).
+     */
+    public function movePayment(int $orderId, string $from, string $to, ?string $method = null, ?string $reference = null,
+                                ?string $fee = null, ?string $total = null): bool
     {
         return $this->affect(
             "UPDATE orders SET payment_status = ?, paid_at = IF(? = 'paid', NOW(), paid_at),
-                    payment_method = IF(? = 'paid', ?, payment_method), payment_reference = IF(? = 'paid', ?, payment_reference)
+                    payment_method = IF(? = 'paid', ?, payment_method), payment_reference = IF(? = 'paid', ?, payment_reference),
+                    gcash_fee_amount = IF(? = 'paid', ?, gcash_fee_amount), total_amount = IF(? = 'paid', ?, total_amount)
               WHERE order_id = ? AND payment_status = ?",
-            [$to, $to, $to, $method, $to, $reference, $orderId, $from]
+            [$to, $to, $to, $method, $to, $reference, $to, $fee, $to, $total, $orderId, $from]
         ) === 1;
     }
 
@@ -327,9 +332,10 @@ final class Orders extends Model
         return array_column($this->all('SELECT line_total FROM order_items WHERE order_id = ?', [$orderId]), 'line_total');
     }
 
-    public function updateTotals(int $orderId, string $subtotal, string $discount, string $total): void
+    public function updateTotals(int $orderId, string $subtotal, string $discount, string $fee, string $total): void
     {
-        $this->run('UPDATE orders SET subtotal = ?, discount_amount = ?, total_amount = ? WHERE order_id = ?', [$subtotal, $discount, $total, $orderId]);
+        $this->run('UPDATE orders SET subtotal = ?, discount_amount = ?, gcash_fee_amount = ?, total_amount = ? WHERE order_id = ?',
+            [$subtotal, $discount, $fee, $total, $orderId]);
     }
 
     public function addCorrection(int $itemId, int $oldPages, int $newPages, int $userId): void

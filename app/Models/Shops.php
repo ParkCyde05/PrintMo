@@ -98,12 +98,12 @@ final class Shops extends Model
         $this->run(
             'UPDATE shops SET shop_name = ?, description = ?, contact_number = ?, address_line = ?, barangay = ?, city = ?,
                               landmark = ?, maps_url = ?, is_temporarily_closed = ?, student_discount_pct = ?,
-                              faculty_staff_discount_pct = ?, prep_minutes = ?, minutes_per_100_pages = ?
+                              faculty_staff_discount_pct = ?, gcash_fee_pct = ?, prep_minutes = ?, minutes_per_100_pages = ?
               WHERE shop_id = ?',
             [
                 $d['shop_name'], $d['description'], $d['contact_number'], $d['address_line'], $d['barangay'], $d['city'],
                 $d['landmark'], $d['maps_url'], $d['is_temporarily_closed'], $d['student_discount_pct'],
-                $d['faculty_staff_discount_pct'], $d['prep_minutes'], $d['minutes_per_100_pages'], $shopId,
+                $d['faculty_staff_discount_pct'], $d['gcash_fee_pct'], $d['prep_minutes'], $d['minutes_per_100_pages'], $shopId,
             ]
         );
     }

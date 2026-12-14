@@ -57,8 +57,12 @@ final class ShopController extends Controller
         $v = ShopRegistrationController::shopRules(new Validator(Request::all()));
         $v->percent('student_discount_pct', 'Student discount')
           ->percent('faculty_staff_discount_pct', 'Faculty and staff discount')
+          ->percent('gcash_fee_pct', 'GCash fee')
           ->intRange('prep_minutes', 0, 600, 'Preparation time')
           ->intRange('minutes_per_100_pages', 1, 600, 'Printing speed');
+        if (!isset($v->errors()['gcash_fee_pct']) && (float) $v->value('gcash_fee_pct') > 10) {
+            $v->add('gcash_fee_pct', 'GCash fee can be at most 10%.');
+        }
         if (!$v->fails() && (new Shops())->nameExists($v->value('shop_name'), $shopId)) {
             $v->add('shop_name', 'A shop with this name already exists.');
         }
@@ -69,6 +73,7 @@ final class ShopController extends Controller
             'is_temporarily_closed'      => Request::input('is_temporarily_closed') === '1' ? 1 : 0,
             'student_discount_pct'       => $v->value('student_discount_pct'),
             'faculty_staff_discount_pct' => $v->value('faculty_staff_discount_pct'),
+            'gcash_fee_pct'              => $v->value('gcash_fee_pct'),
             'prep_minutes'               => (int) $v->value('prep_minutes'),
             'minutes_per_100_pages'      => (int) $v->value('minutes_per_100_pages'),
         ]);

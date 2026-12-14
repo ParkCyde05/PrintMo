@@ -154,6 +154,7 @@ CREATE TABLE shops (
   is_temporarily_closed      BOOLEAN           NOT NULL DEFAULT 0,   -- merchant's switch (M4-05)
   student_discount_pct       DECIMAL(5,2)      NOT NULL DEFAULT 0.00,  -- Q5
   faculty_staff_discount_pct DECIMAL(5,2)      NOT NULL DEFAULT 0.00,  -- Q5
+  gcash_fee_pct              DECIMAL(5,2)      NOT NULL DEFAULT 0.00,  -- added to the total when the customer pays by GCash
   prep_minutes               SMALLINT UNSIGNED NOT NULL DEFAULT 15,    -- estimated time (Q14)
   minutes_per_100_pages      SMALLINT UNSIGNED NOT NULL DEFAULT 10,    -- estimated time (Q14)
   verification_status        ENUM('pending','verified','rejected') NOT NULL DEFAULT 'pending',
@@ -174,6 +175,7 @@ CREATE TABLE shops (
   CONSTRAINT chk_shops_contact   CHECK (contact_number REGEXP '^[+]639[0-9]{9}$'),
   CONSTRAINT chk_shops_maps_url  CHECK (maps_url IS NULL OR maps_url LIKE 'https://%'),
   CONSTRAINT chk_shops_discounts CHECK (student_discount_pct BETWEEN 0 AND 100 AND faculty_staff_discount_pct BETWEEN 0 AND 100),
+  CONSTRAINT chk_shops_gcash_fee CHECK (gcash_fee_pct BETWEEN 0 AND 10),
   CONSTRAINT chk_shops_speed     CHECK (minutes_per_100_pages > 0),
   CONSTRAINT chk_shops_reviewed  CHECK (verification_status = 'pending' OR reviewed_at IS NOT NULL),
   CONSTRAINT chk_shops_reason    CHECK (verification_status <> 'rejected' OR rejection_reason IS NOT NULL)
@@ -425,8 +427,10 @@ CREATE TABLE orders (
   customer_type           ENUM('student','faculty','staff') NOT NULL, -- snapshot: decides the discount
   discount_pct            DECIMAL(5,2)  NOT NULL DEFAULT 0.00,        -- snapshot of the shop's rate
   commission_pct          DECIMAL(5,2)  NOT NULL DEFAULT 0.00,        -- snapshot of the platform rate (Q9)
+  gcash_fee_pct           DECIMAL(5,2)  NOT NULL DEFAULT 0.00,        -- snapshot of the shop's GCash fee rate
   subtotal                DECIMAL(10,2) NOT NULL,             -- SUM of the items' line_total
   discount_amount         DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  gcash_fee_amount        DECIMAL(10,2) NOT NULL DEFAULT 0.00,        -- only on a GCash order: (subtotal - discount) x gcash_fee_pct
   total_amount            DECIMAL(10,2) NOT NULL,             -- amount to pay at pickup
   estimated_ready_at      DATETIME      NOT NULL,             -- an estimate, not a promise
   pickup_deadline         DATETIME      NULL,                 -- set when ready_for_pickup (+3 days)
@@ -441,9 +445,10 @@ CREATE TABLE orders (
   KEY idx_orders_status_deadline (status, pickup_deadline),         -- reminder / unclaimed job
   CONSTRAINT fk_orders_customer FOREIGN KEY (customer_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_orders_shop     FOREIGN KEY (shop_id)          REFERENCES shops (shop_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  CONSTRAINT chk_orders_pcts     CHECK (discount_pct BETWEEN 0 AND 100 AND commission_pct BETWEEN 0 AND 100),
-  CONSTRAINT chk_orders_total    CHECK (subtotal >= 0 AND discount_amount >= 0 AND total_amount >= 0
-                                        AND total_amount = subtotal - discount_amount),
+  CONSTRAINT chk_orders_pcts     CHECK (discount_pct BETWEEN 0 AND 100 AND commission_pct BETWEEN 0 AND 100 AND gcash_fee_pct BETWEEN 0 AND 10),
+  CONSTRAINT chk_orders_total    CHECK (subtotal >= 0 AND discount_amount >= 0 AND gcash_fee_amount >= 0 AND total_amount >= 0
+                                        AND total_amount = subtotal - discount_amount + gcash_fee_amount),
+  CONSTRAINT chk_orders_gcash_fee CHECK (payment_method <=> 'gcash' OR gcash_fee_amount = 0),   -- a cash order has no GCash fee
   CONSTRAINT chk_orders_completed_paid CHECK (status <> 'completed' OR payment_status = 'paid'),  -- rule 4
   CONSTRAINT chk_orders_paid_at  CHECK (payment_status NOT IN ('paid','refunded') OR paid_at IS NOT NULL),
   CONSTRAINT chk_orders_paid_method CHECK (payment_status NOT IN ('paid','refunded') OR payment_method IS NOT NULL),

@@ -585,8 +585,93 @@ INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_numbe
    '+639271112309', 'BP-2026-1111', @f+2, '56 Fendler Street', 'Asinan', 'Olongapo City', NULL, NULL,
    10.00, 0.00, 'pending', NULL, NULL);
 
+-- Past orders: 12 completed, cash-paid orders per verified shop (August to November 2026),
+-- so every verified shop shows more than 5,000 pesos of earnings: each order is at least
+-- 500 pesos before a discount of at most 10 %. Pending shops have no orders.
+-- One item per order, no finishing, commission 0 % (as in config.example.php).
+-- Uploaded files are already deleted, 30 days after the order, as the scheduled job does.
+-- Stock is not deducted: the paper stock above is today's.
+-- IDs follow the rows above, so this block also runs on a database that already has orders.
+SET @o = (SELECT COALESCE(MAX(order_id), 0) FROM orders),
+    @d = (SELECT COALESCE(MAX(document_id), 0) FROM documents),
+    @c = (SELECT COUNT(*) FROM customer_profiles WHERE verification_status = 'verified');
+
+CREATE TEMPORARY TABLE demo_orders AS
+SELECT y.*, y.selected_pages * y.copies AS printed_pages,
+       IF(y.sides = 'double', (y.selected_pages + 1) DIV 2, y.selected_pages) * y.copies AS sheets_used,
+       y.price_per_page * y.selected_pages * y.copies AS line_total
+  FROM (SELECT x.*,
+               -- photos: 1 picture, many copies; other items: 1 to 3 copies of enough pages
+               IF(x.input_mode = 'image_only', LEAST(100, CEIL(x.target / x.price_per_page)), 1 + x.seq % 3) AS copies,
+               IF(x.input_mode = 'image_only', 1, CEIL(x.target / (x.price_per_page * (1 + x.seq % 3)))) AS selected_pages
+          FROM (WITH RECURSIVE n (seq) AS (SELECT 0 UNION ALL SELECT seq + 1 FROM n WHERE seq < 11),
+                sh AS (SELECT shop_id, owner_user_id, student_discount_pct, faculty_staff_discount_pct, gcash_fee_pct,
+                              ROW_NUMBER() OVER (ORDER BY shop_id) - 1 AS shop_no
+                         FROM shops WHERE verification_status = 'verified'),
+                cu AS (SELECT user_id, customer_type, ROW_NUMBER() OVER (ORDER BY user_id) - 1 AS cust_no
+                         FROM customer_profiles WHERE verification_status = 'verified'),
+                pr AS (SELECT s.shop_id, s.service_id, s.service_name, c.input_mode, p.paper_size_id, p.paper_type_id,
+                              p.color_mode, p.sides, p.price_per_page,
+                              ROW_NUMBER() OVER (PARTITION BY s.shop_id ORDER BY p.service_price_id) - 1 AS price_no,
+                              COUNT(*) OVER (PARTITION BY s.shop_id) AS prices
+                         FROM service_prices p JOIN services s USING (service_id) JOIN service_categories c USING (category_id)
+                        WHERE p.is_available = 1 AND s.is_available = 1)
+                -- CAST: a user variable here makes the column DECIMAL, which breaks the order number
+                SELECT CAST(@o + sh.shop_no * 12 + n.seq + 1 AS UNSIGNED) AS order_id,
+                       CAST(@d + sh.shop_no * 12 + n.seq + 1 AS UNSIGNED) AS document_id, n.seq, sh.shop_id, sh.owner_user_id,
+                       cu.user_id AS customer_user_id, cu.customer_type,
+                       IF(cu.customer_type = 'student', sh.student_discount_pct, sh.faculty_staff_discount_pct) AS discount_pct,
+                       sh.gcash_fee_pct, pr.service_id, pr.service_name, pr.input_mode, pr.paper_size_id, pr.paper_type_id,
+                       pr.color_mode, pr.sides, pr.price_per_page,
+                       500 + (n.seq * 97 + sh.shop_id * 31) % 300 AS target,   -- pesos before the discount, 500 to 799
+                       TIMESTAMP('2026-08-01 09:00:00') + INTERVAL (n.seq * 8 + sh.shop_no) DAY
+                         + INTERVAL ((n.seq * 5 + sh.shop_no) % 8) HOUR AS created_at
+                  FROM sh CROSS JOIN n
+                  JOIN cu ON cu.cust_no = (n.seq + sh.shop_no) % @c
+                  JOIN pr ON pr.shop_id = sh.shop_id AND pr.price_no = (n.seq * 11 + sh.shop_no) % pr.prices) x) y;
+
+INSERT INTO documents (document_id, owner_user_id, original_name, stored_name, file_type, size_bytes,
+                       page_count, page_count_verified, uploaded_at, file_deleted_at)
+SELECT document_id, customer_user_id,
+       IF(input_mode = 'image_only', CONCAT('photo_', LPAD(seq + 1, 2, '0'), '.jpg'), CONCAT(REPLACE(service_name, ' ', '_'), '.pdf')),
+       CONCAT('demo', LPAD(document_id, 29, '0'), IF(input_mode = 'image_only', '.jpg', '.pdf')),
+       IF(input_mode = 'image_only', 'jpg', 'pdf'), 40000 + 2000 * selected_pages,
+       selected_pages, 1, created_at - INTERVAL 15 MINUTE, created_at + INTERVAL 30 DAY
+  FROM demo_orders WHERE input_mode <> 'no_file';
+
+INSERT INTO orders (order_id, order_number, customer_user_id, shop_id, status, payment_status, payment_method,
+                    customer_type, discount_pct, commission_pct, gcash_fee_pct, subtotal, discount_amount, total_amount,
+                    estimated_ready_at, pickup_deadline, paid_at, created_at, updated_at)
+SELECT order_id, CONCAT('EPS-', DATE_FORMAT(created_at, '%Y%m%d'), '-', LPAD(order_id, 6, '0')),
+       customer_user_id, shop_id, 'completed', 'paid', 'cash', customer_type, discount_pct, 0.00, gcash_fee_pct,
+       line_total, ROUND(line_total * discount_pct / 100, 2), line_total - ROUND(line_total * discount_pct / 100, 2),
+       created_at + INTERVAL 2 HOUR, created_at + INTERVAL 2 HOUR + INTERVAL 3 DAY, created_at + INTERVAL 1 DAY,
+       created_at, created_at + INTERVAL 1 DAY
+  FROM demo_orders;
+
+INSERT INTO order_items (order_id, service_id, service_name, document_id, paper_size_id, paper_type_id, color_mode, sides,
+                         page_selection, selected_pages, pages_verified, copies, printed_pages, sheets_used,
+                         price_per_page, finishing_total, line_total)
+SELECT order_id, service_id, service_name, IF(input_mode = 'no_file', NULL, document_id), paper_size_id, paper_type_id,
+       color_mode, sides, NULL, selected_pages, 1, copies, printed_pages, sheets_used, price_per_page, 0.00, line_total
+  FROM demo_orders;
+
+-- The customer places the order; the shop owner moves it on, and it is picked up and paid the next day.
+INSERT INTO order_status_history (order_id, from_status, to_status, changed_by_user_id, created_at)
+WITH st (from_status, to_status, minutes) AS (VALUES
+  (NULL, 'pending', 0), ('pending', 'confirmed', 10), ('confirmed', 'printing', 30),
+  ('printing', 'ready_for_pickup', 120), ('ready_for_pickup', 'completed', 1440))
+SELECT d.order_id, st.from_status, st.to_status, IF(st.to_status = 'pending', d.customer_user_id, d.owner_user_id),
+       d.created_at + INTERVAL st.minutes MINUTE
+  FROM demo_orders d CROSS JOIN st;
+
+DROP TEMPORARY TABLE demo_orders;
+
 COMMIT;
 
 SELECT 'seed done' AS result,
        (SELECT COUNT(*) FROM users) AS users,
-       (SELECT COUNT(*) FROM service_prices) AS price_options;
+       (SELECT COUNT(*) FROM service_prices) AS price_options,
+       (SELECT MIN(e.net) FROM (SELECT SUM(o.total_amount - ROUND(o.total_amount * o.commission_pct / 100, 2)) AS net
+                                  FROM shops sh LEFT JOIN orders o ON o.shop_id = sh.shop_id AND o.status = 'completed' AND o.payment_status = 'paid'
+                                 WHERE sh.verification_status = 'verified' GROUP BY sh.shop_id) e) AS lowest_shop_earnings;   -- should be over 5000

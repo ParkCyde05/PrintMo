@@ -217,11 +217,12 @@ Total time: about 30 minutes. Times per module are a guide.
    - Show the summary, the pickup address, the payment method (cash or GCash), the discount and the total.
    - Click **GCash**: a "GCash fee (2%)" line appears and the total goes up. Click **Cash** and it goes away.
    - Click **Place order**. The order number appears, and Juan gets an "order placed" notification.
+   - If he picked GCash, the order page has a **GCash receipt** card. Upload a screenshot of the receipt (JPG or PNG). The shop gets a notification and sees "GCash receipt sent" in the queue, with a link to view it.
 2. **Pricing example.** Open order EPS-20261206-000001. The math checks out:
    - 5 pages, double-sided, 2 copies = 10 printed pages on 6 sheets.
    - 10 × ₱1.75 = ₱17.50, plus lamination 6 × ₱15 = ₱90.00, so the subtotal is ₱107.50.
    - The 10% student discount is ₱10.75, so the total is ₱96.75.
-3. **Shop side.** As **Liza**, open **Order queue** and the new order, then click through:
+3. **Shop side.** As **Liza**, open **Order queue**. Each row has the next-step button and a **Payment** menu, so you can work from the list. Or open the order and click through:
    1. **Confirm order**: the paper is taken from stock.
    2. **Start printing**.
    3. **Mark ready for pickup**: sets the pickup deadline to 3 days from now.

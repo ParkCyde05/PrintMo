@@ -152,6 +152,7 @@ rej "a cash order has no GCash fee"      "UPDATE orders SET gcash_fee_amount=0.1
 rej "GCash fee must be in the total"     "UPDATE orders SET gcash_fee_amount=0.97 WHERE order_id=2" 4025
 eq  "GCash order: total = subtotal - discount + fee" "UPDATE orders SET gcash_fee_amount=0.97, total_amount=49.34 WHERE order_id=2; SELECT ROW_COUNT(); UPDATE orders SET gcash_fee_amount=0, total_amount=48.37 WHERE order_id=2" "1"
 rej "shop GCash fee at most 10%"         "UPDATE shops SET gcash_fee_pct=10.01 WHERE shop_id=1" 4025
+rej "GCash receipt needs its time"       "UPDATE orders SET payment_proof_file='abc.png' WHERE order_id=4" 4025
 rej "completed requires paid (rule 4)"   "UPDATE orders SET status='completed' WHERE order_id=4" 4025
 rej "ready needs a pickup deadline"      "UPDATE orders SET status='ready_for_pickup' WHERE order_id=4" 4025
 rej "paid needs paid_at"                 "UPDATE orders SET payment_status='paid' WHERE order_id=4" 4025

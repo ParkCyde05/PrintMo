@@ -67,16 +67,17 @@ final class OrderController extends Controller
 
     public function status(int $orderId): void
     {
+        $back = Request::backPath('/shop/orders/' . $orderId);   // the queue or the order page, whichever the button was on
         $note = Request::input('note');
         if (mb_strlen($note) > 200) {
-            $this->back([], 'Keep the note under 200 characters.', '/shop/orders/' . $orderId);
+            $this->back([], 'Keep the note under 200 characters.', $back);
         }
         try {
             (new OrderService())->advance($orderId, Auth::shopId(), Auth::id(), Request::input('to'), $note);
         } catch (UserError $e) {
-            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
+            $this->back([], $e->getMessage(), $back);
         }
-        $this->redirect('/shop/orders/' . $orderId, 'success', 'Order moved to "' . label(Request::input('to')) . '". The customer was notified.');
+        $this->redirect($back, 'success', 'Order ' . $this->number($orderId) . ' moved to "' . label(Request::input('to')) . '". The customer was notified.');
     }
 
     /** A message to the customer about this order. */
@@ -107,12 +108,19 @@ final class OrderController extends Controller
 
     public function payment(int $orderId): void
     {
+        $back = Request::backPath('/shop/orders/' . $orderId);
         try {
             (new OrderService())->setPayment($orderId, Auth::shopId(), Request::input('to'), Request::input('method'), Request::input('reference'));
         } catch (UserError $e) {
-            $this->back([], $e->getMessage(), '/shop/orders/' . $orderId);
+            $this->back([], $e->getMessage(), $back);
         }
-        $this->redirect('/shop/orders/' . $orderId, 'success', 'Payment saved.');
+        $this->redirect($back, 'success', 'Payment of order ' . $this->number($orderId) . ' saved.');
+    }
+
+    /** The order number for a message, so the queue says which order changed. */
+    private function number(int $orderId): string
+    {
+        return (string) ((new Orders())->forShop($orderId, Auth::shopId())['order_number'] ?? '');
     }
 
     public function pages(int $itemId): void

@@ -423,6 +423,8 @@ CREATE TABLE orders (
   payment_status          ENUM('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',
   payment_method          ENUM('cash','gcash') NULL,          -- chosen at checkout; the shop confirms it with 'paid'
   payment_reference       VARCHAR(30)   NULL,                 -- GCash reference number, typed by the shop with 'paid'
+  payment_proof_file      VARCHAR(40)   NULL,                 -- the customer's GCash receipt screenshot, random name in storage/uploads/payments
+  payment_proof_at        DATETIME      NULL,                 -- when the customer sent it
   fulfillment_method      ENUM('pickup') NOT NULL DEFAULT 'pickup',   -- delivery is not built
   customer_type           ENUM('student','faculty','staff') NOT NULL, -- snapshot: decides the discount
   discount_pct            DECIMAL(5,2)  NOT NULL DEFAULT 0.00,        -- snapshot of the shop's rate
@@ -454,6 +456,7 @@ CREATE TABLE orders (
   CONSTRAINT chk_orders_paid_method CHECK (payment_status NOT IN ('paid','refunded') OR payment_method IS NOT NULL),
   CONSTRAINT chk_orders_gcash_ref CHECK (IF(payment_method = 'gcash', payment_status NOT IN ('paid','refunded') OR payment_reference IS NOT NULL,
                                             payment_reference IS NULL)),   -- a paid GCash order has its reference; cash never has one
+  CONSTRAINT chk_orders_proof    CHECK ((payment_proof_file IS NULL) = (payment_proof_at IS NULL)),
   CONSTRAINT chk_orders_deadline CHECK (status <> 'ready_for_pickup' OR pickup_deadline IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -598,7 +601,7 @@ CREATE TABLE notifications (
   order_id        INT UNSIGNED NULL,                          -- NULL = not about an order
   type            ENUM('order_placed','new_order','order_confirmed','order_status','printing_progress',
                        'ready_for_pickup','pickup_reminder','order_unclaimed','order_cancelled',
-                       'payment_confirmed','payment_failed','page_count_changed','low_stock',
+                       'payment_confirmed','payment_failed','payment_proof','page_count_changed','low_stock',
                        'account','shop','payout','message') NOT NULL,
   title           VARCHAR(100) NOT NULL,
   message         VARCHAR(500) NOT NULL,

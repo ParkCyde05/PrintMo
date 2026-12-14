@@ -43,6 +43,27 @@
         <div class="mt-2"><a href="<?= e(url('/shops/' . $order['shop_id'])) ?>">Shop page and opening hours</a></div>
       </div>
     </div>
+    <?php $canSendProof = App\Services\PaymentService::canSendProof($order); ?>
+    <?php if ($canSendProof || $order['payment_proof_file'] !== null): ?>
+      <div class="card mb-4">
+        <div class="card-header">GCash receipt</div>
+        <div class="card-body small">
+          <?php if ($order['payment_proof_file'] !== null): ?>
+            <p class="mb-2">Sent <?= e(when($order['payment_proof_at'])) ?>. <a href="<?= e(url('/files/payment-proof/' . $order['order_id'])) ?>" target="_blank" rel="noopener">View it</a></p>
+          <?php endif; ?>
+          <?php if ($canSendProof): ?>
+            <form method="post" action="<?= e(url('/orders/' . $order['order_id'] . '/payment-proof')) ?>" enctype="multipart/form-data">
+              <?= csrf_field() ?>
+              <label class="form-label" for="proof"><?= $order['payment_proof_file'] !== null ? 'Send a new screenshot' : 'Screenshot of your GCash receipt' ?> (JPG or PNG)</label>
+              <input class="form-control form-control-sm mb-2<?= invalid('proof') ?>" type="file" id="proof" name="proof" accept="image/jpeg,image/png" required aria-describedby="proof-help">
+              <?= feedback('proof') ?>
+              <button class="btn btn-primary btn-sm w-100" type="submit"><?= $order['payment_proof_file'] !== null ? 'Replace receipt' : 'Send receipt' ?></button>
+            </form>
+            <div class="form-text" id="proof-help">Paid <?= e(peso($order['total_amount'])) ?> by GCash ahead? Send the receipt so the shop can check it. You can also pay at pickup.</div>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
     <?php if ($order['status'] === 'completed'): ?>
       <div class="card mb-4">
         <div class="card-body">

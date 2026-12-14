@@ -208,8 +208,8 @@ final class Orders extends Model
     {
         [$where, $params] = $this->statusFilter($status);
         return $this->all(
-            'SELECT o.order_id, o.order_number, o.status, o.payment_status, o.total_amount, o.created_at, o.estimated_ready_at,
-                    o.pickup_deadline, u.first_name, u.last_name,
+            'SELECT o.order_id, o.order_number, o.status, o.payment_status, o.payment_method, o.subtotal, o.discount_amount,
+                    o.gcash_fee_pct, o.payment_proof_file, o.total_amount, o.created_at, o.estimated_ready_at, o.pickup_deadline, u.first_name, u.last_name,
                     (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.order_id) AS item_count,
                     (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.order_id AND oi.pages_verified = 0) AS unverified_items
                FROM orders o JOIN users u ON u.user_id = o.customer_user_id
@@ -301,6 +301,20 @@ final class Orders extends Model
                     gcash_fee_amount = IF(? = 'paid', ?, gcash_fee_amount), total_amount = IF(? = 'paid', ?, total_amount)
               WHERE order_id = ? AND payment_status = ?",
             [$to, $to, $to, $method, $to, $reference, $to, $fee, $to, $total, $orderId, $from]
+        ) === 1;
+    }
+
+    /**
+     * The customer's GCash receipt screenshot. Only while a GCash order still waits for
+     * its payment, so it can't change after the shop has marked it paid.
+     */
+    public function setProof(int $orderId, int $customerId, string $storedName): bool
+    {
+        return $this->affect(
+            "UPDATE orders SET payment_proof_file = ?, payment_proof_at = NOW()
+              WHERE order_id = ? AND customer_user_id = ? AND payment_method = 'gcash'
+                AND payment_status IN ('unpaid', 'failed') AND status IN ('pending', 'confirmed', 'printing', 'ready_for_pickup')",
+            [$storedName, $orderId, $customerId]
         ) === 1;
     }
 

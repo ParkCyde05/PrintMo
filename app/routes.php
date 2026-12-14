@@ -18,6 +18,7 @@ use App\Controllers\MessageController;
 use App\Controllers\Merchant;
 use App\Controllers\NotificationController;
 use App\Controllers\OrderController;
+use App\Controllers\PaymentProofController;
 use App\Controllers\ProfileController;
 use App\Controllers\ShopRegistrationController;
 use App\Controllers\VerificationFileController;
@@ -136,6 +137,8 @@ $router->post('/orders/{id}/cancel', [OrderController::class, 'cancel'], $custom
 $router->post('/orders/{id}/reorder', [OrderController::class, 'reorder'], $customer);
 $router->post('/orders/{id}/rating', [OrderController::class, 'rate'], $customer);
 $router->post('/orders/{id}/messages', [OrderController::class, 'message'], $customer);
+$router->post('/orders/{id}/payment-proof', [PaymentProofController::class, 'upload'], $customer);
+$router->get('/files/payment-proof/{id}', [PaymentProofController::class, 'show'], $loggedIn);
 
 // Orders: shop side (merchant and staff)
 $router->get('/shop/dashboard', [Merchant\OrderController::class, 'dashboard'], $shop);

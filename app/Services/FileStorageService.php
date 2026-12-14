@@ -18,6 +18,7 @@ final class FileStorageService
 {
     public const DOCUMENTS = 'documents';
     public const VERIFICATION = 'verification';
+    public const PAYMENTS = 'payments';
 
     private const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -34,6 +35,12 @@ final class FileStorageService
     public function saveImage(array $upload): array
     {
         return $this->save($upload, self::VERIFICATION, self::IMAGE_TYPES);
+    }
+
+    /** A GCash receipt screenshot from the customer: JPG or PNG only. */
+    public function saveProof(array $upload): array
+    {
+        return $this->save($upload, self::PAYMENTS, self::IMAGE_TYPES);
     }
 
     /** A print document: PDF, DOCX, JPG or PNG, with its page count. */

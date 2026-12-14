@@ -65,4 +65,16 @@ final class OrderServiceTest extends TestCase
         $this->assertFalse(PaymentService::canMark('paid', 'refunded'));   // only through a cancel
         $this->assertFalse(PaymentService::canMark('refunded', 'paid'));
     }
+
+    /** A GCash receipt only while a GCash order is open and not paid yet. */
+    public function testWhenTheCustomerMaySendAGcashReceipt(): void
+    {
+        $order = ['payment_method' => 'gcash', 'payment_status' => 'unpaid', 'status' => 'pending'];
+        $this->assertTrue(PaymentService::canSendProof($order));
+        $this->assertTrue(PaymentService::canSendProof(['payment_status' => 'failed', 'status' => 'ready_for_pickup'] + $order));
+        $this->assertFalse(PaymentService::canSendProof(['payment_method' => 'cash'] + $order));
+        $this->assertFalse(PaymentService::canSendProof(['payment_status' => 'paid'] + $order));
+        $this->assertFalse(PaymentService::canSendProof(['status' => 'cancelled'] + $order));
+        $this->assertFalse(PaymentService::canSendProof(['status' => 'completed'] + $order));
+    }
 }

@@ -151,7 +151,7 @@ $open = array_sum(array_map(static fn (array $s): int => (int) $counts[$s[0]], $
             <tbody>
               <?php foreach ($recent as $o): ?>
                 <tr>
-                  <td><a class="fw-semibold" href="<?= e(url('/shop/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
+                  <td><a class="fw-semibold row-link" href="<?= e(url('/shop/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
                   <td><?= e($o['first_name'] . ' ' . $o['last_name']) ?></td>
                   <td class="text-nowrap"><?= e($o['item_count']) ?> <?= (int) $o['item_count'] === 1 ? 'item' : 'items' ?> · <?= e(peso($o['total_amount'])) ?></td>
                   <td><span class="badge status-<?= e($o['status']) ?>"><?= e(label($o['status'])) ?></span></td>

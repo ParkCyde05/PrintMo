@@ -24,7 +24,7 @@ $filters = ['active' => 'In progress', 'completed' => 'Completed', 'cancelled' =
         <tbody>
           <?php foreach ($orders as $o): ?>
             <tr>
-              <td><a class="fw-semibold" href="<?= e(url('/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
+              <td><a class="fw-semibold row-link" href="<?= e(url('/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
               <td><?= e($o['shop_name']) ?></td>
               <td class="text-nowrap small"><?= e(when($o['created_at'])) ?></td>
               <td><?= e($o['item_count']) ?></td>

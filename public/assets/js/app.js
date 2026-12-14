@@ -298,6 +298,16 @@ document.addEventListener('DOMContentLoaded', () => {
     showSkeleton();
   });
 
+  // A click anywhere on a table row with an a.row-link opens that link. The row's own
+  // buttons, forms, menus and links keep their clicks, and selecting text opens nothing.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('tr')?.querySelector('a.row-link');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a, button, input, select, textarea, label, form, .dropdown-menu')) return;
+    if (getSelection().toString() !== '') return;
+    link.click();
+  });
+
   // Stop double submits (e.g. clicking "Place order" twice).
   document.querySelectorAll('form').forEach((form) => {
     form.addEventListener('submit', (event) => {

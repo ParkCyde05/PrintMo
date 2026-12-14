@@ -205,6 +205,8 @@ a.card:hover { border-color: #c7cbf8; }
 }
 .table a:not(.btn) { text-decoration: none; }
 .table a:not(.btn):hover { text-decoration: underline; }
+.table > tbody > tr:has(a.row-link) { cursor: pointer; }   /* the whole row opens its link (app.js) */
+.table > tbody > tr:has(a.row-link):hover a.row-link { text-decoration: underline; }
 .list-group { --bs-list-group-border-color: var(--ep-line); --bs-list-group-border-radius: var(--ep-radius); }
 .dropdown-menu { --bs-dropdown-border-color: var(--ep-line); --bs-dropdown-border-radius: var(--ep-radius); --bs-dropdown-font-size: 0.875rem; --bs-dropdown-link-active-bg: var(--ep-indigo); }
 

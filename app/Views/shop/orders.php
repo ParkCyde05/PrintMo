@@ -26,7 +26,7 @@ $steps = ['confirmed' => 'Confirm', 'printing' => 'Start printing', 'ready_for_p
         <tbody>
           <?php foreach ($orders as $o): ?>
             <tr>
-              <td><a class="fw-semibold" href="<?= e(url('/shop/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
+              <td><a class="fw-semibold row-link" href="<?= e(url('/shop/orders/' . $o['order_id'])) ?>"><?= e($o['order_number']) ?></a></td>
               <td><?= e($o['first_name'] . ' ' . $o['last_name']) ?></td>
               <td class="text-nowrap small"><?= e(when($o['created_at'])) ?></td>
               <td>

@@ -53,7 +53,7 @@
       <tbody>
         <?php foreach ($transactions as $t): ?>
           <tr>
-            <td><a href="<?= e(url('/orders/' . $t['order_id'])) ?>"><?= e($t['order_number']) ?></a></td>
+            <td><a class="row-link" href="<?= e(url('/orders/' . $t['order_id'])) ?>"><?= e($t['order_number']) ?></a></td>
             <td><?= e($t['shop_name']) ?></td>
             <td class="text-nowrap"><?= e(when($t['created_at'])) ?></td>
             <td><?= e($t['item_count']) ?></td>

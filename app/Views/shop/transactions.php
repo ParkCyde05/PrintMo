@@ -9,7 +9,7 @@
       <tbody>
         <?php foreach ($transactions as $t): ?>
           <tr>
-            <td><a href="<?= e(url('/shop/orders/' . $t['order_id'])) ?>"><?= e($t['order_number']) ?></a></td>
+            <td><a class="row-link" href="<?= e(url('/shop/orders/' . $t['order_id'])) ?>"><?= e($t['order_number']) ?></a></td>
             <td><?= e($t['first_name'] . ' ' . $t['last_name']) ?></td>
             <td class="text-nowrap"><?= e(when($t['created_at'])) ?></td>
             <td class="text-end"><?= e(peso($t['subtotal'])) ?></td>

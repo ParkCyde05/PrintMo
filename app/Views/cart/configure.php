@@ -44,13 +44,14 @@ $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old'
           <select class="form-select mb-2" id="document_id" name="document_id">
             <option value="">Choose a file…</option>
             <?php foreach ($documents as $d): ?>
-              <option value="<?= e($d['document_id']) ?>"<?= old('document_id') === (string) $d['document_id'] ? ' selected' : '' ?>><?= e($d['original_name']) ?> (<?= e($d['page_count']) ?> page<?= (int) $d['page_count'] === 1 ? '' : 's' ?><?= (int) $d['page_count_verified'] !== 1 ? ', unverified' : '' ?>)</option>
+              <option value="<?= e($d['document_id']) ?>" data-src="<?= e(url('/files/documents/' . $d['document_id'])) ?>" data-type="<?= e($d['file_type']) ?>"<?= old('document_id') === (string) $d['document_id'] ? ' selected' : '' ?>><?= e($d['original_name']) ?> (<?= e($d['page_count']) ?> page<?= (int) $d['page_count'] === 1 ? '' : 's' ?><?= (int) $d['page_count_verified'] !== 1 ? ', unverified' : '' ?>)</option>
             <?php endforeach; ?>
           </select>
         <?php endif; ?>
         <label class="form-label small" for="files"><?= $documents === [] ? 'Upload files' : 'Or upload new ones' ?> (up to <?= e($maxFiles) ?> files, <?= e($maxMb) ?> MB each)</label>
         <input class="form-control" type="file" id="files" name="files[]" multiple data-max-files="<?= e($maxFiles) ?>" aria-describedby="files-help" accept="<?= $mode === 'image_only' ? '.jpg,.jpeg,.png,image/jpeg,image/png' : '.pdf,.docx,.jpg,.jpeg,.png' ?>">
         <div class="form-text" id="files-help">Choose files again to add more. Each file becomes its own cart item, with the options below.</div>
+        <div class="mt-3" data-file-preview hidden></div>
       </fieldset>
       <?php if ($mode === 'any_document'): ?>
         <div class="mb-3">

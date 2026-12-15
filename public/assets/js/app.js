@@ -199,11 +199,60 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Multi-file boxes: each "Choose files" adds to the chosen files instead of replacing them, with a Remove button per file.
+  // File preview: a <div data-file-preview hidden> in a form shows the chosen file: a saved one from
+  // <select name="document_id"> (<option data-src data-type>), or a new one from the device before upload
+  // (opened with its eye button, [data-preview-name]). Call with only the box to hide it.
+  const syncEyes = (box) => {
+    box.closest('form')?.querySelectorAll('[data-preview-name]').forEach((eye) => {
+      const on = !box.hidden && eye.dataset.previewName === box.dataset.name;
+      eye.setAttribute('aria-pressed', String(on));
+      eye.firstChild.className = `ep-ico ${on ? 'i-eye-off' : 'i-eye'}`;
+    });
+  };
+  const showPreview = (box, src, type, name) => {
+    if (box.dataset.blob) URL.revokeObjectURL(box.dataset.blob);
+    delete box.dataset.blob;
+    box.dataset.name = name ?? '';
+    box.hidden = !type;
+    if (!type) { box.replaceChildren(); syncEyes(box); return; }
+    let view;
+    if (type === 'pdf' || type === 'jpg' || type === 'png') {
+      view = document.createElement(type === 'pdf' ? 'iframe' : 'img');
+      view.className = type === 'pdf' ? 'preview-frame' : 'preview-img';
+      view.setAttribute(type === 'pdf' ? 'title' : 'alt', `Preview of ${name}`);
+      view.src = src;
+      if (src.startsWith('blob:')) box.dataset.blob = src;
+    } else {
+      view = document.createElement('p');
+      view.className = 'small mb-0';
+      view.textContent = `${name}: Word files can't be previewed in the browser.`;
+    }
+    box.replaceChildren(view);
+    syncEyes(box);
+  };
+  const previewNewFile = (box, file) => {
+    const type = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[file.type] ?? 'docx';
+    showPreview(box, type === 'docx' ? '' : URL.createObjectURL(file), type, file.name);
+  };
+  document.querySelectorAll('[data-file-preview]').forEach((box) => {
+    const select = box.closest('form')?.querySelector('select[name="document_id"]');
+    if (!select) return;
+    const update = () => {
+      const option = select.selectedOptions[0];
+      if (option?.dataset.src) showPreview(box, option.dataset.src, option.dataset.type, option.textContent.trim());
+      else showPreview(box);
+    };
+    select.addEventListener('change', update);
+    update(); // a file chosen before a failed submit
+  });
+
+  // Multi-file boxes: each "Choose files" adds to the chosen files instead of replacing them, with a Remove button per file
+  // (and an eye button that opens and closes its preview when the form has a [data-file-preview] box).
   // <input type="file" multiple data-max-files="5">. Without JavaScript, files picked together in one go still work.
   document.querySelectorAll('input[type="file"][multiple]').forEach((input) => {
     if (typeof DataTransfer !== 'function') return;
     const max = Number(input.dataset.maxFiles) || Infinity;
+    const box = input.form?.querySelector('[data-file-preview]');
     let kept = new DataTransfer();
     const list = document.createElement('ul');
     list.className = 'list-unstyled small mt-2 mb-0';
@@ -219,17 +268,35 @@ document.addEventListener('DOMContentLoaded', () => {
         name.textContent = `${file.name} · ${file.size < 1048576 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1048576).toFixed(1)} MB`}`;
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'btn btn-link btn-sm p-0 ms-auto';
+        remove.className = 'btn btn-link btn-sm p-0';
         remove.textContent = 'Remove';
         remove.setAttribute('aria-label', `Remove ${file.name}`);
         remove.addEventListener('click', () => {
           const next = new DataTransfer();
           [...kept.files].forEach((f, j) => { if (j !== i) next.items.add(f); });
           kept = next;
+          if (box && box.dataset.name === file.name) showPreview(box);
           render();
           input.focus();
         });
-        item.append(name, remove);
+        const actions = [remove];
+        if (box) {
+          const eye = document.createElement('button');
+          eye.type = 'button';
+          eye.className = 'btn btn-link btn-sm ep-eye';
+          eye.dataset.previewName = file.name;
+          eye.title = 'Preview';
+          eye.setAttribute('aria-label', `Preview ${file.name}`);
+          eye.innerHTML = '<span class="ep-ico i-eye" aria-hidden="true"></span>';
+          eye.addEventListener('click', () => {
+            if (eye.getAttribute('aria-pressed') === 'true') { showPreview(box); return; }
+            previewNewFile(box, file);
+            box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          });
+          actions.unshift(eye);
+        }
+        actions[0].classList.add('ms-auto');
+        item.append(name, ...actions);
         return item;
       });
       if (dropped > 0) {
@@ -240,6 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         items.push(note);
       }
       list.replaceChildren(...items);
+      if (box) syncEyes(box);
     };
     input.addEventListener('change', () => {
       const next = new DataTransfer();

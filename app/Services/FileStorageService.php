@@ -154,6 +154,7 @@ final class FileStorageService
         header('Content-Length: ' . filesize($path));
         header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $asciiName . '"; filename*=UTF-8\'\'' . rawurlencode($originalName));
         header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');   // replaces the site-wide DENY: our own pages show PDFs in an iframe
         header('Cache-Control: private, no-store');
         readfile($path);
         exit;

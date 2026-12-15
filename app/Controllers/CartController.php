@@ -11,7 +11,6 @@ use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\UserError;
-use App\Models\Carts;
 use App\Models\CustomerProfiles;
 use App\Models\Documents;
 use App\Models\Finishings;
@@ -30,14 +29,12 @@ final class CartController extends Controller
             throw HttpException::notFound();   // unknown, or can't be ordered right now
         }
         $service = $options[0];
-        $cart = (new Carts())->forCustomer(Auth::id());
         $this->render('cart/configure', [
             'title'     => $service['service_name'],
             'service'   => $service,
             'options'   => $options,
             'documents' => $service['input_mode'] === 'no_file' ? [] : (new Documents())->printableForOwner(Auth::id(), $service['input_mode'] === 'image_only'),
             'finishing' => (new Finishings())->forShop((int) $service['shop_id'], true),
-            'otherShop' => $cart !== null && (int) $cart['shop_id'] !== (int) $service['shop_id'] ? $cart['shop_name'] : null,
             'maxMb'     => intdiv((int) Config::get('uploads.max_file_bytes', 20 * 1024 * 1024), 1024 * 1024),
             'maxFiles'  => (int) Config::get('uploads.max_files', 5),
         ]);
@@ -69,17 +66,22 @@ final class CartController extends Controller
     public function index(): void
     {
         $profile = (new CustomerProfiles())->find(Auth::id());
-        $summary = (new CartService())->summary(Auth::id(), $profile);
+        $summaries = (new CartService())->summaries(Auth::id(), $profile);
         $options = [];
-        foreach ($summary['items'] ?? [] as $item) {
-            $options[$item['service_id']] ??= (new Services())->orderableOptions((int) $item['service_id']);
+        $finishing = [];
+        foreach ($summaries as $summary) {
+            $shopId = (int) $summary['cart']['shop_id'];
+            $finishing[$shopId] = (new Finishings())->forShop($shopId, true);
+            foreach ($summary['items'] as $item) {
+                $options[$item['service_id']] ??= (new Services())->orderableOptions((int) $item['service_id']);
+            }
         }
         $this->render('cart/index', [
             'title'     => 'Cart',
-            'summary'   => $summary,
+            'summaries' => $summaries,
             'options'   => $options,
-            'finishing' => $summary === null ? [] : (new Finishings())->forShop((int) $summary['cart']['shop_id'], true),
-            'documents' => $summary === null ? [] : (new Documents())->printableForOwner(Auth::id(), false),
+            'finishing' => $finishing,
+            'documents' => $summaries === [] ? [] : (new Documents())->printableForOwner(Auth::id(), false),
         ]);
     }
 
@@ -116,8 +118,8 @@ final class CartController extends Controller
 
     public function clear(): void
     {
-        (new CartService())->clear(Auth::id());
-        $this->redirect('/cart', 'success', 'Your cart is empty.');
+        (new CartService())->clear(Auth::id(), Request::int('shop_id') ?? 0);
+        $this->redirect('/cart', 'success', 'That shop\'s items were removed from your cart.');
     }
 
     private function input(): array

@@ -64,18 +64,18 @@ final class OrderService
     // ----- checkout (design 7) ---------------------------------------------------------
 
     /**
-     * Turns the cart into an order. $expectedTotalCents and $expectedFeePct: the total
+     * Turns the customer's cart at $shopId into an order. $expectedTotalCents and $expectedFeePct: the total
      * (before any GCash fee) and the GCash fee rate the customer saw on the review page;
      * if either changed since, nothing is ordered. Returns the new order row.
      */
-    public function checkout(int $customerId, ?int $expectedTotalCents, ?string $paymentMethod, ?string $expectedFeePct = null): array
+    public function checkout(int $customerId, int $shopId, ?int $expectedTotalCents, ?string $paymentMethod, ?string $expectedFeePct = null): array
     {
         if (!isset(PaymentService::METHODS[(string) $paymentMethod])) {
             throw new UserError('Choose how you will pay at pickup: cash or GCash.');
         }
-        $orderId = Database::transaction(function () use ($customerId, $expectedTotalCents, $paymentMethod, $expectedFeePct): int {
+        $orderId = Database::transaction(function () use ($customerId, $shopId, $expectedTotalCents, $paymentMethod, $expectedFeePct): int {
             $carts = new Carts();
-            $cart = $carts->forCustomer($customerId, true) ?? throw new UserError('Your cart is empty.');
+            $cart = $carts->forShop($customerId, $shopId, true) ?? throw new UserError('Your cart has no items from this shop.');
             $profile = (new CustomerProfiles())->find($customerId) ?? throw new UserError('Only customers can check out.');
             $quote = (new CartService())->quote($cart, $profile);
             if ($quote['items'] === []) {
@@ -297,10 +297,6 @@ final class OrderService
     public function reorder(int $orderId, int $customerId): array
     {
         $order = $this->orders->forCustomer($orderId, $customerId) ?? throw new UserError('Order not found.');
-        $cart = (new Carts())->forCustomer($customerId);
-        if ($cart !== null && (int) $cart['shop_id'] !== (int) $order['shop_id']) {
-            throw new UserError('Your cart has items from ' . $cart['shop_name'] . '. A cart holds one shop: check out or empty your cart first.');
-        }
         $finishings = $this->orders->finishings($orderId);
         $carts = new CartService();
         $added = 0;

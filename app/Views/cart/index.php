@@ -1,7 +1,7 @@
 <?php
-/** @var array|null $summary */
+/** @var array $summaries one per shop */
 /** @var array $options */
-/** @var array $finishing */
+/** @var array $finishing by shop id */
 /** @var array $documents */
 use App\Core\Money;
 use App\Services\CartService;
@@ -9,23 +9,26 @@ use App\Services\DocumentService;
 
 $money = fn (int $cents): string => peso(Money::toDecimal($cents));
 ?>
-<?php if ($summary !== null): ?><?= App\Core\View::capture('partials/order_steps', ['step' => 3]) ?><?php endif; ?>
+<?php if ($summaries !== []): ?><?= App\Core\View::capture('partials/order_steps', ['step' => 3]) ?><?php endif; ?>
 <h1 class="h4 fw-bold mb-4">Cart</h1>
-<?php if ($summary === null): ?>
+<?php if ($summaries === []): ?>
   <div class="card"><div class="card-body">
     <p class="mb-2">Your cart is empty.</p>
     <a class="btn btn-primary" href="<?= e(url('/shops')) ?>">Find a shop</a>
   </div></div>
-<?php else: $cart = $summary['cart']; $totals = $summary['totals']; ?>
-<div class="row g-4">
+<?php else: ?>
+<?php if (count($summaries) > 1): ?><p class="small text-muted-ep">Your items stay here until you check out. Each shop is checked out as its own order.</p><?php endif; ?>
+<?php foreach ($summaries as $summary): $cart = $summary['cart']; $totals = $summary['totals']; ?>
+<div class="row g-4 mb-5">
   <div class="col-lg-8">
-    <p class="small text-muted-ep">Shop: <a href="<?= e(url('/shops/' . $cart['shop_id'])) ?>"><?= e($cart['shop_name']) ?></a> · Prices are the shop's prices today.</p>
+    <h2 class="h5 fw-bold mb-1"><a href="<?= e(url('/shops/' . $cart['shop_id'])) ?>"><?= e($cart['shop_name']) ?></a></h2>
+    <p class="small text-muted-ep">Prices are the shop's prices today.</p>
     <?php foreach ($summary['items'] as $item): $id = (int) $item['cart_item_id']; $price = $item['price']; $chosen = array_map('intval', array_column($item['finishings'], 'finishing_option_id')); ?>
       <div class="card mb-3<?= $item['problems'] !== [] ? ' border-danger' : '' ?>">
         <div class="card-body">
           <div class="d-flex justify-content-between gap-3">
             <div>
-              <h2 class="h6 fw-bold mb-1"><?= e($item['service_name']) ?></h2>
+              <h3 class="h6 fw-bold mb-1"><?= e($item['service_name']) ?></h3>
               <div class="small"><?= e(spec($item)) ?> · <?= e(peso($item['price_per_page'])) ?> per page</div>
               <div class="small">
                 <?php if ($item['typed_pages'] !== null): ?>
@@ -69,7 +72,7 @@ $money = fn (int $cents): string => peso(Money::toDecimal($cents));
                 <?php endif; ?>
                 <label class="form-label small" for="cp-<?= $id ?>">Copies</label>
                 <input class="form-control form-control-sm mb-2" style="max-width: 7rem" type="number" id="cp-<?= $id ?>" name="copies" min="1" max="<?= e(CartService::MAX_COPIES) ?>" value="<?= e($item['copies']) ?>">
-                <?php foreach ($finishing as $f): $fid = 'f-' . $id . '-' . $f['finishing_option_id']; ?>
+                <?php foreach ($finishing[(int) $cart['shop_id']] ?? [] as $f): $fid = 'f-' . $id . '-' . $f['finishing_option_id']; ?>
                   <div class="form-check small">
                     <input class="form-check-input" type="checkbox" id="<?= e($fid) ?>" name="finishing[]" value="<?= e($f['finishing_option_id']) ?>"<?= in_array((int) $f['finishing_option_id'], $chosen, true) ? ' checked' : '' ?>>
                     <label class="form-check-label" for="<?= e($fid) ?>"><?= e($f['option_name']) ?> (<?= e(peso($f['unit_price'])) ?> <?= $f['price_unit'] === 'per_copy' ? 'per copy' : 'per sheet' ?>)</label>
@@ -104,16 +107,17 @@ $money = fn (int $cents): string => peso(Money::toDecimal($cents));
         </div>
       </div>
     <?php endforeach; ?>
-    <form method="post" action="<?= e(url('/cart/clear')) ?>" data-confirm="Remove every item from your cart?">
+    <form method="post" action="<?= e(url('/cart/clear')) ?>" data-confirm="Remove every item from <?= e($cart['shop_name']) ?>?">
       <?= csrf_field() ?>
-      <button class="btn btn-link text-danger p-0" type="submit">Empty cart</button>
+      <input type="hidden" name="shop_id" value="<?= e($cart['shop_id']) ?>">
+      <button class="btn btn-link text-danger p-0" type="submit">Remove all items from this shop</button>
     </form>
   </div>
 
   <div class="col-lg-4">
     <div class="card">
       <div class="card-body">
-        <h2 class="h6 fw-bold">Summary</h2>
+        <h3 class="h6 fw-bold">Summary</h3>
         <dl class="row small mb-2">
           <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end mb-1"><?= e($money($totals['subtotal_cents'])) ?></dd>
           <dt class="col-7 fw-normal"><?= e(ucfirst($summary['customer_type'])) ?> discount (<?= e((float) $summary['discount_pct']) ?>%)</dt><dd class="col-5 text-end mb-1">− <?= e($money($totals['discount_cents'])) ?></dd>
@@ -124,12 +128,13 @@ $money = fn (int $cents): string => peso(Money::toDecimal($cents));
           <div class="alert alert-warning small py-2"><?= e($problem) ?></div>
         <?php endforeach; ?>
         <?php if ($summary['problems'] === []): ?>
-          <a class="btn btn-primary w-100" href="<?= e(url('/checkout')) ?>">Check out</a>
+          <a class="btn btn-primary w-100" href="<?= e(url('/checkout?shop=' . $cart['shop_id'])) ?>">Check out this shop</a>
         <?php else: ?>
-          <button class="btn btn-primary w-100" type="button" disabled>Check out</button>
+          <button class="btn btn-primary w-100" type="button" disabled>Check out this shop</button>
         <?php endif; ?>
       </div>
     </div>
   </div>
 </div>
+<?php endforeach; ?>
 <?php endif; ?>

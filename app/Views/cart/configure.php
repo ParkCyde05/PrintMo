@@ -1,6 +1,5 @@
 <?php
 /** @var array $service */
-/** @var string|null $otherShop */
 /** @var array $options */
 /** @var array $documents */
 /** @var int $maxMb */
@@ -16,10 +15,6 @@ $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old'
 <div class="mt-3"><?= App\Core\View::capture('partials/order_steps', ['step' => 2]) ?></div>
 <h1 class="h4 fw-bold mt-2 mb-1"><?= e($service['service_name']) ?></h1>
 <p class="small text-muted-ep mb-4"><?= e($service['category_name']) ?> · <?= e($service['shop_name']) ?> · Pickup only, pay at the shop</p>
-
-<?php if ($otherShop !== null): ?>
-  <div class="alert alert-warning">Your cart has items from <strong><?= e($otherShop) ?></strong>. A cart holds one shop. <a href="<?= e(url('/cart')) ?>">Go to your cart</a> to check out or empty it first.</div>
-<?php endif; ?>
 
 <form method="post" action="<?= e(url('/cart/items')) ?>" enctype="multipart/form-data" class="card" novalidate>
   <div class="card-body">
@@ -84,6 +79,6 @@ $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old'
     <?php endif; ?>
 
     <p class="small text-muted-ep">The price is worked out in your cart with the shop's current prices.</p>
-    <button class="btn btn-primary" type="submit"<?= $otherShop !== null ? ' disabled' : '' ?>>Add to cart</button>
+    <button class="btn btn-primary" type="submit">Add to cart</button>
   </div>
 </form>

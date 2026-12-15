@@ -6,9 +6,15 @@ namespace App\Models;
 
 use App\Core\Model;
 
-/** carts, cart_items and cart_item_finishings (Module 8). One cart per customer, for one shop. */
+/** carts, cart_items and cart_item_finishings (Module 8). One cart per customer and shop. */
 final class Carts extends Model
 {
+    /** A cart with what pricing and the estimate need from its shop. */
+    private const CART = 'SELECT c.cart_id, c.customer_user_id, c.shop_id, sh.shop_name, sh.student_discount_pct, sh.faculty_staff_discount_pct, sh.gcash_fee_pct,
+                                 sh.prep_minutes, sh.minutes_per_100_pages
+                            FROM carts c JOIN shops sh ON sh.shop_id = c.shop_id
+                           WHERE c.customer_user_id = ?';
+
     public function itemCount(int $customerId): int
     {
         return (int) $this->value(
@@ -17,23 +23,23 @@ final class Carts extends Model
         );
     }
 
-    /** The customer's cart with what pricing and the estimate need from the shop. $lock: FOR UPDATE (checkout, edits). */
-    public function forCustomer(int $customerId, bool $lock = false): ?array
+    /** All the customer's carts, one per shop, oldest first. */
+    public function allForCustomer(int $customerId): array
     {
-        return $this->one(
-            'SELECT c.cart_id, c.customer_user_id, c.shop_id, sh.shop_name, sh.student_discount_pct, sh.faculty_staff_discount_pct, sh.gcash_fee_pct,
-                    sh.prep_minutes, sh.minutes_per_100_pages
-               FROM carts c JOIN shops sh ON sh.shop_id = c.shop_id
-              WHERE c.customer_user_id = ?' . ($lock ? ' FOR UPDATE' : ''),
-            [$customerId]
-        );
+        return $this->all(self::CART . ' ORDER BY c.cart_id', [$customerId]);
     }
 
-    /** Creates the cart if there is none (for this shop) and returns it locked. An existing cart keeps its shop. */
+    /** The customer's cart at one shop. $lock: FOR UPDATE (checkout, edits). */
+    public function forShop(int $customerId, int $shopId, bool $lock = false): ?array
+    {
+        return $this->one(self::CART . ' AND c.shop_id = ?' . ($lock ? ' FOR UPDATE' : ''), [$customerId, $shopId]);
+    }
+
+    /** Creates the customer's cart at this shop if there is none and returns it locked. */
     public function open(int $customerId, int $shopId): array
     {
         $this->run('INSERT INTO carts (customer_user_id, shop_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE cart_id = cart_id', [$customerId, $shopId]);
-        return $this->forCustomer($customerId, true);
+        return $this->forShop($customerId, $shopId, true);
     }
 
     /**

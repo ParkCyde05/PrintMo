@@ -338,8 +338,9 @@ CREATE TABLE documents (
 -- MODULE 8 - SHOPPING CART & PRINT CONFIGURATION
 -- =====================================================================
 
--- carts: at most one cart per customer, for one shop (Q4). The row exists
--- only while the cart has items; checkout and "empty cart" delete it.
+-- carts: one cart per customer and shop, so a customer can keep items from
+-- several shops. The row exists only while it has items; checking out that
+-- shop and "remove this shop" delete it.
 CREATE TABLE carts (
   cart_id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_user_id INT UNSIGNED NOT NULL,
@@ -347,7 +348,7 @@ CREATE TABLE carts (
   created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (cart_id),
-  UNIQUE KEY uq_carts_customer (customer_user_id),
+  UNIQUE KEY uq_carts_customer_shop (customer_user_id, shop_id),
   CONSTRAINT fk_carts_customer FOREIGN KEY (customer_user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_carts_shop     FOREIGN KEY (shop_id)          REFERENCES shops (shop_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

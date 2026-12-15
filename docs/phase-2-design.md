@@ -10,7 +10,7 @@ Stack: PHP 8.2 (OOP, no framework), MariaDB 10.4, Bootstrap 5, vanilla JS, XAMPP
 |---|---|
 | Scope | One developer builds Modules 1, 2, 3, 4, 5, 7, 8, 10. Approved by the instructor. |
 | Roles | Customer (student, faculty or staff), merchant (one shop), shop staff (one shop), admin (approval screens only). |
-| Cart | One shop per cart. Adding from another shop shows a warning and is blocked. |
+| Cart | One cart per shop. A customer can keep items from several shops; the cart page groups them by shop and each shop is checked out as its own order. |
 | Discount | Each shop sets `student_discount_pct` and `faculty_staff_discount_pct` (default 0). It is applied by customer type at checkout. No promo codes. |
 | Payment | Pay at pickup. The shop marks paid or failed. No payment gateway. Completing an order requires `payment_status = 'paid'`. |
 | Stock | Deducted when the shop confirms. Restored only when an order is cancelled while `confirmed`. Cancelling during printing, or an unclaimed order, restores nothing. |
@@ -64,7 +64,7 @@ C:\xampp\eprinting\
 | OrderNumber | Formats `EPS-YYYYMMDD-000123` |
 | PaymentService | Mark paid, failed or refunded. The one class a payment gateway would replace. |
 | StockService | Deduct at confirm, restore on cancel at confirmed, manual adjustments. Writes the stock ledger. |
-| CartService | Add, edit and remove items, one shop per cart, availability flags |
+| CartService | Add, edit and remove items, one cart per shop, availability flags |
 | EstimateService | Estimated completion time inside opening hours |
 | FileStorageService | Upload checks, random names, page detection (pdfparser, DOCX `docProps/app.xml`), access rules, expiry |
 | NotificationService | `notify(userId, type, title, message, ?orderId)`: writes one notification row |
@@ -138,7 +138,7 @@ erDiagram
 Cardinality in words:
 - A user has at most one customer profile and owns at most one shop.
 - A shop has many services, and a service has many price options.
-- A customer has at most one cart, for one shop.
+- A customer has at most one cart per shop.
 - An order has one or more items, and always at least one status row.
 
 ### 3.3 Constraints: rules the database enforces itself
@@ -148,7 +148,7 @@ All 53 checks below were run (see §11).
 - **UNIQUE:**
   - Email; case is ignored, so `JUAN@X` equals `juan@x`.
   - School ID number, shop name, and order number.
-  - One shop per owner, and one cart per customer.
+  - One shop per owner, and one cart per customer and shop.
   - One price per size + type + color + sides of a service.
   - One stock row per shop + size + type.
   - Each status at most once per order, so a double click can't log a step twice.

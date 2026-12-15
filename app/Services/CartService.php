@@ -13,8 +13,9 @@ use App\Models\Services;
 use App\Models\Shops;
 
 /**
- * The cart (Module 8): one cart per customer, for one shop. Items are
- * priced again on every view with today's prices (PricingService).
+ * The cart (Module 8): one cart per customer and shop, each checked out as
+ * its own order. Items are priced again on every view with today's prices
+ * (PricingService).
  */
 final class CartService
 {
@@ -36,9 +37,6 @@ final class CartService
         $option = $this->option($input['service_price_id']);
         Database::transaction(function () use ($customerId, $input, $option): void {
             $cart = $this->carts->open($customerId, (int) $option['shop_id']);
-            if ((int) $cart['shop_id'] !== (int) $option['shop_id']) {
-                throw new UserError('Your cart has items from ' . $cart['shop_name'] . '. A cart holds one shop: check out or empty your cart first.');
-            }
             $itemId = $this->carts->addItem((int) $cart['cart_id'], $this->itemFields($customerId, $option, $input));
             $this->carts->setFinishings($itemId, $this->finishingIds((int) $option['shop_id'], $input['finishing']));
             $this->checkPaper($cart, $option);
@@ -49,8 +47,7 @@ final class CartService
     public function update(int $customerId, int $itemId, array $input): void
     {
         Database::transaction(function () use ($customerId, $itemId, $input): void {
-            $cart = $this->carts->forCustomer($customerId, true) ?? throw new UserError('Cart item not found.');
-            $item = $this->carts->findItem($itemId, $customerId) ?? throw new UserError('Cart item not found.');
+            [$cart, $item] = $this->lockedItem($customerId, $itemId);
             $option = $this->option($input['service_price_id']);
             if ((int) $option['service_id'] !== (int) $item['service_id']) {
                 throw new UserError('Choose an option of the same service.');
@@ -66,8 +63,7 @@ final class CartService
     public function replaceFile(int $customerId, int $itemId, ?int $documentId): void
     {
         Database::transaction(function () use ($customerId, $itemId, $documentId): void {
-            $cart = $this->carts->forCustomer($customerId, true) ?? throw new UserError('Cart item not found.');
-            $item = $this->carts->findItem($itemId, $customerId) ?? throw new UserError('Cart item not found.');
+            [$cart, $item] = $this->lockedItem($customerId, $itemId);
             if ($item['input_mode'] === 'no_file') {
                 throw new UserError('This service has no file: you bring the original to the shop.');
             }
@@ -89,18 +85,25 @@ final class CartService
         $this->carts->deleteItem($itemId, (int) $item['cart_id']);
     }
 
-    public function clear(int $customerId): void
+    /** Removes the customer's cart at one shop; the other shops' carts stay. */
+    public function clear(int $customerId, int $shopId): void
     {
-        $cart = $this->carts->forCustomer($customerId);
+        $cart = $this->carts->forShop($customerId, $shopId);
         if ($cart !== null) {
             $this->carts->delete((int) $cart['cart_id']);
         }
     }
 
-    /** The cart page: priced items, totals with the customer's discount, estimate, and what blocks checkout. */
-    public function summary(int $customerId, array $profile): ?array
+    /** The cart page: one quote per shop the customer has items from. */
+    public function summaries(int $customerId, array $profile): array
     {
-        $cart = $this->carts->forCustomer($customerId);
+        return array_map(fn (array $cart): array => $this->quote($cart, $profile), $this->carts->allForCustomer($customerId));
+    }
+
+    /** One shop's cart for checkout: priced items, totals with the customer's discount, estimate, and what blocks checkout. */
+    public function summary(int $customerId, int $shopId, array $profile): ?array
+    {
+        $cart = $this->carts->forShop($customerId, $shopId);
         return $cart === null ? null : $this->quote($cart, $profile);
     }
 
@@ -184,6 +187,14 @@ final class CartService
     }
 
     // ----- checks ---------------------------------------------------------------
+
+    /** [the item's cart locked FOR UPDATE, the item]: the lock keeps an edit and that shop's checkout apart. */
+    private function lockedItem(int $customerId, int $itemId): array
+    {
+        $item = $this->carts->findItem($itemId, $customerId) ?? throw new UserError('Cart item not found.');
+        $cart = $this->carts->forShop($customerId, (int) $item['shop_id'], true) ?? throw new UserError('Cart item not found.');
+        return [$cart, $this->carts->findItem($itemId, $customerId) ?? throw new UserError('Cart item not found.')];   // read again under the lock
+    }
 
     private function option(?int $servicePriceId): array
     {

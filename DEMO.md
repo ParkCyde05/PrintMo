@@ -184,7 +184,7 @@ Total time: about 30 minutes. Times per module are a guide.
 **Say**
 - The customer picks a shop and a service, attaches files, and chooses the paper, color, sides, copies, pages and finishing.
 - The price is calculated by the server, never taken from the browser. The cart shows an estimated ready time based on the shop's opening hours.
-- A cart holds items from one shop only.
+- Items stay in the cart until the customer checks out, even across several shops (like Shopee). The cart groups them by shop, and each shop is checked out as its own order.
 
 **Do**
 1. As **Juan**, open **Kopya Hub** and choose **Document printing**.

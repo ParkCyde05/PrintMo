@@ -51,6 +51,7 @@ $fee = $summary['gcash_fee_cents'];   // shown only while GCash is picked (CSS :
         </ul>
         <form method="post" action="<?= e(url('/checkout')) ?>">
           <?= csrf_field() ?>
+          <input type="hidden" name="shop_id" value="<?= e($cart['shop_id']) ?>">
           <input type="hidden" name="total_cents" value="<?= e($totals['total_cents']) ?>">
           <input type="hidden" name="gcash_fee_pct" value="<?= e($summary['gcash_fee_pct']) ?>">
           <fieldset class="mb-3">

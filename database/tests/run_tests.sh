@@ -142,7 +142,7 @@ rej "cart: document AND typed pages"     "INSERT INTO cart_items (cart_id,servic
 rej "cart: no document, no pages"        "INSERT INTO cart_items (cart_id,service_price_id,copies) VALUES (1,1,1)" 4025
 rej "cart: 101 copies refused"           "INSERT INTO cart_items (cart_id,service_price_id,document_id,copies) VALUES (1,1,1,101)" 4025
 rej "cart: typed pages + selection"      "INSERT INTO cart_items (cart_id,service_price_id,typed_pages,page_selection,copies) VALUES (1,3,3,'1-2',1)" 4025
-rej "one cart per customer"              "INSERT INTO carts (customer_user_id,shop_id) VALUES (3,2)" 1062
+rej "one cart per customer and shop"     "INSERT INTO carts (customer_user_id,shop_id) VALUES (3,1)" 1062
 rej "linked document cannot be deleted"  "DELETE FROM documents WHERE document_id=1" 1451
 eq  "deleting the cart deletes its items" "DELETE FROM carts WHERE cart_id=1; SELECT (SELECT COUNT(*) FROM cart_items) + (SELECT COUNT(*) FROM cart_item_finishings)" "0"
 

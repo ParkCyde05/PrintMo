@@ -23,9 +23,9 @@ $chosenFinishing = array_map('intval', (array) ((App\Core\Session::flashed('old'
 
     <div class="mb-3">
       <label class="form-label" for="service_price_id">Paper, color and sides</label>
-      <select class="form-select" id="service_price_id" name="service_price_id" required>
+      <select class="form-select" id="service_price_id" name="service_price_id" required data-spec-split>
         <?php foreach ($options as $o): ?>
-          <option value="<?= e($o['service_price_id']) ?>"<?= old('service_price_id') === (string) $o['service_price_id'] ? ' selected' : '' ?>><?= e(spec($o)) ?> · <?= e(peso($o['price_per_page'])) ?> per page</option>
+          <option value="<?= e($o['service_price_id']) ?>" data-spec="<?= e(json_encode(spec_parts($o))) ?>" data-price="<?= e(peso($o['price_per_page'])) ?>"<?= old('service_price_id') === (string) $o['service_price_id'] ? ' selected' : '' ?>><?= e(spec($o)) ?> · <?= e(peso($o['price_per_page'])) ?> per page</option>
         <?php endforeach; ?>
       </select>
     </div>

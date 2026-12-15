@@ -138,7 +138,7 @@ Total time: about 30 minutes. Times per module are a guide.
 
 **Say**
 - Each shop sets up its own services, such as document printing, photo printing, photocopying and scanning.
-- Each service has prices per paper size (A4, Letter, Legal, A3 and more), paper type, color or black-and-white, and single- or double-sided.
+- Each service has prices per paper size (A4, Short, Long, Legal, A3 and more), paper type, color or black-and-white, and single- or double-sided.
 - Finishing options, like binding and lamination, cost either per copy or per sheet.
 - The shop tracks its paper stock. Paper is taken from stock when an order is confirmed and given back if a confirmed order is cancelled. A low-stock alert appears at the shop's limit.
 

@@ -48,7 +48,7 @@ INSERT INTO service_categories (category_id, category_name, input_mode) VALUES
   (8, 'Tarpaulin Printing', 'any_document');
 
 INSERT INTO paper_sizes (paper_size_id, size_name) VALUES
-  (1, 'A4'), (2, 'A3'), (3, 'Letter'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R'),
+  (1, 'A4'), (2, 'A3'), (3, 'Short (8.5x11 in)'), (4, 'Legal'), (5, 'Long'), (6, '4R'), (7, '5R'),
   -- ID photo sizes: one photo per printed page, so stock counts photos
   (8, '1x1'), (9, '1.5x1.5'), (10, '2x2'), (11, 'Passport (35x45 mm)'), (12, 'Wallet (2.5x3.5 in)'),
   -- More photo print sizes: 3R 3.5x5 in, 6R 6x8 in, 8R 8x10 in
@@ -230,7 +230,7 @@ INSERT INTO shops (shop_id, owner_user_id, shop_name, description, contact_numbe
   (@s+6, @u+6, 'Kalaklan Copy & Print', 'Documents, photos and photocopies near the school.',
    '+639271112306', 'BP-2026-0808', @f+6, '102 Kalaklan Road', 'Kalaklan', 'Olongapo City', 'Near Kalaklan Elementary School', NULL,
    10.00, 10.00, 'verified', 1, NOW()),
-  (@s+7, @u+7, 'New Cabalan Print Shop', 'Black and white printing on A4, Letter and Long. Open Sundays.',
+  (@s+7, @u+7, 'New Cabalan Print Shop', 'Black and white printing on A4, Short and Long. Open Sundays.',
    '+639271112307', 'BP-2026-0909', @f+7, 'Purok 5, Cabalan Road', 'New Cabalan', 'Olongapo City', NULL, NULL,
    5.00, 0.00, 'verified', 1, NOW());
 
@@ -272,10 +272,10 @@ INSERT INTO services (service_id, shop_id, category_id, service_name, descriptio
   (@v+12, @s+6, 1, 'Document printing', 'PDF and Word files. Black and white or color.'),
   (@v+13, @s+6, 2, 'Photo printing',    '4R glossy prints.'),
   (@v+14, @s+6, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.'),
-  (@v+15, @s+7, 1, 'Document printing', 'Black and white on A4, Letter and Long.'),
+  (@v+15, @s+7, 1, 'Document printing', 'Black and white on A4, Short and Long.'),
   (@v+16, @s+7, 3, 'Photocopying',      'Bring your original to the shop. Pay at pickup.');
 
--- paper_size_id: 1 A4, 2 A3, 3 Letter, 5 Long, 6 4R, 7 5R; paper_type_id: 1 Bond 70, 2 Bond 80, 3 glossy, 4 matte, 5 cardstock
+-- paper_size_id: 1 A4, 2 A3, 3 Short, 5 Long, 6 4R, 7 5R; paper_type_id: 1 Bond 70, 2 Bond 80, 3 glossy, 4 matte, 5 cardstock
 INSERT INTO service_prices (service_id, paper_size_id, paper_type_id, color_mode, sides, price_per_page) VALUES
   (@v+1, 1, 1, 'bw', 'single', 2.50), (@v+1, 1, 1, 'bw', 'double', 2.25), (@v+1, 1, 1, 'color', 'single', 9.00),
   (@v+1, 5, 1, 'bw', 'single', 3.00), (@v+1, 2, 1, 'color', 'single', 25.00),
@@ -322,7 +322,7 @@ INSERT INTO shop_paper_stock (shop_id, paper_size_id, paper_type_id, sheets_on_h
 -- More catalog for every shop: extra services, prices, finishing options, paper stock.
 -- Rows name their shop and service, so this block does not depend on IDs.
 -- category_id: 1 Document, 2 Photo, 3 Photocopying, 4 Scanning, 5 Sticker, 6 Business Cards, 7 Certificates & Invitations, 8 Tarpaulin
--- paper_size_id: 1 A4, 2 A3, 3 Letter, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet, 13 3R, 14 6R, 15 8R,
+-- paper_size_id: 1 A4, 2 A3, 3 Short, 4 Legal, 5 Long, 6 4R, 7 5R, 8 1x1, 9 1.5x1.5, 10 2x2, 11 Passport, 12 Wallet, 13 3R, 14 6R, 15 8R,
 --                16 Business card, 17 2x3 ft, 18 3x4 ft, 19 4x6 ft
 -- paper_type_id: 1 Bond 70, 2 Bond 80, 3 Photo glossy, 4 Photo matte, 5 Cardstock 200, 6 PDF file (scans, no paper),
 --                7 Sticker paper glossy, 8 Vinyl sticker, 9 Tarpaulin
@@ -348,7 +348,7 @@ WITH v (shop, category_id, service_name, description) AS (VALUES
   ('Kopya Hub',              6, 'Business cards',       'Business cards on cardstock, 2x3.5 in. One copy is one card: 100 copies = 100 cards. The price is per printed side. For a back side, upload a 2-page file and choose double-sided.'),
   ('PrintHaus',              6, 'Business cards',       'Business cards on cardstock, 2x3.5 in. One copy is one card: 100 copies = 100 cards. The price is per printed side. For a back side, upload a 2-page file and choose double-sided.'),
   ('Kalaklan Copy & Print',  6, 'Business cards',       'Business cards on cardstock, 2x3.5 in. One copy is one card: 100 copies = 100 cards. The price is per printed side. For a back side, upload a 2-page file and choose double-sided.'),
-  ('Kopya Hub',              7, 'Certificates & invitations', 'Certificates and awards on A4 or Letter cardstock, and 5x7 in (5R) invitation cards.'),
+  ('Kopya Hub',              7, 'Certificates & invitations', 'Certificates and awards on A4 or Short cardstock, and 5x7 in (5R) invitation cards.'),
   ('PrintHaus',              7, 'Certificates & invitations', 'Certificates and awards on A4 cardstock, and 5x7 in (5R) invitation cards.'),
   ('Kopya Hub',              8, 'Tarpaulin printing',   'Full-color tarpaulins for events, birthdays and stores: 2x3, 3x4 or 4x6 ft. Each page of your file prints as one tarpaulin.'),
   ('PrintHaus',              8, 'Tarpaulin printing',   'Full-color tarpaulins for events, birthdays and stores: 2x3, 3x4 or 4x6 ft. Each page of your file prints as one tarpaulin.'),
@@ -395,6 +395,12 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'bw',    'single', 2.50),
   ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'bw',    'double', 2.25),
   ('Inkwell Copy Center', 'Thesis printing',   1, 2, 'color', 'single', 9.00),
+  ('Inkwell Copy Center', 'Thesis printing',   3, 2, 'bw',    'single', 2.50),
+  ('Inkwell Copy Center', 'Thesis printing',   3, 2, 'bw',    'double', 2.25),
+  ('Inkwell Copy Center', 'Thesis printing',   3, 2, 'color', 'single', 9.00),
+  ('Inkwell Copy Center', 'Thesis printing',   5, 2, 'bw',    'single', 3.00),
+  ('Inkwell Copy Center', 'Thesis printing',   5, 2, 'bw',    'double', 2.75),
+  ('Inkwell Copy Center', 'Thesis printing',   5, 2, 'color', 'single', 10.00),
   ('Gordon Heights Xerox', 'Document printing', 1, 1, 'bw',    'double',  1.75),
   ('Gordon Heights Xerox', 'Document printing', 5, 1, 'color', 'single', 10.00),
   ('Gordon Heights Xerox', 'Photocopying',      4, 1, 'bw',    'single',  1.75),
@@ -408,6 +414,10 @@ WITH v (shop, service_name, paper_size_id, paper_type_id, color_mode, sides, pri
   ('Barretto Print & Bind', 'Photocopying',      4, 1, 'bw',    'single',  2.00),
   ('Barretto Print & Bind', 'Cover printing',    1, 5, 'bw',    'single', 10.00),
   ('Barretto Print & Bind', 'Cover printing',    1, 5, 'color', 'single', 25.00),
+  ('Barretto Print & Bind', 'Cover printing',    3, 5, 'bw',    'single', 10.00),
+  ('Barretto Print & Bind', 'Cover printing',    3, 5, 'color', 'single', 25.00),
+  ('Barretto Print & Bind', 'Cover printing',    5, 5, 'bw',    'single', 12.00),
+  ('Barretto Print & Bind', 'Cover printing',    5, 5, 'color', 'single', 28.00),
   ('Sta. Rita PhotoPrint', 'Photo printing',    7, 4, 'color', 'single', 22.00),
   ('Sta. Rita PhotoPrint', 'Photo printing',   13, 3, 'color', 'single',  8.00),
   ('Sta. Rita PhotoPrint', 'Photo printing',   14, 3, 'color', 'single', 25.00),

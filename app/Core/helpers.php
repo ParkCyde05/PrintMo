@@ -62,9 +62,18 @@ function peso(string $amount): string
 /** A print option for people: "A4 · Bond 70 gsm · Black & white · Double-sided". */
 function spec(array $row): string
 {
-    return $row['size_name'] . ' · ' . $row['type_name'] . ' · '
-        . ($row['color_mode'] === 'bw' ? 'Black & white' : 'Color') . ' · '
-        . ($row['sides'] === 'double' ? 'Double-sided' : 'Single-sided');
+    return implode(' · ', spec_parts($row));
+}
+
+/** The four parts of spec(), also used by the order form's separate Size, Paper type, Color and Sides pickers. */
+function spec_parts(array $row): array
+{
+    return [
+        'size'  => $row['size_name'],
+        'type'  => $row['type_name'],
+        'color' => $row['color_mode'] === 'bw' ? 'Black & white' : 'Color',
+        'sides' => $row['sides'] === 'double' ? 'Double-sided' : 'Single-sided',
+    ];
 }
 
 /** Formats a DATETIME string for people, e.g. "Dec 6, 2026 3:05 PM". */

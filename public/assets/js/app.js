@@ -322,6 +322,54 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Print options: <select data-spec-split> (each <option data-spec='{"size":…,"type":…,"color":…,"sides":…}' data-price>)
+  // becomes four pickers. Each lists only what the shop sells with the choices before it. The original select stays
+  // in the form, hidden, and still sends the chosen option; without JavaScript it shows as one list.
+  document.querySelectorAll('select[data-spec-split]').forEach((select) => {
+    const fields = [['size', 'Size'], ['type', 'Paper type'], ['color', 'Color'], ['sides', 'Sides']];
+    const combos = [...select.options].map((option) => ({ option, ...JSON.parse(option.dataset.spec) }));
+    const label = select.labels[0];
+    if (!combos.length || !label) return;
+    const row = document.createElement('div');
+    row.className = 'row g-2 mb-2';
+    const price = document.createElement('div');
+    price.className = 'form-text mt-0 mb-2';
+    price.setAttribute('aria-live', 'polite');
+    const pickers = fields.map(([key, text], i) => {
+      const col = document.createElement('div');
+      col.className = 'col-6 col-md-3';
+      const picker = document.createElement('select');
+      picker.className = select.className.replace(/\bmb-\d\b/, '');
+      picker.id = `${select.id}-${key}`;
+      const name = document.createElement('label');
+      name.className = label.className;
+      name.htmlFor = picker.id;
+      name.textContent = text;
+      col.append(name, picker);
+      row.append(col);
+      picker.addEventListener('change', () => fill(i + 1));
+      return picker;
+    });
+    // Rebuilds the pickers from `from` on. A picker keeps its value (or takes want's) while it is still on offer.
+    const fill = (from, want = {}) => {
+      for (let i = from; i < fields.length; i += 1) {
+        const key = fields[i][0];
+        const matching = combos.filter((c) => fields.slice(0, i).every(([k], j) => c[k] === pickers[j].value));
+        const values = [...new Set(matching.map((c) => c[key]))];
+        const keep = want[key] ?? pickers[i].value;
+        pickers[i].replaceChildren(...values.map((v) => new Option(v, v)));
+        pickers[i].value = values.includes(keep) ? keep : values[0];
+      }
+      const chosen = combos.find((c) => fields.every(([k], j) => c[k] === pickers[j].value));
+      select.value = chosen.option.value;
+      price.textContent = `${chosen.option.dataset.price} per page`;
+    };
+    fill(0, combos.find((c) => c.option.selected) ?? combos[0]);
+    label.hidden = true;
+    select.hidden = true;
+    select.after(row, price);
+  });
+
   // Ask before destructive actions: <form data-confirm="Cancel this order?">
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {

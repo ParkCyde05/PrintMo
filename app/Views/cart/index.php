@@ -58,9 +58,9 @@ $money = fn (int $cents): string => peso(Money::toDecimal($cents));
               <form method="post" action="<?= e(url('/cart/items/' . $id)) ?>" class="mt-2" novalidate>
                 <?= csrf_field() ?>
                 <label class="form-label small" for="opt-<?= $id ?>">Paper, color and sides</label>
-                <select class="form-select form-select-sm mb-2" id="opt-<?= $id ?>" name="service_price_id">
+                <select class="form-select form-select-sm mb-2" id="opt-<?= $id ?>" name="service_price_id" data-spec-split>
                   <?php foreach ($options[$item['service_id']] ?? [] as $o): ?>
-                    <option value="<?= e($o['service_price_id']) ?>"<?= (int) $o['service_price_id'] === (int) $item['service_price_id'] ? ' selected' : '' ?>><?= e(spec($o)) ?> · <?= e(peso($o['price_per_page'])) ?></option>
+                    <option value="<?= e($o['service_price_id']) ?>" data-spec="<?= e(json_encode(spec_parts($o))) ?>" data-price="<?= e(peso($o['price_per_page'])) ?>"<?= (int) $o['service_price_id'] === (int) $item['service_price_id'] ? ' selected' : '' ?>><?= e(spec($o)) ?> · <?= e(peso($o['price_per_page'])) ?></option>
                   <?php endforeach; ?>
                 </select>
                 <?php if ($item['typed_pages'] !== null): ?>
